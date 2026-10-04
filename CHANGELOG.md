@@ -21,6 +21,29 @@ O formato segue a ideia de *Keep a Changelog* e versionamento semântico como re
 - `scripts/conferir_conta_do_dia.mjs` e `scripts/corpus-conta.json`: teste de paridade entre a
   regra do Python e a do navegador (12.852 contas conferidas) mais a releitura do arquivo do ano
   em outra linguagem, incluindo a checagem de que nenhum alvo tem resposta mais curta que o teto.
+- **O Retângulo do dia**, o terceiro jogo diário do catálogo: página `jogos/retangulo-do-dia.html`,
+  módulo `js/retangulo-do-dia.js` e dados em `assets/data/retangulo-do-dia.json` (400 dias, de
+  04/10/2026 a 07/11/2027, 103 KB). Grade 6x6 para dividir em retângulos: cada retângulo fecha sobre
+  exatamente um número, e a área dele tem de dar esse número. O jogo valida a REGRA, não um gabarito
+  guardado, igual aos outros dois: qualquer recorte válido vence.
+- `scripts/gerar_retangulo_do_dia.py`: gerador por partição sorteada, com solver que só aceita o dia
+  quando a solução é única. Medido: 400 de 400 dias com solução única.
+- `scripts/conferir_retangulo_do_dia.mjs`: conferência independente do arquivo do ano em Node, com
+  solver escrito de novo (não é o Python convertido), provando solução e área dia a dia.
+- `scripts/medir_contraste.mjs`: sensor de contraste WCAG que lê os tokens do `styles.css` nos dois
+  temas e reprova texto abaixo de 4,5:1 e forma abaixo de 3:1.
+- `scripts/gerar_capa_retangulo.py`: capa do jogo em `assets/img/capa-retangulo-do-dia.png` (1200x675)
+  e `-800.png` (800x450), medindo a composição contra a capa do Nó do dia e reaproveitando o recorte
+  do mascote, que é a arte aprovada da marca.
+
+### Changed
+
+- O laranja passou a ser de UMA ação por tela. Com três jogos no catálogo, um botão laranja por cartão
+  passaria do teto de dois da regra da casa: o botão do cartão de jogo virou azul (`btn-secondary`) e
+  o destaque laranja da home ficou no atalho do jogo mais novo.
+- Home, catálogo, painel "Hoje" (`js/common/hoje.js`), `sitemap.xml`, `vercel.json` e `README.md`
+  passam a listar três jogos diários. O carimbo do CSS subiu para `styles.css?v=20261004a` em todas as
+  páginas.
 
 ### Changed
 

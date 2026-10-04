@@ -5,6 +5,7 @@
 const JOGOS = [
   { id: 'conta', chave: 'iba:conta-do-dia:v1' },
   { id: 'no', chave: 'iba:no-do-dia:v1' },
+  { id: 'retangulo', chave: 'iba:retangulo-do-dia:v1' },
 ];
 
 const TENTATIVAS_DA_CONTA = 6;

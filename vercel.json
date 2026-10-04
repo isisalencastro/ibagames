@@ -17,6 +17,14 @@
       "destination": "/jogos/conta-do-dia.html"
     },
     {
+      "source": "/jogos/retangulo-do-dia",
+      "destination": "/jogos/retangulo-do-dia.html"
+    },
+    {
+      "source": "/jogos/retangulo-do-dia/",
+      "destination": "/jogos/retangulo-do-dia.html"
+    },
+    {
       "source": "/jogos",
       "destination": "/jogos.html"
     },

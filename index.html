@@ -4,18 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Jogos IBA</title>
-    <meta name="description" content="Um jogo novo a cada dia no Jogos IBA: A Conta do dia, para chegar no numero do dia com uma conta sua, e O No do dia, com oito pecas no tabuleiro. Sem cadastro e sem instalar nada." />
+    <meta name="description" content="Três jogos diários no Jogos IBA: A Conta do dia, que chega no número do dia com uma conta sua, O Nó do dia, com oito peças num tabuleiro 8 por 8, e O Retângulo do dia, que divide a grade em retângulos. Sem cadastro e sem instalar nada." />
     <meta name="robots" content="index,follow" />
     <link rel="canonical" href="https://jogos.ibaestudio.com/" />
     <link rel="alternate" hreflang="pt-BR" href="https://jogos.ibaestudio.com/" />
     <meta property="og:title" content="Jogos IBA" />
-    <meta property="og:description" content="Um jogo novo a cada dia no Jogos IBA: A Conta do dia, para chegar no numero do dia com uma conta sua, e O No do dia, com oito pecas no tabuleiro. Sem cadastro e sem instalar nada." />
+    <meta property="og:description" content="Três jogos diários no Jogos IBA: A Conta do dia, que chega no número do dia com uma conta sua, O Nó do dia, com oito peças num tabuleiro 8 por 8, e O Retângulo do dia, que divide a grade em retângulos. Sem cadastro e sem instalar nada." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://jogos.ibaestudio.com/" />
     <meta property="og:image" content="https://jogos.ibaestudio.com/assets/social-card.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Jogos IBA" />
-    <meta name="twitter:description" content="Um jogo novo a cada dia no Jogos IBA: A Conta do dia, para chegar no numero do dia com uma conta sua, e O No do dia, com oito pecas no tabuleiro. Sem cadastro e sem instalar nada." />
+    <meta name="twitter:description" content="Três jogos diários no Jogos IBA: A Conta do dia, que chega no número do dia com uma conta sua, O Nó do dia, com oito peças num tabuleiro 8 por 8, e O Retângulo do dia, que divide a grade em retângulos. Sem cadastro e sem instalar nada." />
     <meta name="twitter:image" content="https://jogos.ibaestudio.com/assets/social-card.png" />
     <link rel="icon" href="favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png" />
@@ -30,7 +30,7 @@
     <script>
       try { if (localStorage.getItem('gametools:theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) { /* armazenamento bloqueado: fica o claro */ }
     </script>
-    <link rel="stylesheet" href="styles.css?v=20261002b" />
+    <link rel="stylesheet" href="styles.css?v=20261004a" />
   </head>
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para conteúdo</a>
@@ -56,13 +56,15 @@
           <span class="badge">Jogos rápidos, direto no navegador</span>
           <h1>Um jogo novo todo dia</h1>
           <p>
-            Dois desafios curtos, iguais para todo mundo, que mudam à meia-noite de Brasília.
+            Três desafios curtos, iguais para todo mundo, que mudam à meia-noite de Brasília.
             Sem cadastro e sem instalar nada.
           </p>
-          <!-- Laranja fica so nos dois cartoes logo abaixo (regra: no maximo dois por tela).
-               Aqui o atalho e azul, para quem ja sabe o que quer jogar. -->
+          <!-- Laranja é a ação principal da tela, e a tela pede no máximo duas: aqui fica uma só,
+               no jogo mais novo. Nos cartões logo abaixo o botão é azul, porque com três jogos
+               um botão laranja por cartão passaria do teto da regra. -->
           <div class="hero-actions">
-            <a class="btn btn-primary" href="./jogos/conta-do-dia.html">Fechar a conta de hoje</a>
+            <a class="btn btn-accent" href="./jogos/retangulo-do-dia.html">Desenhar a grade de hoje</a>
+            <a class="btn btn-secondary" href="./jogos/conta-do-dia.html">Fechar a conta de hoje</a>
             <a class="btn btn-secondary" href="./jogos/no-do-dia.html">Desatar o nó de hoje</a>
           </div>
         </div>
@@ -100,6 +102,18 @@
                 <span class="hoje-selo" data-hoje-situacao data-estado="novo">Novo hoje</span>
               </a>
             </li>
+            <li>
+              <a class="hoje-jogo" href="./jogos/retangulo-do-dia.html" data-hoje-jogo="retangulo">
+                <span class="hoje-icone hoje-icone-re" aria-hidden="true">
+                  <i class="re-larga"></i><i></i><i></i>
+                </span>
+                <span class="hoje-nome">
+                  <strong>O Retângulo do dia</strong>
+                  <span class="hoje-sequencia" data-hoje-sequencia></span>
+                </span>
+                <span class="hoje-selo" data-hoje-situacao data-estado="novo">Novo hoje</span>
+              </a>
+            </li>
           </ul>
 
           <p class="hoje-virada">
@@ -119,7 +133,7 @@
             <div class="card-jogo-corpo">
               <h3>A Conta do dia</h3>
               <p>Um número novo a cada dia. Chegue nele com uma conta sua, dentro do limite de caracteres, em até seis tentativas.</p>
-              <span class="btn btn-accent">Jogar a de hoje</span>
+              <span class="btn btn-secondary">Jogar a de hoje</span>
             </div>
           </a>
 
@@ -128,7 +142,16 @@
             <div class="card-jogo-corpo">
               <h3>O Nó do dia</h3>
               <p>Oito peças, uma por linha, uma por coluna e uma por região, sem nenhuma encostar na outra. Um tabuleiro novo a cada dia.</p>
-              <span class="btn btn-accent">Jogar o de hoje</span>
+              <span class="btn btn-secondary">Jogar o de hoje</span>
+            </div>
+          </a>
+
+          <a class="card card-jogo" href="./jogos/retangulo-do-dia.html">
+            <img class="card-capa" src="./assets/img/capa-retangulo-do-dia-800.png" width="800" height="450" alt="" loading="lazy" decoding="async" />
+            <div class="card-jogo-corpo">
+              <h3>O Retângulo do dia</h3>
+              <p>Divida a grade em retângulos: cada um fecha sobre um número, e a área dele tem de dar esse número. Uma grade nova a cada dia.</p>
+              <span class="btn btn-secondary">Jogar a de hoje</span>
             </div>
           </a>
         </div>
@@ -140,7 +163,7 @@
           <li>
             <span class="como-numero" aria-hidden="true">01</span>
             <h3>Um desafio por dia</h3>
-            <p>À meia-noite de Brasília sai uma conta e um tabuleiro novos, os mesmos para todo mundo.</p>
+            <p>À meia-noite de Brasília sai um desafio novo de cada jogo, o mesmo para todo mundo.</p>
           </li>
           <li>
             <span class="como-numero" aria-hidden="true">02</span>

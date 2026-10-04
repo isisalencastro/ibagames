@@ -4,17 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Catálogo de mini jogos | Jogos IBA</title>
-    <meta name="description" content="Dois jogos diários no Jogos IBA: O Nó do dia, com oito peças num tabuleiro 8 por 8, e A Conta do dia, que chega no número do dia com uma conta sua. Um desafio novo a cada dia, igual para todo mundo." />
+    <meta name="description" content="Três jogos diários no Jogos IBA: O Nó do dia, com oito peças num tabuleiro 8 por 8, A Conta do dia, que chega no número do dia com uma conta sua, e O Retângulo do dia, que divide a grade em retângulos. Um desafio novo a cada dia, igual para todo mundo." />
     <meta name="robots" content="index,follow" />
     <link rel="canonical" href="https://jogos.ibaestudio.com/jogos.html" />
     <meta property="og:title" content="Catálogo de mini jogos | Jogos IBA" />
-    <meta property="og:description" content="Dois jogos diários no Jogos IBA: O Nó do dia, com oito peças num tabuleiro 8 por 8, e A Conta do dia, que chega no número do dia com uma conta sua. Um desafio novo a cada dia, igual para todo mundo." />
+    <meta property="og:description" content="Três jogos diários no Jogos IBA: O Nó do dia, com oito peças num tabuleiro 8 por 8, A Conta do dia, que chega no número do dia com uma conta sua, e O Retângulo do dia, que divide a grade em retângulos. Um desafio novo a cada dia, igual para todo mundo." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://jogos.ibaestudio.com/jogos.html" />
     <meta property="og:image" content="https://jogos.ibaestudio.com/assets/social-card.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Catálogo de mini jogos | Jogos IBA" />
-    <meta name="twitter:description" content="Dois jogos diários no Jogos IBA: O Nó do dia, com oito peças num tabuleiro 8 por 8, e A Conta do dia, que chega no número do dia com uma conta sua. Um desafio novo a cada dia, igual para todo mundo." />
+    <meta name="twitter:description" content="Três jogos diários no Jogos IBA: O Nó do dia, com oito peças num tabuleiro 8 por 8, A Conta do dia, que chega no número do dia com uma conta sua, e O Retângulo do dia, que divide a grade em retângulos. Um desafio novo a cada dia, igual para todo mundo." />
     <meta name="twitter:image" content="https://jogos.ibaestudio.com/assets/social-card.png" />
     <link rel="icon" href="favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png" />
@@ -29,7 +29,7 @@
     <script>
       try { if (localStorage.getItem('gametools:theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) { /* armazenamento bloqueado: fica o claro */ }
     </script>
-    <link rel="stylesheet" href="styles.css?v=20261002b" />
+    <link rel="stylesheet" href="styles.css?v=20261004a" />
   </head>
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para conteúdo</a>
@@ -52,7 +52,7 @@
     <main id="conteudo-principal" class="container page-main" data-catalog-root>
       <section class="section-intro">
         <h1>Catálogo de mini jogos</h1>
-        <p>Dois jogos diários, iguais para todo mundo e com um desafio novo à meia-noite de Brasília. Cada partida leva de 1 a 5 minutos.</p>
+        <p>Três jogos diários, iguais para todo mundo e com um desafio novo à meia-noite de Brasília. Cada partida leva de 1 a 5 minutos.</p>
       </section>
 
       <section class="section">
@@ -76,7 +76,7 @@
               <h2>O Nó do dia</h2>
               <p>Um tabuleiro novo a cada dia, igual para todo mundo. Coloque as oito peças de modo que cada linha, cada coluna e cada região tenha exatamente uma, sem nenhuma encostar na outra.</p>
               <div class="card-actions">
-                <span class="btn btn-accent">Abrir o tabuleiro de hoje</span>
+                <span class="btn btn-secondary">Abrir o tabuleiro de hoje</span>
               </div>
             </div>
           </a>
@@ -87,7 +87,18 @@
               <h2>A Conta do dia</h2>
               <p>Um número novo a cada dia, igual para todo mundo. Escreva uma conta que chegue nesse número usando o tanto de caracteres avisado, em até seis tentativas. Vale mais de um caminho: qualquer conta que feche vale.</p>
               <div class="card-actions">
-                <span class="btn btn-accent">Abrir a conta de hoje</span>
+                <span class="btn btn-secondary">Abrir a conta de hoje</span>
+              </div>
+            </div>
+          </a>
+
+          <a class="card card-jogo" href="./jogos/retangulo-do-dia.html" data-catalog-item data-tags="logica diario tabuleiro numeros grade retangulo" data-title="O Retângulo do dia">
+            <img class="card-capa" src="./assets/img/capa-retangulo-do-dia-800.png" width="800" height="450" alt="" loading="lazy" decoding="async" />
+            <div class="card-jogo-corpo">
+              <h2>O Retângulo do dia</h2>
+              <p>Uma grade nova a cada dia, igual para todo mundo. Divida o tabuleiro em retângulos: cada retângulo fecha sobre um número, e a área dele tem de dar esse número. Sem sobrar casa e sem sobrar número.</p>
+              <div class="card-actions">
+                <span class="btn btn-secondary">Abrir a grade de hoje</span>
               </div>
             </div>
           </a>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>O Retângulo do dia: quebra-cabeça diário de grade | Jogos IBA</title>
+    <meta name="description" content="Uma grade nova a cada dia. Divida o tabuleiro em retângulos: cada retângulo fecha sobre um número, e a área dele tem de dar esse número." />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="https://jogos.ibaestudio.com/jogos/retangulo-do-dia.html" />
+    <meta property="og:title" content="O Retângulo do dia: quebra-cabeça diário de grade | Jogos IBA" />
+    <meta property="og:description" content="Uma grade nova a cada dia. Divida o tabuleiro em retângulos, um número em cada um." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://jogos.ibaestudio.com/jogos/retangulo-do-dia.html" />
+    <meta property="og:image" content="https://jogos.ibaestudio.com/assets/img/capa-retangulo-do-dia.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="675" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="O Retângulo do dia: quebra-cabeça diário de grade | Jogos IBA" />
+    <meta name="twitter:description" content="Uma grade nova a cada dia. Divida o tabuleiro em retângulos, um número em cada um." />
+    <meta name="twitter:image" content="https://jogos.ibaestudio.com/assets/img/capa-retangulo-do-dia.png" />
+    <link rel="icon" href="../favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="../assets/img/favicon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="../assets/img/apple-touch-icon.png" />
+    <link rel="manifest" href="../site.webmanifest" />
+    <!-- Aplica o tema salvo antes da primeira pintura: sem isto quem escolheu o escuro
+         via a pagina clara piscar a cada navegacao, ate o main.js carregar. -->
+    <script>
+      try { if (localStorage.getItem('gametools:theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) { /* armazenamento bloqueado: fica o claro */ }
+    </script>
+    <link rel="stylesheet" href="../styles.css?v=20261004a" />
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo-principal">Pular para conteúdo</a>
+    <header class="header">
+      <div class="container nav">
+        <a class="brand" href="../">Jogos IBA</a>
+        <button class="menu-toggle" type="button" aria-label="Abrir menu de navegação" aria-expanded="false">
+          <span class="menu-toggle-bar"></span>
+          <span class="menu-toggle-bar"></span>
+          <span class="menu-toggle-bar"></span>
+        </button>
+        <nav>
+          <a href="../">Home</a>
+          <a href="../jogos.html">Jogos</a>
+        </nav>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Alternar tema claro e escuro">Modo escuro</button>
+      </div>
+    </header>
+
+    <main id="conteudo-principal" class="container page-main">
+      <section class="section-intro">
+        <nav class="trilha" aria-label="Você está em">
+          <a href="../jogos.html">Jogos</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">O Retângulo do dia</span>
+        </nav>
+        <h1>O Retângulo do dia</h1>
+        <p>
+          Uma grade nova a cada dia, igual para todo mundo. Divida o tabuleiro inteiro em
+          retângulos. Cada retângulo precisa fechar sobre exatamente um número, e a área dele
+          tem de dar esse número. Não sobra casa e não sobra número.
+        </p>
+      </section>
+
+      <div class="jogo-layout">
+      <section class="jogo-principal" aria-label="O Retângulo do dia">
+        <article class="card game-card re-card">
+          <div class="re-cabecalho">
+            <p class="re-dia" id="re-dia">Carregando o tabuleiro de hoje...</p>
+            <p class="re-proximo" id="re-proximo"></p>
+          </div>
+
+          <div class="re-painel">
+            <div class="re-marcador">
+              <span class="re-marcador-rotulo">Tempo</span>
+              <span class="re-tempo" id="re-tempo" role="timer">00:00</span>
+            </div>
+            <div class="re-marcador">
+              <span class="re-marcador-rotulo">Grade coberta</span>
+              <span class="re-cobertura" id="re-cobertura">0 de 36 casas</span>
+            </div>
+          </div>
+
+          <div class="re-area">
+            <div id="re-tabuleiro" class="re-tabuleiro" role="grid" tabindex="0"
+                 aria-label="Grade de seis por seis. Arraste de uma casa a outra para desenhar um retângulo, ou use as setas, o Enter para marcar o canto e o Esc para cancelar.">
+              <div id="re-pecas" class="re-pecas" aria-hidden="true"></div>
+              <span id="re-arrasto" class="re-arrasto" hidden aria-hidden="true"></span>
+              <p class="re-carregando">Carregando o tabuleiro de hoje...</p>
+            </div>
+          </div>
+
+          <p id="re-mensagem" class="re-mensagem" role="status" aria-live="polite"></p>
+
+          <div class="field-row">
+            <button id="re-limpar" class="btn btn-secondary" type="button">Limpar tabuleiro</button>
+            <button id="re-resposta" class="btn btn-secondary" type="button">Ver a resposta</button>
+            <button id="re-compartilhar" class="btn btn-accent" type="button" hidden>Compartilhar resultado</button>
+
+            <label class="re-caixa-rotulo" for="re-resultado-caixa">Seu resultado</label>
+            <textarea id="re-resultado-caixa" class="re-caixa-texto" rows="9" readonly hidden></textarea>
+          </div>
+
+          <div id="re-resumo" class="re-resumo" hidden>
+            <div class="game-score-row">
+              <span class="game-score-pill" id="re-sequencia">Sequência: 0</span>
+              <span class="game-score-pill" id="re-jogados">Jogados: 0</span>
+              <span class="game-score-pill" id="re-vitorias">Venceu: 0</span>
+            </div>
+            <p class="re-legenda" id="re-legenda"></p>
+          </div>
+
+        </article>
+      </section>
+
+      <aside class="jogo-lateral" aria-label="Ajuda e outros jogos">
+        <section class="lateral-bloco" data-revelar>
+          <h2>Como jogar</h2>
+          <ol class="lateral-regras">
+            <li>Arraste de uma casa a outra para desenhar um retângulo, no computador ou no toque.</li>
+            <li>Cada retângulo precisa pegar exatamente um número, e a área dele tem de dar esse número.</li>
+            <li>Nenhum retângulo pode encostar em outro, e nenhuma casa pode ficar de fora.</li>
+            <li>Para tirar um retângulo, toque nele uma vez. Qualquer recorte válido vence.</li>
+            <li>Numa casa sozinha com o número 1, um toque só já fecha o retângulo de uma casa.</li>
+          </ol>
+        </section>
+
+        <a class="lateral-outro" href="./no-do-dia.html" data-revelar>
+          <img src="../assets/img/capa-no-do-dia-800.png" width="800" height="450" alt="" loading="lazy" decoding="async" />
+          <span class="lateral-outro-texto">
+            <span class="lateral-outro-rotulo">Outro jogo de hoje</span>
+            <strong>O Nó do dia</strong>
+            <span>Oito peças num tabuleiro 8 por 8, uma por linha, coluna e região.</span>
+          </span>
+        </a>
+
+        <a class="lateral-outro" href="./conta-do-dia.html" data-revelar>
+          <img src="../assets/img/capa-conta-do-dia-800.png?v=20261002" width="800" height="450" alt="" loading="lazy" decoding="async" />
+          <span class="lateral-outro-texto">
+            <span class="lateral-outro-rotulo">Outro jogo de hoje</span>
+            <strong>A Conta do dia</strong>
+            <span>Chegue no número do dia com uma conta sua, em até seis tentativas.</span>
+          </span>
+        </a>
+      </aside>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-content">
+        <p>
+          Explore: <a href="../">Home</a> · <a href="../jogos.html">Jogos</a>
+        </p>
+        <div class="footer-brand">
+          <img class="footer-logo" src="../assets/img/logo-iba-horizontal.png" alt="IBA Estúdio" height="18" />
+          <img class="footer-logo footer-logo-invert" src="../assets/img/logo-iba-horizontal-branco.png" alt="" height="18" />
+        </div>
+      </div>
+    </footer>
+    <script type="module" src="../js/main.js"></script>
+    <script type="module" src="../js/retangulo-do-dia.js?v=20261004a"></script>
+    <noscript>
+    <p style="max-width:40rem;margin:1rem auto;padding:1rem;border:1px solid #D0D5DD;border-radius:8px">
+      Este jogo precisa de JavaScript ligado para montar a grade de hoje. Ligue o JavaScript neste
+      navegador, ou abra o endereço em outro navegador, e recarregue a página.
+    </p>
+  </noscript>
+
+<!--
+  A comemoracao usa o mesmo componente dos outros dois jogos (classes .no-festa). O nome vem
+  do primeiro jogo que usou, e reaproveitar e melhor do que copiar o CSS para o terceiro,
+  porque copia de componente diverge na primeira correcao.
+-->
+<div id="re-festa" class="no-festa" hidden role="status" aria-live="polite">
+  <div class="no-festa-fundo" data-fechar="1"></div>
+  <div class="no-festa-cartao" role="document">
+    <div class="no-festa-arte">
+      <img class="no-festa-boneca" src="../assets/img/boneca-comemorando.png?v=20261002"
+           alt="" width="93" height="120" decoding="async" />
+      <svg class="no-festa-check" viewBox="0 0 56 56" role="img" aria-label="Desafio concluído">
+        <circle class="no-festa-circulo" cx="28" cy="28" r="25" />
+        <path class="no-festa-traco" d="M16 29 L24 37 L40 19" />
+      </svg>
+    </div>
+    <p class="no-festa-titulo">A grade de hoje está fechada.</p>
+    <p class="no-festa-tempo" id="re-festa-tempo"></p>
+    <button type="button" class="no-festa-fechar" id="re-festa-fechar">Fechar</button>
+  </div>
+</div>
+  </body>
+</html>

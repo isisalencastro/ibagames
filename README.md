@@ -5,8 +5,8 @@ deploy estático.
 
 ## Visão do produto
 
-O **Jogos IBA** é um catálogo de jogos curtos, para sessões de 1 a 5 minutos, com dois jogos diários
-publicados: O Nó do dia e A Conta do dia.
+O **Jogos IBA** é um catálogo de jogos curtos, para sessões de 1 a 5 minutos, com três jogos diários
+publicados: O Nó do dia, A Conta do dia e O Retângulo do dia.
 
 O produto é somente jogos. O histórico do que saiu do escopo fica no `CHANGELOG.md`.
 
@@ -54,11 +54,12 @@ A arquitetura atual segue o padrão **multi-page app (MPA) estática**:
 | --- | --- | --- | --- |
 | O Nó do dia | `jogos/no-do-dia.html` | `js/no-do-dia.js` | `assets/data/no-do-dia.json` |
 | A Conta do dia | `jogos/conta-do-dia.html` | `js/conta-do-dia.js` | `assets/data/conta-do-dia.json` |
+| O Retângulo do dia | `jogos/retangulo-do-dia.html` | `js/retangulo-do-dia.js` | `assets/data/retangulo-do-dia.json` |
 
-Os dois são diários e seguem as mesmas regras de casa: o dia é o dia do Brasil (`America/Sao_Paulo`),
+Os três são diários e seguem as mesmas regras de casa: o dia é o dia do Brasil (`America/Sao_Paulo`),
 o jogo valida **regra** e não gabarito guardado (qualquer solução válida vence), a chave de
-armazenamento é própria de cada jogo (`iba:no-do-dia:v1` e `iba:conta-do-dia:v1`) e a sequência zera
-quando a pessoa pede a resposta.
+armazenamento é própria de cada jogo (`iba:no-do-dia:v1`, `iba:conta-do-dia:v1` e
+`iba:retangulo-do-dia:v1`) e a sequência zera quando a pessoa pede a resposta.
 
 A regra da conta, que precisa ser a mesma no gerador e no navegador, mora em `js/common/conta-regra.js`.
 
@@ -148,11 +149,13 @@ Este projeto adota **links relativos** como estratégia única de navegação in
 ├── CHANGELOG.md                # Histórico de versões
 ├── jogos/
 │   ├── no-do-dia.html
-│   └── conta-do-dia.html
+│   ├── conta-do-dia.html
+│   └── retangulo-do-dia.html
 ├── js/
 │   ├── main.js                 # Bootstrap: importa e inicializa todos os módulos
 │   ├── no-do-dia.js            # O Nó do dia
 │   ├── conta-do-dia.js         # A Conta do dia
+│   ├── retangulo-do-dia.js     # O Retângulo do dia
 │   ├── common/
 │   │   ├── catalog.js          # Filtros e busca do catálogo
 │   │   ├── confetti.js         # Confete dos jogos (carrega canvas-confetti sob demanda)
@@ -279,6 +282,33 @@ node scripts/conferir_conta_do_dia.mjs
 
 O teto de caracteres de cada dia é o **menor** tamanho de conta que chega naquele alvo, então
 "no máximo N caracteres" tem exatamente o mesmo conjunto de respostas que "exatamente N".
+
+### O Retângulo do dia: gerador e conferência
+
+Cada dia é uma grade 6x6 que precisa ser partida em retângulos, cada um com exatamente um número
+dentro e a área igual a esse número. O tabuleiro nasce por partição sorteada e só entra no arquivo
+depois que o solver confere a contagem de soluções: **todo dia do arquivo tem solução única**.
+
+```bash
+# gera o arquivo do ano (400 dias)
+python3 scripts/gerar_retangulo_do_dia.py gerar 400 2026-10-04
+
+# reconfere o arquivo: solução guardada, área, e contagem de soluções pelo próprio gerador
+python3 scripts/gerar_retangulo_do_dia.py conferir assets/data/retangulo-do-dia.json
+
+# conferência INDEPENDENTE, em Node, com solver escrito de novo
+node scripts/conferir_retangulo_do_dia.mjs assets/data/retangulo-do-dia.json
+```
+
+### Contraste da interface
+
+O contraste de texto e de forma é número, não opinião de olho. O medidor lê os tokens do
+`styles.css` (tema claro e escuro) e reprova o que ficar abaixo de 4,5:1 em texto e 3:1 em interface:
+
+```bash
+node scripts/medir_contraste.mjs            # sai 1 se algum par reprovar
+node scripts/medir_contraste.mjs --tabela   # imprime todos os pares medidos
+```
 
 ### Detalhes dos scripts de lint
 

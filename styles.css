@@ -1631,6 +1631,7 @@ select:focus {
 
 /* rotulo "Seu resultado" so aparece junto com a caixa que ele nomeia */
 .no-caixa-rotulo:has(+ textarea[hidden]),
+.re-caixa-rotulo:has(+ textarea[hidden]),
 .conta-caixa-rotulo:has(+ textarea[hidden]) {
   display: none;
 }
@@ -1782,6 +1783,7 @@ select:focus {
 
 .hoje-lista li:nth-child(1) { animation-delay: 280ms; }
 .hoje-lista li:nth-child(2) { animation-delay: 340ms; }
+.hoje-lista li:nth-child(3) { animation-delay: 400ms; }
 
 .hoje-jogo {
   display: grid;
@@ -1870,6 +1872,28 @@ select:focus {
 .hoje-icone-no i:nth-child(3) {
   transform: scale(0.35);
   opacity: 0.45;
+}
+
+/* O Retangulo: um retangulo largo em cima e dois quadrados embaixo, que e a leitura
+   da regra em miniatura (retangulos de areas diferentes dividindo a grade). */
+.hoje-icone-re {
+  grid-template-columns: repeat(2, 12px);
+  grid-template-rows: repeat(2, 12px);
+  gap: 3px;
+}
+
+.hoje-icone-re i {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.85;
+  transition: transform var(--dur-3) var(--ease-out), opacity var(--dur-3) var(--ease-out);
+}
+
+.hoje-icone-re i.re-larga {
+  grid-column: 1 / -1;
+  width: 27px;
 }
 
 @media (hover: hover) {
@@ -2164,6 +2188,215 @@ nav.trilha a:hover {
 
 @media (max-width: 560px) {
   body:has(.no-card) .jogo-lateral { padding-inline: 4px; }
+}
+
+/* ==========================================================================
+   O RETÂNGULO DO DIA (terceiro jogo diário, 04/10/2026)
+   Grade 6x6 dividida em retângulos: cada retângulo pega exatamente um número e a
+   área dele tem de dar esse número. É a mecânica do Shikaku com a pele da casa:
+   fundo branco, azul de marca no retângulo colocado, laranja só em botão, sem emoji.
+   A grade desenha as linhas por gradiente (uma só declaração para qualquer lado) e os
+   retângulos são uma camada por cima, posicionada em porcentagem da grade.
+   ========================================================================== */
+
+.re-card { display: flex; flex-direction: column; gap: 14px; }
+
+.re-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.re-dia { margin: 0; font-weight: 600; }
+.re-proximo { margin: 0; font-size: 0.85rem; color: var(--color-ink-muted); }
+
+/* marcadores: tempo à esquerda, cobertura à direita, como no print de referência */
+.re-painel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.re-marcador {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.re-marcador-rotulo {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+.re-tempo {
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 1.35rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--color-ink);
+}
+
+.re-cobertura { font-size: 1.05rem; font-weight: 600; line-height: 1.1; color: var(--color-ink); }
+
+.re-area { display: flex; justify-content: flex-start; }
+
+.re-tabuleiro {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--lado, 6), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--lado, 6), minmax(0, 1fr));
+  aspect-ratio: 1 / 1;
+  min-height: 260px;
+  max-height: 460px;
+  width: min(100%, 460px);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background-color: var(--color-surface-page);
+  /* As linhas da grade saem de dois gradientes, um por eixo: uma declaração serve para
+     qualquer lado, e não há borda por casa para acertar na última coluna. */
+  background-image:
+    linear-gradient(to right, var(--color-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
+  background-size: calc(100% / var(--lado, 6)) calc(100% / var(--lado, 6));
+  /* Aqui 'manipulation' não serve: a grade é superfície de gesto, e o arrasto não pode
+     virar rolagem da página no celular. Sem 'none', o toque morre arrastando a tela. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: crosshair;
+}
+
+.re-tabuleiro:focus-visible { outline: 3px solid var(--color-brand); outline-offset: 3px; }
+
+.re-carregando {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0 12px;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--color-ink-soft);
+}
+
+/* A casa não recebe ponteiro: quem escuta é o tabuleiro, para o arrasto atravessar
+   várias casas num gesto só. Ela só existe para o número e para o leitor de tela. */
+.re-casa {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  background: transparent;
+  pointer-events: none;
+  font-family: 'Archivo', 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: clamp(0.95rem, 3.4vw, 1.6rem);
+  line-height: 1;
+  color: var(--color-ink);
+}
+
+.re-numero { display: block; }
+
+/* o cursor do teclado só aparece quando a grade tem foco: sem isso a casa 1 fica
+   marcada o tempo todo, sem significar nada */
+.re-tabuleiro:focus-visible .re-casa-cursor {
+  outline: 3px solid var(--color-brand);
+  outline-offset: -3px;
+  border-radius: 4px;
+}
+
+.re-pecas { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+
+.re-peca {
+  position: absolute;
+  border: 2px solid var(--color-brand);
+  border-radius: var(--radius-sm);
+  background: var(--color-brand-soft-alt);
+  animation: re-peca-entra 240ms var(--ease-out) both;
+}
+
+@keyframes re-peca-entra {
+  from { transform: scale(0.94); opacity: 0.4; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.re-peca.re-onda { animation: re-peca-onda 420ms var(--ease-out) var(--atraso, 0ms) both; }
+
+@keyframes re-peca-onda {
+  from { transform: scale(0.9); }
+  to { transform: scale(1); }
+}
+
+.re-arrasto {
+  position: absolute;
+  z-index: 1;
+  border: 2px dashed var(--color-brand);
+  border-radius: var(--radius-sm);
+  background: var(--color-brand-soft);
+  pointer-events: none;
+}
+
+.re-arrasto[hidden] { display: none; }
+
+.re-recusado { animation: tremer 320ms ease both; }
+
+.re-mensagem { margin: 0; min-height: 2.6em; color: var(--color-ink-muted); }
+.re-mensagem[data-tom='erro'] { color: var(--color-danger-ink); }
+.re-mensagem[data-tom='ok'] { color: var(--color-success-ink); }
+
+.re-caixa-rotulo { display: block; width: 100%; font-size: 0.85rem; color: var(--color-ink-muted); }
+
+.re-caixa-texto {
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  resize: vertical;
+}
+
+.re-resumo { display: flex; flex-direction: column; gap: 6px; }
+.re-legenda { margin: 0; font-size: 0.9rem; color: var(--color-ink-muted); }
+.re-resumo:not([hidden]) { animation: surgir var(--dur-3) var(--ease-out) both; }
+
+.re-card .field-row { flex-wrap: wrap; }
+
+@media (max-width: 560px) {
+  .re-tabuleiro { min-height: 236px; }
+  .re-marcador { flex: 1 1 40%; padding: 6px 10px; }
+  .re-tempo { font-size: 1.15rem; }
+  .re-cobertura { font-size: 0.95rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .re-peca,
+  .re-peca.re-onda,
+  .re-recusado,
+  .re-resumo:not([hidden]) {
+    animation: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
