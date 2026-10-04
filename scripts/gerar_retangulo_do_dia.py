@@ -16,7 +16,11 @@ Como o tabuleiro nasce
 
 Uso:
   python3 gerar_retangulo_do_dia.py gerar 400 2026-10-04
+  python3 gerar_retangulo_do_dia.py gerar 6 2026-10-04 /tmp/teste.json   (saida opcional)
   python3 gerar_retangulo_do_dia.py conferir assets/data/retangulo-do-dia.json
+
+CUIDADO: sem o quarto argumento, "gerar" SOBRESCREVE o arquivo do ano. Para testar
+o gerador, passe um caminho fora do repositorio.
 """
 
 import json
@@ -214,7 +218,7 @@ def conferir_solucao(dia):
     return None
 
 
-def comando_gerar(quantos, inicio_iso):
+def comando_gerar(quantos, inicio_iso, destino="assets/data/retangulo-do-dia.json"):
     lado = LADO_PADRAO
     inicio = date.fromisoformat(inicio_iso)
     dias = []
@@ -236,7 +240,7 @@ def comando_gerar(quantos, inicio_iso):
         "lado": lado,
         "dias": dias,
     }
-    caminho = "assets/data/retangulo-do-dia.json"
+    caminho = destino
     with open(caminho, "w", encoding="utf-8") as arquivo:
         json.dump(saida, arquivo, ensure_ascii=False, separators=(",", ":"))
     print(f"gerado: {caminho}")
@@ -288,7 +292,8 @@ if __name__ == "__main__":
     if sys.argv[1] == "gerar":
         quantos = int(sys.argv[2]) if len(sys.argv) > 2 else 400
         inicio = sys.argv[3] if len(sys.argv) > 3 else "2026-10-04"
-        comando_gerar(quantos, inicio)
+        destino = sys.argv[4] if len(sys.argv) > 4 else "assets/data/retangulo-do-dia.json"
+        comando_gerar(quantos, inicio, destino)
     elif sys.argv[1] == "conferir":
         caminho = sys.argv[2] if len(sys.argv) > 2 else "assets/data/retangulo-do-dia.json"
         sys.exit(comando_conferir(caminho))

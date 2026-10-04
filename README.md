@@ -287,11 +287,16 @@ O teto de caracteres de cada dia é o **menor** tamanho de conta que chega naque
 
 Cada dia é uma grade 6x6 que precisa ser partida em retângulos, cada um com exatamente um número
 dentro e a área igual a esse número. O tabuleiro nasce por partição sorteada e só entra no arquivo
-depois que o solver confere a contagem de soluções: **todo dia do arquivo tem solução única**.
+depois que o solver confere: **nenhum dia do arquivo fica sem solução**, e nos 400 dias gerados a
+conferência achou solução única em todos.
 
 ```bash
 # gera o arquivo do ano (400 dias)
 python3 scripts/gerar_retangulo_do_dia.py gerar 400 2026-10-04
+
+# teste do gerador: o quarto argumento manda a saida para fora do repositorio
+# (sem ele, "gerar" sobrescreve o arquivo do ano)
+python3 scripts/gerar_retangulo_do_dia.py gerar 6 2026-10-04 /tmp/teste.json
 
 # reconfere o arquivo: solução guardada, área, e contagem de soluções pelo próprio gerador
 python3 scripts/gerar_retangulo_do_dia.py conferir assets/data/retangulo-do-dia.json
