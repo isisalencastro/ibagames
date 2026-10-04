@@ -8,6 +8,19 @@ O formato segue a ideia de *Keep a Changelog* e versionamento semântico como re
 
 ## [Unreleased]
 
+### Fixed
+
+- **O campo `solucoes` do No do dia publicava um piso, nao a contagem.** O gerador conta as solucoes
+  com teto de 8, por heuristica de dificuldade, e gravava esse mesmo 8 no arquivo do ano. Lido como
+  contagem exata, era falso: a conferencia de 04/10/2026 mediu a contagem real e achou 74, 126, 217,
+  284, 105 e 125 nos dias 1, 2, 3, 5, 200 e 400. O campo passou a ser a contagem exata (faixa de 41 a
+  409 nos 400 dias), o gerador calcula a contagem exata so para a saida, sem mudar a escolha do
+  tabuleiro, e `scripts/conferir_no_do_dia.mjs` reconta tudo e compara dia a dia. Nenhum tabuleiro
+  mudou (mesmas regioes, mesmas datas, mesma solucao guardada).
+- Adicionado `scripts/conferir_no_do_dia.mjs`, a conferencia independente que faltava para o No do
+  dia (a Conta e o Retangulo ja tinham a sua): solver escrito de novo em Node, relendo o arquivo do
+  ano em outra linguagem.
+
 ### Added
 
 - **A Conta do dia**, o segundo jogo diario do catalogo: pagina `jogos/conta-do-dia.html`, modulo

@@ -264,6 +264,26 @@ npm run lint:css   # Validação estrutural do styles.css (chaves balanceadas e 
 npm run lint:html  # Validação estrutural do index.html (DOCTYPE, html, head, body)
 ```
 
+### O Nó do dia: gerador e conferência
+
+O arquivo do ano (`assets/data/no-do-dia.json`) guarda, por dia, `regioes` (oito regiões contíguas de
+oito casas, em oito linhas de dígitos), uma `solucao` que serve só ao botão "Ver a resposta", e
+`solucoes`, que é a **contagem exata** de arranjos que respeitam as quatro regras daquele dia.
+
+O campo `solucoes` saiu com teto de busca até 04/10/2026, quando o valor 8 (o mesmo nos 400 dias) foi
+lido como contagem exata: era um piso, "8 ou mais". Corrigido para a contagem real (faixa de 41 a 409
+nos 400 dias), com o gerador calculando a contagem exata apenas para a saída (a escolha do tabuleiro
+continua igual) e uma conferência independente que reconta tudo.
+
+```bash
+# gera o arquivo do ano (400 dias). O gerador mora fora deste repositório, em /opt/data/scripts.
+python3 /opt/data/scripts/gerar_no_do_dia.py --dias 400 --inicio 2026-09-28 --semente 20260929
+
+# conferência INDEPENDENTE, em Node, com solver escrito de novo: reconta todas as soluções de cada
+# dia, confere a solução guardada e a forma das regiões, e compara com o que o arquivo declara.
+node scripts/conferir_no_do_dia.mjs assets/data/no-do-dia.json
+```
+
 ### A Conta do dia: gerador e conferência
 
 O arquivo do ano (`assets/data/conta-do-dia.json`) é gerado por força bruta, e a mesma regra existe
