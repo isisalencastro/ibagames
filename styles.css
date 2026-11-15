@@ -2434,3 +2434,77 @@ nav.trilha a:hover {
     transform: none;
   }
 }
+
+/* Espaços de anúncio. Reservam a altura do formato (faixa 728x90 ou 320x100, lateral 300x250) para o
+   anúncio de verdade entrar sem empurrar a página. Sem anunciante, o espaço chama para anunciar. */
+.anuncio {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 32px auto;
+  width: 100%;
+}
+
+.anuncio-faixa {
+  max-width: 728px;
+}
+
+.anuncio-lateral {
+  max-width: 300px;
+  margin: 24px 0 0;
+}
+
+.anuncio-rotulo {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+.anuncio-vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 90px;
+  padding: 16px;
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-ink-muted);
+  text-align: center;
+  text-decoration: none;
+  transition: border-color var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out);
+}
+
+.anuncio-lateral .anuncio-vazio {
+  min-height: 250px;
+}
+
+.anuncio-vazio strong {
+  font-family: 'Archivo', 'Inter', sans-serif;
+  font-size: 1.15rem;
+  color: var(--color-brand);
+}
+
+.anuncio-vazio:hover,
+.anuncio-vazio:focus-visible {
+  border-color: var(--color-brand);
+  color: var(--color-ink);
+}
+
+@media (max-width: 760px) {
+  .anuncio-faixa {
+    max-width: 320px;
+  }
+
+  .anuncio-faixa .anuncio-vazio {
+    min-height: 100px;
+  }
+
+  .anuncio-lateral {
+    margin: 24px auto 0;
+  }
+}
