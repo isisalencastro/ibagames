@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="52 40 416 537" width="416" height="537">
+  <!-- Protagonista da série de Reels do IBA Estúdio (iba-estudio arte/personagens/protagonista/folha.svg). -->
+  <defs>
+    <g id="cabelo">
+      <g fill="#1d1b2c">
+        <circle cx="180" cy="200" r="61"/><circle cx="200" cy="140" r="61"/><circle cx="260" cy="112" r="66"/>
+        <circle cx="320" cy="140" r="61"/><circle cx="340" cy="200" r="61"/><circle cx="328" cy="258" r="51"/><circle cx="192" cy="258" r="51"/>
+      </g>
+      <g fill="#33211b">
+        <circle cx="180" cy="200" r="55"/><circle cx="200" cy="140" r="55"/><circle cx="260" cy="112" r="60"/>
+        <circle cx="320" cy="140" r="55"/><circle cx="340" cy="200" r="55"/><circle cx="328" cy="258" r="45"/><circle cx="192" cy="258" r="45"/>
+      </g>
+      <path d="M228 96 Q292 70 338 132" fill="none" stroke="#1d1b2c" stroke-width="24" stroke-linecap="round"/>
+      <path d="M228 96 Q292 70 338 132" fill="none" stroke="#ecebf5" stroke-width="15" stroke-linecap="round"/>
+    </g>
+    <g id="rosto">
+      <circle cx="184" cy="242" r="13" fill="#8d5b3e" stroke="#1d1b2c" stroke-width="4"/>
+      <circle cx="336" cy="242" r="13" fill="#8d5b3e" stroke="#1d1b2c" stroke-width="4"/>
+      <ellipse cx="260" cy="238" rx="78" ry="82" fill="#8d5b3e" stroke="#1d1b2c" stroke-width="4"/>
+      <!-- franja: contorno primeiro, preenchimento por cima, para só a borda de fora ficar marcada -->
+      <g fill="#1d1b2c"><circle cx="214" cy="168" r="39"/><circle cx="260" cy="156" r="42"/><circle cx="306" cy="168" r="39"/></g>
+      <g fill="#33211b"><circle cx="214" cy="168" r="35"/><circle cx="260" cy="156" r="38"/><circle cx="306" cy="168" r="35"/></g>
+      <path d="M244 140 Q272 128 296 146" fill="none" stroke="#ecebf5" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="204" cy="276" r="11" fill="#ffbd59" opacity=".9"/><circle cx="316" cy="276" r="11" fill="#ffbd59" opacity=".9"/>
+      <path d="M255 262 q5 7 10 0" fill="none" stroke="#1d1b2c" stroke-width="3.5" stroke-linecap="round"/>
+      <rect x="198" y="210" width="56" height="48" rx="15" fill="#fff" stroke="#1d1b2c" stroke-width="7"/>
+      <rect x="266" y="210" width="56" height="48" rx="15" fill="#fff" stroke="#1d1b2c" stroke-width="7"/>
+      <path d="M254 228 h12" stroke="#1d1b2c" stroke-width="7"/>
+    </g>
+    <g id="feliz">
+      <ellipse cx="226" cy="236" rx="9" ry="12" fill="#1d1b2c"/><ellipse cx="294" cy="236" rx="9" ry="12" fill="#1d1b2c"/>
+      <circle cx="229" cy="231" r="3.5" fill="#fff"/><circle cx="297" cy="231" r="3.5" fill="#fff"/>
+      <path d="M208 200 q18 -10 36 -2 M276 198 q18 -8 36 2" fill="none" stroke="#1d1b2c" stroke-width="6" stroke-linecap="round"/>
+      <path d="M232 280 Q260 314 288 280 Q260 290 232 280 Z" fill="#fff" stroke="#1d1b2c" stroke-width="4" stroke-linejoin="round"/>
+    </g>
+    <g id="pensando">
+      <ellipse cx="234" cy="228" rx="8" ry="11" fill="#1d1b2c"/><ellipse cx="302" cy="228" rx="8" ry="11" fill="#1d1b2c"/>
+      <circle cx="236" cy="224" r="3" fill="#fff"/><circle cx="304" cy="224" r="3" fill="#fff"/>
+      <path d="M208 202 q18 -4 36 2 M276 192 q18 -12 36 -2" fill="none" stroke="#1d1b2c" stroke-width="6" stroke-linecap="round"/>
+      <path d="M244 290 q14 -8 30 -2" fill="none" stroke="#1d1b2c" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <g id="surpresa">
+      <circle cx="226" cy="234" r="13" fill="#1d1b2c"/><circle cx="294" cy="234" r="13" fill="#1d1b2c"/>
+      <circle cx="230" cy="229" r="4.5" fill="#fff"/><circle cx="298" cy="229" r="4.5" fill="#fff"/>
+      <path d="M208 194 q18 -14 36 -4 M276 190 q18 -10 36 4" fill="none" stroke="#1d1b2c" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="260" cy="290" rx="13" ry="16" fill="#5a2a2a" stroke="#1d1b2c" stroke-width="4"/>
+    </g>
+    <g id="no"><g fill="none" stroke="#185cb6" stroke-width="44"><path d="M152 172 V127 A105 105 0 0 1 362 127 V265 A65 65 0 0 0 492 265 A65 65 0 0 0 410 202"/><path d="M146 281 A64 64 0 1 1 112 202 L229 262"/><path d="M301 311 A64 64 0 1 1 223 304 L318 245"/></g><path d="M205 140 Q223 112 241 140 M273 140 Q291 112 309 140" fill="none" stroke="#185cb6" stroke-width="14" stroke-linecap="round"/><path d="M431 92Q436 123 467 128Q436 133 431 165Q426 133 395 128Q426 123 431 92Z" fill="#ffbd59"/></g>
+  </defs>
+  
+    
+    <rect x="216" y="470" width="36" height="74" rx="10" fill="#185cb6" stroke="#1d1b2c" stroke-width="4"/>
+    <rect x="268" y="470" width="36" height="74" rx="10" fill="#185cb6" stroke="#1d1b2c" stroke-width="4"/>
+    <ellipse cx="230" cy="548" rx="26" ry="12" fill="#1d1b2c"/><ellipse cx="290" cy="548" rx="26" ry="12" fill="#1d1b2c"/>
+    <!-- braço esquerdo para baixo, direito acenando -->
+    <path d="M200 350 Q168 410 178 460" fill="none" stroke="#1d1b2c" stroke-width="32" stroke-linecap="round"/>
+    <path d="M200 350 Q168 410 178 460" fill="none" stroke="#fff" stroke-width="23" stroke-linecap="round"/>
+    <circle cx="179" cy="468" r="14" fill="#8d5b3e" stroke="#1d1b2c" stroke-width="4"/>
+    <path d="M320 350 Q368 330 378 270" fill="none" stroke="#1d1b2c" stroke-width="32" stroke-linecap="round"/>
+    <path d="M320 350 Q368 330 378 270" fill="none" stroke="#fff" stroke-width="23" stroke-linecap="round"/>
+    <circle cx="379" cy="258" r="15" fill="#8d5b3e" stroke="#1d1b2c" stroke-width="4"/>
+    <path d="M196 344 Q260 318 324 344 L336 476 Q260 490 184 476 Z" fill="#fff" stroke="#1d1b2c" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M238 330 L260 368 L282 330" fill="#8d5b3e" stroke="#1d1b2c" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M260 362 l11 14 -6 70 -5 9 -5 -9 -6 -70 z" fill="#ffbd59" stroke="#1d1b2c" stroke-width="3.5" stroke-linejoin="round"/>
+    <use href="#cabelo"/><use href="#rosto"/><use href="#feliz"/>
+    
+</svg>
