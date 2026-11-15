@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Jogos IBA</title>
+  <!-- Marca dos Jogos IBA: o Nó do IBA Estúdio (iba-estudio arte/personagens/no/no.svg) em branco sobre o azul
+       da marca, com a estrela laranja. Fonte única do favicon, do ícone do app e do logo do cabeçalho:
+       os PNG e o favicon.ico saem daqui (scripts/gerar-icones.sh). -->
+  <rect width="512" height="512" rx="112" fill="#185cb6"/>
+  <g transform="translate(55 85) scale(.78)">
+    <g fill="none" stroke="#fff" stroke-width="48">
+      <path d="M152 172 V127 A105 105 0 0 1 362 127 V265 A65 65 0 0 0 492 265 A65 65 0 0 0 410 202"/>
+      <path d="M146 281 A64 64 0 1 1 112 202 L229 262"/>
+      <path d="M301 311 A64 64 0 1 1 223 304 L318 245"/>
+    </g>
+    <circle cx="223" cy="132" r="25" fill="#fff"/><circle cx="291" cy="132" r="25" fill="#fff"/>
+    <path d="M431 72Q438 118 484 125Q438 132 431 180Q424 132 378 125Q424 118 431 72Z" fill="#ffbd59"/>
+  </g>
+</svg>

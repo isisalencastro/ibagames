@@ -276,14 +276,37 @@ summary:focus-visible {
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   font-family: 'Archivo', 'Inter', sans-serif;
-  font-size: 1.15rem;
+  font-size: 1.3rem;
   font-weight: 800;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.01em;
   text-decoration: none;
   color: var(--color-ink);
-  text-transform: uppercase;
   transition: color var(--dur-2) var(--ease-out);
+}
+
+.brand-marca {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  transition: transform var(--dur-2) var(--ease-out);
+}
+
+.brand:hover .brand-marca {
+  transform: rotate(-8deg) scale(1.06);
+}
+
+.brand-iba {
+  color: var(--color-brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand:hover .brand-marca {
+    transform: none;
+  }
 }
 
 .brand:hover {
