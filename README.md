@@ -1,358 +1,263 @@
-# Jogos IBA
+# IBA Games
 
-Plataforma web de mini jogos, construída em HTML, CSS e JavaScript puro, com foco em simplicidade, performance e
-deploy estático.
+🇺🇸 English · 🇧🇷 [Leia em português](README.pt-BR.md)
 
-## Visão do produto
+**Live:** [isisalencastro.github.io/ibagames](https://isisalencastro.github.io/ibagames/)
 
-O **Jogos IBA** é um catálogo de jogos curtos, para sessões de 1 a 5 minutos, com três jogos diários
-publicados: O Nó do dia, A Conta do dia e O Retângulo do dia.
+A web platform of daily mini games built with plain HTML, CSS and JavaScript, focused on simplicity, performance and
+static deployment. The game interface is in Brazilian Portuguese.
 
-O produto é somente jogos. O histórico do que saiu do escopo fica no `CHANGELOG.md`.
+## Highlights
 
-### Objetivos do produto
+- **Three daily puzzles**, each with a pre-generated year (400 days) of boards.
+- **Rule-based validation**: the game checks the rules, not a stored answer key, so any valid solution wins.
+- **Independently verified data**: every year file is re-checked by a second solver written from scratch in another
+  language (Python generator → Node.js checker). 400 days with a unique solution, 12,852 equations cross-checked.
+- **Measured accessibility**: a script reads the design tokens and fails the build below 4.5:1 text contrast or 3:1
+  UI contrast, in both light and dark themes.
+- **No backend, no framework**: a static multi-page app with self-hosted fonts and a small JavaScript budget.
 
-- Entregar experiência fluida sem dependência de backend.
-- Facilitar indexação orgânica (SEO técnico + conteúdo mínimo por página).
-- Manter baixo custo operacional por ser um site estático.
-- Permitir que novos contribuidores publiquem novos jogos com baixa curva de aprendizado.
+## Product vision
 
-### Público-alvo
+**IBA Games** is a catalog of short games for 1 to 5 minute sessions, with three published daily games:
+O Nó do dia (The Daily Knot), A Conta do dia (The Daily Equation) and O Retângulo do dia (The Daily Rectangle).
 
-- Pessoas que querem um jogo rápido no navegador, sem instalar nada.
-- Usuários mobile que preferem páginas leves.
-- Contribuidores iniciantes que desejam praticar HTML/CSS/JS em produção.
+The product is games only. The history of what left the scope lives in `CHANGELOG.md`.
 
-## Arquitetura
+### Goals
 
-A arquitetura atual segue o padrão **multi-page app (MPA) estática**:
+- A smooth experience with no backend dependency.
+- Easy organic indexing (technical SEO plus minimal content per page).
+- Low operating cost as a static site.
+- A low learning curve for new contributors to publish new games.
 
-- Cada jogo tem sua própria página HTML.
-- Scripts são organizados por domínio (`js/games`, `js/common`).
-- Estilos centralizados em `styles.css`, com tokens de cor em `:root`.
-- SEO técnico com `robots.txt` e `sitemap.xml`.
+### Audience
 
-### Fluxo de navegação (alto nível)
+- People who want a quick game in the browser without installing anything.
+- Mobile users who prefer lightweight pages.
+- Beginner contributors who want to practice HTML/CSS/JS in production.
 
-1. `index.html` apresenta a visão geral e três jogos em destaque.
-2. `jogos.html` lista todos os jogos com filtro por categoria e busca.
-3. Usuário acessa a página do jogo escolhido.
-4. A interação é processada no navegador (sem API externa obrigatória).
+## Architecture
 
-### Princípios arquiteturais
+The project follows a **static multi-page app (MPA)** pattern:
 
-- **Progressive enhancement**: conteúdo principal deve funcionar mesmo com JS mínimo.
-- **Componentes simples por página**: cada jogo encapsula seu comportamento.
-- **Reuso utilitário**: helpers em `js/common` para evitar duplicação.
-- **SEO first**: metadados, canonical e sitemap mantidos em sincronia.
+- Each game has its own HTML page.
+- Scripts are organized by domain (`js/games`, `js/common`).
+- Styles are centralized in `styles.css`, with color tokens in `:root`.
+- Technical SEO with `robots.txt` and `sitemap.xml`.
 
-## Funcionalidades disponíveis
+### Navigation flow
 
-### Jogos publicados
+1. `index.html` shows the overview and three featured games.
+2. `jogos.html` lists every game with category filter and search.
+3. The user opens the chosen game page.
+4. All interaction runs in the browser (no required external API).
 
-| Jogo | Página | Módulo JS | Dados |
+### Principles
+
+- **Progressive enhancement**: main content must work with minimal JS.
+- **Simple per-page components**: each game encapsulates its behavior.
+- **Shared utilities**: helpers in `js/common` to avoid duplication.
+- **SEO first**: metadata, canonical URLs and sitemap kept in sync.
+
+## Published games
+
+| Game | Page | JS module | Data |
 | --- | --- | --- | --- |
 | O Nó do dia | `jogos/no-do-dia.html` | `js/no-do-dia.js` | `assets/data/no-do-dia.json` |
 | A Conta do dia | `jogos/conta-do-dia.html` | `js/conta-do-dia.js` | `assets/data/conta-do-dia.json` |
 | O Retângulo do dia | `jogos/retangulo-do-dia.html` | `js/retangulo-do-dia.js` | `assets/data/retangulo-do-dia.json` |
 
-Os três são diários e seguem as mesmas regras de casa: o dia é o dia do Brasil (`America/Sao_Paulo`),
-o jogo valida **regra** e não gabarito guardado (qualquer solução válida vence), a chave de
-armazenamento é própria de cada jogo (`iba:no-do-dia:v1`, `iba:conta-do-dia:v1` e
-`iba:retangulo-do-dia:v1`) e a sequência zera quando a pessoa pede a resposta.
+All three are daily and share the same house rules: the day is Brazil's day (`America/Sao_Paulo`), the game validates
+the **rule** and not a stored answer (any valid solution wins), each game has its own storage key
+(`iba:no-do-dia:v1`, `iba:conta-do-dia:v1` and `iba:retangulo-do-dia:v1`), and the streak resets when the player asks
+for the answer.
 
-A regra da conta, que precisa ser a mesma no gerador e no navegador, mora em `js/common/conta-regra.js`.
+The equation rule, which must be identical in the generator and in the browser, lives in `js/common/conta-regra.js`.
 
-### Módulos JS sem página HTML (pendente de publicação)
+### JS modules without an HTML page (pending)
 
-| Módulo | Arquivo | Descrição |
+| Module | File | Description |
 | --- | --- | --- |
-| Jogo de Adivinhação | `js/games/guess.js` | Jogo de adivinhar um número de 1 a 100 com dicas |
+| Guessing game | `js/games/guess.js` | Guess a number from 1 to 100 with hints |
 
-O módulo faz guard check de elementos DOM (retorna silenciosamente quando os elementos não existem na página),
-então não causa erro em produção.
+The module guards its DOM lookups (it returns silently when the elements are not on the page), so it causes no errors
+in production.
 
-## Identidade visual
+## Visual identity
 
-Os tokens canônicos da IBA ficam no bloco `:root` de `styles.css`:
+IBA's canonical tokens live in the `:root` block of `styles.css`:
 
-| Papel | Token | Valor |
+| Role | Token | Value |
 | --- | --- | --- |
-| Fundo padrão | `--color-surface-page` | `#FFFFFF` |
-| Superfície | `--color-surface` | `#F7F9FC` |
-| Superfície alternada | `--color-surface-alt` | `#EEF2F8` |
-| Texto principal | `--color-ink` | `#101828` |
-| Texto secundário | `--color-ink-muted` | `#4A5568` |
-| Texto terciário | `--color-ink-soft` | `#667085` |
-| Azul da marca | `--color-brand` | `#185CB6` |
-| Azul escuro | `--color-brand-dark` | `#124C97` |
-| Azul suave | `--color-brand-soft` | `#F2F6FC` |
-| Azul suave 2 | `--color-brand-soft-alt` | `#E8F0FB` |
-| Laranja (só em ação) | `--color-accent` | `#FFBD59` |
-| Laranja escuro | `--color-accent-dark` | `#F0A62A` |
+| Page background | `--color-surface-page` | `#FFFFFF` |
+| Surface | `--color-surface` | `#F7F9FC` |
+| Alternate surface | `--color-surface-alt` | `#EEF2F8` |
+| Primary text | `--color-ink` | `#101828` |
+| Secondary text | `--color-ink-muted` | `#4A5568` |
+| Tertiary text | `--color-ink-soft` | `#667085` |
+| Brand blue | `--color-brand` | `#185CB6` |
+| Dark blue | `--color-brand-dark` | `#124C97` |
+| Soft blue | `--color-brand-soft` | `#F2F6FC` |
+| Soft blue 2 | `--color-brand-soft-alt` | `#E8F0FB` |
+| Orange (actions only) | `--color-accent` | `#FFBD59` |
+| Dark orange | `--color-accent-dark` | `#F0A62A` |
 
-Regras da pele:
+Skin rules:
 
-- Fundo branco, sem gradiente decorativo, sem vidro fosco.
-- Superfície clara com borda fina de 1px e sombra discreta. Sem contorno preto e sem sombra dura.
-- Laranja somente em botão de ação, no máximo dois destaques por tela.
-- Fontes Archivo (títulos) e Inter (corpo), servidas localmente de `assets/fonts/` com `font-display: swap`.
-  Mono do sistema no código.
-- Raios de 6px, 8px e 12px.
-- Sem emoji em título, rótulo, botão ou meta.
-- Tema escuro é opção do visitante, nunca padrão. Quem chega vê claro.
+- White background, no decorative gradients, no frosted glass.
+- Light surfaces with a thin 1px border and a subtle shadow. No black outlines and no hard shadows.
+- Orange only on action buttons, at most two highlights per screen.
+- Archivo (headings) and Inter (body) fonts, self-hosted from `assets/fonts/` with `font-display: swap`. System mono
+  for code.
+- Radii of 6px, 8px and 12px.
+- No emoji in headings, labels, buttons or meta tags.
+- Dark theme is a visitor choice, never the default.
 
-## Estratégia de links e base path
+## Links and base path
 
-Este projeto adota **links relativos** como estratégia única de navegação interna.
+The project uses **relative links** as its only internal navigation strategy:
 
-- Páginas na raiz (`index.html`, `jogos.html`) usam `./...`.
-- Páginas em subpastas (`jogos/*.html`) usam `../...` para voltar à raiz.
-- Com isso, a navegação funciona tanto em:
-  - raiz de domínio (`https://jogos.ibaestudio.com/`), quanto
-  - subcaminho (`https://isisalencastro.github.io/gametools/`),
-  sem precisar reescrever links internos.
+- Root pages (`index.html`, `jogos.html`) use `./...`.
+- Pages in subfolders (`jogos/*.html`) use `../...` to go back to the root.
+- Navigation therefore works both at a domain root and under a subpath (GitHub Pages) without rewriting links.
 
-### Configuração por ambiente
+> Rule of thumb: **never use absolute internal links starting with `/<repo>/...`**. Always use paths relative to the
+> current file.
 
-| Ambiente | Navegação interna | Canonical/OG |
-| --- | --- | --- |
-| Local (`http://localhost:8080`) | Funciona automaticamente (links relativos) | Manter apontando para URL pública de produção |
-| GitHub Pages em subpath (`/gametools`) | Funciona automaticamente (links relativos) | Usar `https://isisalencastro.github.io/gametools/...` |
-| Domínio próprio na raiz (`/`) | Funciona automaticamente (links relativos) | Atualizar para `https://jogos.ibaestudio.com/...` |
+`rel="canonical"` tags keep the absolute public URL for SEO; this does not affect local navigation. When the public
+domain or path changes, update canonicals and social meta tags (`og:url`, `og:image`, `twitter:image`) on every page,
+plus `sitemap.xml` and `robots.txt`.
 
-> Regra prática: **não usar links absolutos internos começando com `/gametools/...`**. Use sempre caminhos relativos
-> ao arquivo atual.
-
-### Canonical e navegação local
-
-- Tags `rel="canonical"` permanecem com a URL pública absoluta para SEO.
-- Isso **não afeta** a navegação local, pois os links clicáveis do site são relativos.
-- Ao trocar domínio/caminho público de deploy:
-  1. Atualize os canonicals e metatags sociais (`og:url`, `og:image`, `twitter:image`) de todas as páginas.
-  2. Atualize `sitemap.xml` e `robots.txt` para o mesmo domínio/caminho.
-
-## Estrutura de pastas
+## Folder structure
 
 ```text
 .
-├── index.html                  # Página inicial (home)
-├── jogos.html                  # Catálogo de jogos com filtros
-├── styles.css                  # Estilos globais (tema claro/escuro)
-├── robots.txt                  # Regras para crawlers
-├── sitemap.xml                 # Mapa de URLs para indexação
-├── package.json                # Scripts NPM (lint)
-├── eslint.config.js            # Configuração do ESLint
-├── .stylelintrc.json           # Configuração de referência do Stylelint
-├── .htmlhintrc                 # Configuração de referência do HTMLHint
-├── CONTRIBUTING.md             # Guia de contribuição
-├── CHANGELOG.md                # Histórico de versões
-├── jogos/
-│   ├── no-do-dia.html
-│   ├── conta-do-dia.html
-│   └── retangulo-do-dia.html
+├── index.html                  # Home page
+├── jogos.html                  # Game catalog with filters
+├── styles.css                  # Global styles (light/dark theme)
+├── robots.txt / sitemap.xml    # Crawling and indexing
+├── package.json                # NPM scripts (lint)
+├── eslint.config.js            # ESLint configuration
+├── CONTRIBUTING.md             # Contribution guide
+├── CHANGELOG.md                # Version history
+├── jogos/                      # One HTML page per game
 ├── js/
-│   ├── main.js                 # Bootstrap: importa e inicializa todos os módulos
-│   ├── no-do-dia.js            # O Nó do dia
-│   ├── conta-do-dia.js         # A Conta do dia
-│   ├── retangulo-do-dia.js     # O Retângulo do dia
-│   ├── common/
-│   │   ├── catalog.js          # Filtros e busca do catálogo
-│   │   ├── confetti.js         # Confete dos jogos (carrega canvas-confetti sob demanda)
-│   │   ├── conta-regra.js      # Regra da conta, compartilhada com o gerador em Python
-│   │   ├── hoje.js             # Painel "Hoje" da home (situação de cada jogo e relógio)
-│   │   ├── mobile-menu.js      # Menu hambúrguer no mobile
-│   │   ├── motion.js           # Revelar ao rolar e cabeçalho com sombra ao rolar
-│   │   ├── theme.js            # Alternância de tema claro/escuro
-│   │   └── utils.js            # Helpers compartilhados (parsing, formatação, a11y)
-│   └── games/
-│       ├── reaction.js
-│       ├── memory.js
-│       ├── rock-paper-scissors.js
-│       ├── fast-click.js
-│       ├── quick-quiz.js
-│       ├── debug-challenge.js
-│       └── guess.js            # Sem página HTML (pendente)
+│   ├── main.js                 # Bootstrap: imports and initializes every module
+│   ├── no-do-dia.js | conta-do-dia.js | retangulo-do-dia.js
+│   ├── common/                 # catalog, confetti, equation rule, "Today" panel, menu, motion, theme, utils
+│   └── games/                  # smaller game modules
+├── scripts/                    # Generators, independent checkers and the contrast meter
 ├── assets/
-│   ├── fonts/                  # Archivo e Inter (woff2, servidas localmente)
-│   ├── img/                    # Marca do estúdio usada no rodapé
-│   └── svgs/
-│       └── ibagametools_icon_right.svg
+│   ├── data/                   # Year files for each daily game
+│   ├── fonts/                  # Archivo and Inter (woff2, self-hosted)
+│   └── img/ · svgs/
 └── docs/
-    ├── FEATURE_TEMPLATE.md     # Template para novos jogos
-    └── SEO_CHECKLIST.md        # Checklist de SEO por página
+    ├── FEATURE_TEMPLATE.md     # Template for new games
+    └── SEO_CHECKLIST.md        # Per-page SEO checklist
 ```
 
-### Convenções rápidas
+Conventions: a new game is `jogos/<slug>.html` + `js/games/<slug>.js` exporting an `init*Feature` function. Slugs are
+lowercase and hyphenated.
 
-- Nova página de jogo: `jogos/<slug>.html` + `js/games/<slug>.js` com `init*Feature`.
-- Slug sempre em minúsculo, com hífen (`quiz-rapido`, `debug-challenge`).
-
-## Roadmap
-
-### Concluído
-
-- Base do site estático com home, catálogo e páginas de jogos.
-- Lint de JS, CSS e HTML via NPM scripts.
-- Estrutura inicial de SEO técnico (`robots.txt`, `sitemap.xml`).
-- Documentação de onboarding, contribuição e templates.
-- Remoção do escopo utilitário: produto somente de jogos.
-- Re-skin completo na identidade visual da IBA, com tema escuro opcional.
-
-### Próximos ciclos
-
-#### v1.1 — Padronização de conteúdo
-
-- Garantir seção fixa em todas as páginas: descrição, instruções e FAQ curta.
-- Padronizar blocos de acessibilidade (`aria-live`, foco visível, labels).
-- Revisar links internos entre catálogo e páginas individuais.
-- Publicar página HTML para o módulo pendente (`guess.js`).
-
-#### v1.2 — Escalabilidade de features
-
-- Criar checklist de release para novas páginas.
-- Definir padrão de telemetria opcional (eventos básicos client-side).
-- Melhorar reuso de utilitários JS para validação de formulários.
-- Expandir `lint:html` para validar todas as páginas HTML automaticamente.
-
-#### v1.3 — Crescimento orgânico
-
-- Expandir conteúdo textual para long-tail SEO.
-- Criar páginas de categoria por tipo de jogo.
-- Evoluir sitemap com prioridade/frequência por tipo de página.
-
-## Onboarding rápido (exemplo prático)
-
-### 1) Clonar e rodar local
+## Quick start
 
 ```bash
-git clone https://github.com/isisalencastro/gametools.git
-cd gametools
+git clone https://github.com/isisalencastro/ibagames.git
+cd ibagames
 npm install
 python3 -m http.server 8080
 ```
 
-Acesse `http://localhost:8080`.
+Open `http://localhost:8080`.
 
-### 2) Criar um novo jogo (exemplo)
+### Adding a new game (example: Tic-tac-toe)
 
-Exemplo: **Jogo da Velha**.
+1. Create `jogos/jogo-da-velha.html` with a title, board and result area.
+2. Create `js/games/jogo-da-velha.js` exporting `initJogoDaVelhaFeature()`.
+3. Import and call it in `js/main.js`.
+4. Add a card in `jogos.html` (and on the home page if featured).
+5. Add the URL to `sitemap.xml`.
+6. Check canonical and meta tags with `docs/SEO_CHECKLIST.md`.
+7. Run `npm run lint` before opening a PR.
 
-1. Criar `jogos/jogo-da-velha.html` com título, tabuleiro e área de resultado.
-2. Criar `js/games/jogo-da-velha.js` exportando `initJogoDaVelhaFeature()`.
-3. Importar e chamar `initJogoDaVelhaFeature()` em `js/main.js`.
-4. Adicionar card para o novo jogo em `jogos.html` (e, se for destaque, na home).
-5. Adicionar URL em `sitemap.xml`.
-6. Validar canonical e metatags (usar `docs/SEO_CHECKLIST.md`).
-7. Rodar `npm run lint` antes de abrir PR.
-
-Use o template em `docs/FEATURE_TEMPLATE.md` para não esquecer campos obrigatórios.
-
-## Qualidade e validação
-
-Validação completa:
+## Quality and verification
 
 ```bash
-npm run lint
+npm run lint       # all checks
+npm run lint:js    # ESLint on js/**/*.js
+npm run lint:css   # structural check of styles.css (balanced braces and a :root block)
+npm run lint:html  # structural check of index.html (DOCTYPE, html, head, body)
 ```
 
-Validações individuais:
+### The Daily Knot: generator and verification
+
+The year file (`assets/data/no-do-dia.json`) stores, per day, `regioes` (eight contiguous regions of eight cells),
+a `solucao` used only by the "Show answer" button, and `solucoes`, the **exact count** of arrangements that satisfy
+that day's four rules (between 41 and 409 across the 400 days).
 
 ```bash
-npm run lint:js    # ESLint para arquivos em js/**/*.js
-npm run lint:css   # Validação estrutural do styles.css (chaves balanceadas e bloco :root)
-npm run lint:html  # Validação estrutural do index.html (DOCTYPE, html, head, body)
-```
-
-### O Nó do dia: gerador e conferência
-
-O arquivo do ano (`assets/data/no-do-dia.json`) guarda, por dia, `regioes` (oito regiões contíguas de
-oito casas, em oito linhas de dígitos), uma `solucao` que serve só ao botão "Ver a resposta", e
-`solucoes`, que é a **contagem exata** de arranjos que respeitam as quatro regras daquele dia.
-
-O campo `solucoes` saiu com teto de busca até 04/10/2026, quando o valor 8 (o mesmo nos 400 dias) foi
-lido como contagem exata: era um piso, "8 ou mais". Corrigido para a contagem real (faixa de 41 a 409
-nos 400 dias), com o gerador calculando a contagem exata apenas para a saída (a escolha do tabuleiro
-continua igual) e uma conferência independente que reconta tudo.
-
-```bash
-# gera o arquivo do ano (400 dias). O gerador mora fora deste repositório, em /opt/data/scripts.
+# generate the year file (400 days). The generator lives outside this repository.
 python3 /opt/data/scripts/gerar_no_do_dia.py --dias 400 --inicio 2026-09-28 --semente 20260929
 
-# conferência INDEPENDENTE, em Node, com solver escrito de novo: reconta todas as soluções de cada
-# dia, confere a solução guardada e a forma das regiões, e compara com o que o arquivo declara.
+# INDEPENDENT check in Node with a solver written from scratch: recounts every solution per day,
+# verifies the stored solution and region shapes, and compares with what the file declares.
 node scripts/conferir_no_do_dia.mjs assets/data/no-do-dia.json
 ```
 
-### A Conta do dia: gerador e conferência
+### The Daily Equation: generator and verification
 
-O arquivo do ano (`assets/data/conta-do-dia.json`) é gerado por força bruta, e a mesma regra existe
-em Python (no gerador) e em JavaScript (no navegador). As duas são conferidas por execução:
+The year file is generated by brute force, and the same rule exists in Python (generator) and JavaScript (browser).
+Both are cross-checked by execution:
 
 ```bash
-# gera o arquivo do ano (400 dias), medindo a dificuldade de cada faixa antes
-python3 scripts/gerar_conta_do_dia.py gerar 400 2026-10-01
-
-# escreve o corpus com o valor que o Python calculou para cada conta
-python3 scripts/gerar_conta_do_dia.py corpus scripts/corpus-conta.json
-
-# confere o corpus contra a regra do navegador e relê o arquivo do ano em outra linguagem
-node scripts/conferir_conta_do_dia.mjs
+python3 scripts/gerar_conta_do_dia.py gerar 400 2026-10-01           # generate the year
+python3 scripts/gerar_conta_do_dia.py corpus scripts/corpus-conta.json  # corpus with Python's values
+node scripts/conferir_conta_do_dia.mjs                                # check against the browser rule
 ```
 
-O teto de caracteres de cada dia é o **menor** tamanho de conta que chega naquele alvo, então
-"no máximo N caracteres" tem exatamente o mesmo conjunto de respostas que "exatamente N".
+Each day's character limit is the **shortest** expression that reaches the target, so "at most N characters" has
+exactly the same answer set as "exactly N".
 
-### O Retângulo do dia: gerador e conferência
+### The Daily Rectangle: generator and verification
 
-Cada dia é uma grade 6x6 que precisa ser partida em retângulos, cada um com exatamente um número
-dentro e a área igual a esse número. O tabuleiro nasce por partição sorteada e só entra no arquivo
-depois que o solver confere: **nenhum dia do arquivo fica sem solução**, e nos 400 dias gerados a
-conferência achou solução única em todos.
+Each day is a 6x6 grid to be split into rectangles, each containing exactly one number equal to its area. Boards are
+generated from a random partition and only enter the file after the solver confirms them: **no day is unsolvable**,
+and all 400 generated days have a unique solution.
 
 ```bash
-# gera o arquivo do ano (400 dias)
 python3 scripts/gerar_retangulo_do_dia.py gerar 400 2026-10-04
-
-# teste do gerador: o quarto argumento manda a saida para fora do repositorio
-# (sem ele, "gerar" sobrescreve o arquivo do ano)
-python3 scripts/gerar_retangulo_do_dia.py gerar 6 2026-10-04 /tmp/teste.json
-
-# reconfere o arquivo: solução guardada, área, e contagem de soluções pelo próprio gerador
 python3 scripts/gerar_retangulo_do_dia.py conferir assets/data/retangulo-do-dia.json
-
-# conferência INDEPENDENTE, em Node, com solver escrito de novo
-node scripts/conferir_retangulo_do_dia.mjs assets/data/retangulo-do-dia.json
+node scripts/conferir_retangulo_do_dia.mjs assets/data/retangulo-do-dia.json   # independent solver
 ```
 
-### Contraste da interface
+### Interface contrast
 
-O contraste de texto e de forma é número, não opinião de olho. O medidor lê os tokens do
-`styles.css` (tema claro e escuro) e reprova o que ficar abaixo de 4,5:1 em texto e 3:1 em interface:
+Contrast is a number, not an eyeball opinion. The meter reads the tokens in `styles.css` (light and dark themes) and
+fails anything below 4.5:1 for text and 3:1 for UI:
 
 ```bash
-node scripts/medir_contraste.mjs            # sai 1 se algum par reprovar
-node scripts/medir_contraste.mjs --tabela   # imprime todos os pares medidos
+node scripts/medir_contraste.mjs            # exits 1 if any pair fails
+node scripts/medir_contraste.mjs --tabela   # prints every measured pair
 ```
 
-### Detalhes dos scripts de lint
+## Roadmap
 
-| Script | O que faz | Limitações conhecidas |
-| --- | --- | --- |
-| `lint:js` | Executa ESLint em `js/**/*.js`, com `no-unused-vars` | Não valida HTML nem CSS |
-| `lint:css` | Script Node.js que verifica se `styles.css` tem chaves balanceadas e contém bloco `:root` | Não valida regras CSS reais nem usa Stylelint |
-| `lint:html` | Script Node.js que verifica presença de `<!DOCTYPE html>`, `<html`, `<head>` e `<body>` em `index.html` | Só valida `index.html`; demais páginas HTML não são verificadas |
+**Done:** static site with home, catalog and game pages; JS/CSS/HTML lint via NPM scripts; technical SEO; onboarding,
+contribution docs and templates; utility tools removed (games only); full re-skin in IBA's visual identity with an
+optional dark theme.
 
-> **Nota**: os scripts de lint atuais são validações básicas estruturais. Para validação mais robusta, considere
-> integrar Stylelint para CSS e expandir `lint:html` para cobrir todas as páginas.
+**Next:** consistent description, instructions and FAQ on every page; standard accessibility blocks (`aria-live`,
+visible focus, labels); an HTML page for `guess.js`; a release checklist for new pages; optional client-side
+telemetry; `lint:html` covering every page; category pages and long-tail content for SEO.
 
-## Documentação para contribuidores
+## Contributor docs
 
-- Guia de contribuição: `CONTRIBUTING.md`
-- Template de novo jogo: `docs/FEATURE_TEMPLATE.md`
-- Checklist de SEO: `docs/SEO_CHECKLIST.md`
-- Histórico de versões: `CHANGELOG.md`
+- Contribution guide: `CONTRIBUTING.md`
+- New game template: `docs/FEATURE_TEMPLATE.md`
+- SEO checklist: `docs/SEO_CHECKLIST.md`
+- Version history: `CHANGELOG.md`
 
-## Licença
+## License
 
-Uso livre para estudo e adaptação.
+Free to use for study and adaptation.
