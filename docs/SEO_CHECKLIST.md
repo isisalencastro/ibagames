@@ -37,7 +37,7 @@ Use este checklist sempre que criar ou alterar uma página pública.
 - A faixa de 140-160 caracteres em `description` é uma referência; em páginas específicas, pode variar para manter
   clareza do conteúdo.
 - As imagens de compartilhamento (1200x630) saem de `node scripts/gerar_capas.mjs`: `assets/social-card.png` para
-  home e catálogo e `assets/img/capa-<jogo>.png` para cada jogo.
+  home e `assets/img/capa-<jogo>.png` para cada jogo.
 
 ## 2) Canonical e URL
 
@@ -52,7 +52,7 @@ Use este checklist sempre que criar ou alterar uma página pública.
 
 - [ ] URL adicionada no `sitemap.xml`.
 - [ ] `robots.txt` referencia sitemap correto.
-- [ ] Nova página acessível por link interno (catálogo ou home).
+- [ ] Nova página acessível por link interno (home).
 
 ### Exemplo de entrada no sitemap
 

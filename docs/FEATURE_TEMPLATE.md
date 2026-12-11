@@ -9,7 +9,7 @@ Use este template ao criar uma nova página de jogo para manter consistência de
 - **Nome do jogo**:
 - **Slug** (kebab-case):
 - **Página HTML**: `jogos/<slug>.html`
-- **Módulo JS**: `js/games/<slug>.js`
+- **Módulo JS**: `js/<slug>.js`
 - **Categoria** (reflexo | estrategia | conhecimento | logica):
 - **Objetivo em 1 frase**:
 - **Público-alvo principal**:
@@ -19,7 +19,7 @@ Use este template ao criar uma nova página de jogo para manter consistência de
 - **Nome do jogo**: Jogo da Velha
 - **Slug**: `jogo-da-velha`
 - **Página HTML**: `jogos/jogo-da-velha.html`
-- **Módulo JS**: `js/games/jogo-da-velha.js`
+- **Módulo JS**: `js/jogo-da-velha.js`
 - **Categoria**: `estrategia`
 - **Objetivo em 1 frase**: Permitir uma partida rápida de jogo da velha contra a CPU.
 - **Público-alvo principal**: quem quer uma pausa curta de raciocínio.
@@ -36,7 +36,7 @@ Checklist:
 - [ ] `<main id="conteudo-principal">` com heading claro (`<h1>`).
 - [ ] Bloco de instruções curtas (como jogar).
 - [ ] Área de resultado com `aria-live="polite"`.
-- [ ] Link de contexto para outro jogo ou para o catálogo.
+- [ ] Link de contexto para outro jogo ou para a home.
 - [ ] FAQ curta (2 a 4 perguntas) para contexto de SEO.
 
 ### Esqueleto sugerido (HTML)
@@ -64,7 +64,7 @@ Checklist:
 
 Checklist:
 
-- [ ] JS em arquivo separado (`js/games/<slug>.js`).
+- [ ] JS em arquivo separado (`js/<slug>.js`).
 - [ ] Guard check dos elementos de DOM no início da função (`if (!el) return;`).
 - [ ] Validar entradas antes de calcular qualquer coisa.
 - [ ] Tratar estados inválidos com mensagem clara.
@@ -94,7 +94,7 @@ export function initJogoDaVelhaFeature() {
 
 Checklist:
 
-- [ ] Adicionar card no catálogo (`jogos.html`), com `data-catalog-item`, `data-tags` e `data-title`.
+- [ ] Adicionar card na home (`index.html`).
 - [ ] Importar e chamar `init*Feature()` em `js/main.js`.
 - [ ] Revisar navegação entre páginas.
 - [ ] Incluir URL no `sitemap.xml`.
@@ -120,7 +120,7 @@ Checklist:
 ### O que foi feito
 - Adicionado o jogo "Jogo da Velha".
 - Criada página `jogos/jogo-da-velha.html`.
-- Implementada a lógica em `js/games/jogo-da-velha.js`.
+- Implementada a lógica em `js/jogo-da-velha.js`.
 - Atualizados `jogos.html`, `js/main.js` e `sitemap.xml`.
 
 ### Como validar

@@ -1,4 +1,46 @@
 {
+  "redirects": [
+    {
+      "source": "/jogos",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/jogos.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/jogos/no-do-dia",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/jogos/no-do-dia.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/jogos/conta-do-dia",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/jogos/conta-do-dia.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/jogos/retangulo-do-dia",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/jogos/retangulo-do-dia.html",
+      "destination": "/",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/jogos/truco",
@@ -7,38 +49,6 @@
     {
       "source": "/jogos/truco/",
       "destination": "/jogos/truco.html"
-    },
-    {
-      "source": "/jogos/no-do-dia",
-      "destination": "/jogos/no-do-dia.html"
-    },
-    {
-      "source": "/jogos/no-do-dia/",
-      "destination": "/jogos/no-do-dia.html"
-    },
-    {
-      "source": "/jogos/conta-do-dia",
-      "destination": "/jogos/conta-do-dia.html"
-    },
-    {
-      "source": "/jogos/conta-do-dia/",
-      "destination": "/jogos/conta-do-dia.html"
-    },
-    {
-      "source": "/jogos/retangulo-do-dia",
-      "destination": "/jogos/retangulo-do-dia.html"
-    },
-    {
-      "source": "/jogos/retangulo-do-dia/",
-      "destination": "/jogos/retangulo-do-dia.html"
-    },
-    {
-      "source": "/jogos",
-      "destination": "/jogos.html"
-    },
-    {
-      "source": "/jogos/",
-      "destination": "/jogos.html"
     }
   ],
   "headers": [

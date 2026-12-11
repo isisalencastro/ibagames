@@ -14,6 +14,12 @@ O formato segue a ideia de *Keep a Changelog* e versionamento semântico como re
   pontos e partida que continua de onde parou. Testes em `npm test`.
 - Arte própria por jogo, gerada por `scripts/gerar_capas.mjs`, e o `assets/social-card.png` que faltava.
 
+### Removed (11/12/2026)
+
+- **O Nó do dia, A Conta do dia e O Retângulo do dia**, com dados, geradores e conferências, a pedido da Isis: não
+  prendiam quem joga. Os endereços antigos levam para a home. Para trazer de volta: commit `c8a08e4`.
+- Página de catálogo (`jogos.html`): com um jogo só, ela repetia a home.
+
 ### Changed (11/12/2026)
 
 - Truco mais difícil nos três adversários: a máquina deduz pelo que a pessoa aposta e joga, e considera o placar.

@@ -67,10 +67,10 @@ Antes de abrir PR, confirme:
 - [ ] Branch segue convenção (`feature/`, `fix/` ou `docs/`).
 - [ ] Commits têm mensagem clara e padronizada.
 - [ ] `npm run lint` executa sem erro.
-- [ ] Links internos da feature foram atualizados (catálogo + navegação).
+- [ ] Links internos da feature foram atualizados (home + navegação).
 - [ ] SEO básico revisado (title, description, canonical, Open Graph).
 - [ ] `sitemap.xml` atualizado ao adicionar nova página pública.
-- [ ] Toda URL pública listada em `jogos.html` também aparece no `sitemap.xml`.
+- [ ] Toda URL pública listada na home também aparece no `sitemap.xml`.
 - [ ] URL declarada no `sitemap.xml` é idêntica ao `canonical` da página correspondente (sem variações de caminho).
 - [ ] Mudanças relevantes documentadas no `CHANGELOG.md`.
 
@@ -99,9 +99,9 @@ git push -u origin feature/calculadora-desconto
 ### Passos ao adicionar uma nova feature
 
 1. Criar página HTML em `jogos/<slug>.html`.
-2. Criar módulo JS em `js/games/<slug>.js` exportando `init*Feature()`.
+2. Criar módulo JS em `js/<slug>.js` exportando `init*Feature()`.
 3. Importar e chamar a função de inicialização em `js/main.js`.
-4. Adicionar card/link no catálogo (`jogos.html`).
+4. Adicionar card/link na home (`index.html`).
 5. Adicionar URL no `sitemap.xml`.
 6. Validar metatags com `docs/SEO_CHECKLIST.md`.
 7. Rodar `npm run lint`.

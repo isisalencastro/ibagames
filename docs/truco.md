@@ -23,7 +23,7 @@ Canvas das 3 direções: https://claude.ai/artifact/7o5EAcjR7dHLaWgKem38Qz (esco
 - A máquina decide só com o que um jogador veria. Teste: trocar as cartas escondidas da pessoa não muda a decisão.
 - Motor de regras separado da tela, com testes; simulação de milhares de partidas sem travar.
 - Partida inteira jogada no navegador em 320, 390 e 1200 px, com teclado e com movimento reduzido.
-- Cartão no catálogo e na home, capa, sitemap, endereço limpo no vercel.json e carimbo de versão.
+- Cartão na home, capa, sitemap, endereço limpo no vercel.json e carimbo de versão.
 - Publicar só com o OK da Isis, depois de ela jogar no celular.
 
 ## Simplificações desta versão

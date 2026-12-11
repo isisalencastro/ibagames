@@ -3,20 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Jogos IBA: truco gaúcho e desafios do dia</title>
-    <meta name="description" content="Truco gaúcho contra a máquina e três desafios novos por dia: O Nó, A Conta e O Retângulo. De graça, sem cadastro e sem instalar nada." />
+    <title>Jogos IBA: truco gaúcho contra a máquina</title>
+    <meta name="description" content="Truco gaúcho contra a máquina, com baralho espanhol, envido e flor. De graça, no celular e no computador, sem cadastro e sem instalar nada." />
     <meta name="robots" content="index,follow" />
     <link rel="canonical" href="https://jogos.ibaestudio.com/" />
     <link rel="alternate" hreflang="pt-BR" href="https://jogos.ibaestudio.com/" />
-    <meta property="og:title" content="Jogos IBA: truco gaúcho e desafios do dia" />
-    <meta property="og:description" content="Truco gaúcho contra a máquina e três desafios novos por dia: O Nó, A Conta e O Retângulo. De graça, sem cadastro e sem instalar nada." />
+    <meta property="og:title" content="Jogos IBA: truco gaúcho contra a máquina" />
+    <meta property="og:description" content="Truco gaúcho contra a máquina, com baralho espanhol, envido e flor. De graça, no celular e no computador, sem cadastro e sem instalar nada." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://jogos.ibaestudio.com/" />
-    <meta property="og:image" content="https://jogos.ibaestudio.com/assets/social-card.png?v=20261211a" />
+    <meta property="og:image" content="https://jogos.ibaestudio.com/assets/social-card.png?v=20261211c" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Jogos IBA: truco gaúcho e desafios do dia" />
-    <meta name="twitter:description" content="Truco gaúcho contra a máquina e três desafios novos por dia: O Nó, A Conta e O Retângulo. De graça, sem cadastro e sem instalar nada." />
-    <meta name="twitter:image" content="https://jogos.ibaestudio.com/assets/social-card.png?v=20261211a" />
+    <meta name="twitter:title" content="Jogos IBA: truco gaúcho contra a máquina" />
+    <meta name="twitter:description" content="Truco gaúcho contra a máquina, com baralho espanhol, envido e flor. De graça, no celular e no computador, sem cadastro e sem instalar nada." />
+    <meta name="twitter:image" content="https://jogos.ibaestudio.com/assets/social-card.png?v=20261211c" />
     <link rel="icon" href="favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="assets/img/marca-jogos.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png" />
@@ -31,7 +31,7 @@
     <script>
       try { if (localStorage.getItem('gametools:theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) { /* armazenamento bloqueado: fica o claro */ }
     </script>
-    <link rel="stylesheet" href="styles.css?v=20261211a" />
+    <link rel="stylesheet" href="styles.css?v=20261211c" />
   </head>
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para conteúdo</a>
@@ -45,7 +45,7 @@
         </button>
         <nav>
           <a href="./" aria-current="page">Início</a>
-          <a href="./jogos.html">Jogos</a>
+          <a href="./jogos/truco.html">Truco gaúcho</a>
         </nav>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Alternar tema claro e escuro">Modo escuro</button>
       </div>
@@ -53,70 +53,19 @@
 
     <main id="conteudo-principal" class="container page-main">
       <section class="abertura">
-        <h1>Jogos rápidos, direto no navegador</h1>
+        <h1>Truco gaúcho, direto no navegador</h1>
         <p>De graça, sem cadastro e sem instalar nada.</p>
       </section>
 
       <a class="destaque" href="./jogos/truco.html">
-        <img src="./assets/img/arte-truco.svg?v=20261211a" width="800" height="450" alt="" decoding="async" />
+        <img src="./assets/img/arte-truco.svg?v=20261211c" width="800" height="450" alt="" decoding="async" />
         <span class="destaque-texto">
           <span class="selo selo-claro">Jogo novo</span>
-          <strong>Truco gaúcho</strong>
-          <span>Baralho espanhol, envido e flor. Escolha contra quem jogar: o Nico, o Seu Bento ou a Dona Zilá.</span>
+          <strong>Contra quem você joga?</strong>
+          <span>O Nico, o Seu Bento ou a Dona Zilá, do mais fácil ao mais difícil. Com baralho espanhol, envido e flor.</span>
           <span class="btn btn-accent">Sentar à mesa</span>
         </span>
       </a>
-
-      <!-- Desafios do dia: js/common/hoje.js lê o que cada jogo guardou neste navegador e pinta o
-           selo de cada cartão. Sem JS os três aparecem como "Novo hoje". -->
-      <section class="section" data-hoje-root aria-labelledby="hoje-titulo">
-        <div class="secao-topo">
-          <h2 id="hoje-titulo">Desafios de hoje</h2>
-          <p><span class="hoje-data" data-hoje-data></span><span class="hoje-virada">Novos em <span class="hoje-relogio" data-hoje-relogio>--:--:--</span></span></p>
-        </div>
-        <ul class="jogos jogos-tres">
-          <li>
-            <a class="jogo" href="./jogos/no-do-dia.html" data-hoje-jogo="no">
-              <img src="./assets/img/arte-no-do-dia.svg?v=20261211a" width="800" height="450" alt="" decoding="async" />
-              <span class="jogo-corpo">
-                <strong>O Nó do dia</strong>
-                <span>Coloque oito peças sem nenhuma encostar na outra.</span>
-                <span class="jogo-pe">
-                  <span class="selo" data-hoje-situacao data-estado="novo">Novo hoje</span>
-                  <span class="jogo-sequencia" data-hoje-sequencia></span>
-                </span>
-              </span>
-            </a>
-          </li>
-          <li>
-            <a class="jogo" href="./jogos/conta-do-dia.html" data-hoje-jogo="conta">
-              <img src="./assets/img/arte-conta-do-dia.svg?v=20261211a" width="800" height="450" alt="" decoding="async" />
-              <span class="jogo-corpo">
-                <strong>A Conta do dia</strong>
-                <span>Chegue no número com uma conta sua, em seis tentativas.</span>
-                <span class="jogo-pe">
-                  <span class="selo" data-hoje-situacao data-estado="novo">Novo hoje</span>
-                  <span class="jogo-sequencia" data-hoje-sequencia></span>
-                </span>
-              </span>
-            </a>
-          </li>
-          <li>
-            <a class="jogo" href="./jogos/retangulo-do-dia.html" data-hoje-jogo="retangulo">
-              <img src="./assets/img/arte-retangulo-do-dia.svg?v=20261211a" width="800" height="450" alt="" decoding="async" />
-              <span class="jogo-corpo">
-                <strong>O Retângulo do dia</strong>
-                <span>Divida a grade em retângulos que fechem com os números.</span>
-                <span class="jogo-pe">
-                  <span class="selo" data-hoje-situacao data-estado="novo">Novo hoje</span>
-                  <span class="jogo-sequencia" data-hoje-sequencia></span>
-                </span>
-              </span>
-            </a>
-          </li>
-        </ul>
-        <p class="nota">Todo mundo recebe os mesmos três desafios, e eles mudam à meia-noite de Brasília. O jogo confere a regra, não um gabarito: qualquer solução certa vence.</p>
-      </section>
 
       <!-- Espaço de anúncio (faixa). Enquanto não houver anunciante, chama para anunciar. -->
       <section class="anuncio anuncio-faixa" aria-label="Publicidade">
@@ -138,6 +87,6 @@
       </div>
     </footer>
 
-    <script type="module" src="./js/main.js?v=20261211a"></script>
+    <script type="module" src="./js/main.js?v=20261211c"></script>
   </body>
 </html>
