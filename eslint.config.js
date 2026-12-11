@@ -20,6 +20,7 @@ module.exports = [
         performance: 'readonly',
         console: 'readonly',
         HTMLElement: 'readonly',
+        structuredClone: 'readonly',
       },
     },
     rules: {

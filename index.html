@@ -3,20 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Jogos IBA</title>
-    <meta name="description" content="Três jogos diários no Jogos IBA: A Conta do dia, que chega no número do dia com uma conta sua, O Nó do dia, com oito peças num tabuleiro 8 por 8, e O Retângulo do dia, que divide a grade em retângulos. Sem cadastro e sem instalar nada." />
+    <title>Jogos IBA: truco gaúcho e desafios do dia</title>
+    <meta name="description" content="Truco gaúcho contra a máquina e três desafios novos por dia: O Nó, A Conta e O Retângulo. De graça, sem cadastro e sem instalar nada." />
     <meta name="robots" content="index,follow" />
     <link rel="canonical" href="https://jogos.ibaestudio.com/" />
     <link rel="alternate" hreflang="pt-BR" href="https://jogos.ibaestudio.com/" />
-    <meta property="og:title" content="Jogos IBA" />
-    <meta property="og:description" content="Três jogos diários no Jogos IBA: A Conta do dia, que chega no número do dia com uma conta sua, O Nó do dia, com oito peças num tabuleiro 8 por 8, e O Retângulo do dia, que divide a grade em retângulos. Sem cadastro e sem instalar nada." />
+    <meta property="og:title" content="Jogos IBA: truco gaúcho e desafios do dia" />
+    <meta property="og:description" content="Truco gaúcho contra a máquina e três desafios novos por dia: O Nó, A Conta e O Retângulo. De graça, sem cadastro e sem instalar nada." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://jogos.ibaestudio.com/" />
-    <meta property="og:image" content="https://jogos.ibaestudio.com/assets/social-card.png" />
+    <meta property="og:image" content="https://jogos.ibaestudio.com/assets/social-card.png?v=20261211a" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Jogos IBA" />
-    <meta name="twitter:description" content="Três jogos diários no Jogos IBA: A Conta do dia, que chega no número do dia com uma conta sua, O Nó do dia, com oito peças num tabuleiro 8 por 8, e O Retângulo do dia, que divide a grade em retângulos. Sem cadastro e sem instalar nada." />
-    <meta name="twitter:image" content="https://jogos.ibaestudio.com/assets/social-card.png" />
+    <meta name="twitter:title" content="Jogos IBA: truco gaúcho e desafios do dia" />
+    <meta name="twitter:description" content="Truco gaúcho contra a máquina e três desafios novos por dia: O Nó, A Conta e O Retângulo. De graça, sem cadastro e sem instalar nada." />
+    <meta name="twitter:image" content="https://jogos.ibaestudio.com/assets/social-card.png?v=20261211a" />
     <link rel="icon" href="favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="assets/img/marca-jogos.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png" />
@@ -31,7 +31,7 @@
     <script>
       try { if (localStorage.getItem('gametools:theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) { /* armazenamento bloqueado: fica o claro */ }
     </script>
-    <link rel="stylesheet" href="styles.css?v=20261004a" />
+    <link rel="stylesheet" href="styles.css?v=20261211a" />
   </head>
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para conteúdo</a>
@@ -44,7 +44,7 @@
           <span class="menu-toggle-bar"></span>
         </button>
         <nav>
-          <a href="./" aria-current="page">Home</a>
+          <a href="./" aria-current="page">Início</a>
           <a href="./jogos.html">Jogos</a>
         </nav>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Alternar tema claro e escuro">Modo escuro</button>
@@ -52,75 +52,70 @@
     </header>
 
     <main id="conteudo-principal" class="container page-main">
-      <section class="hero">
-        <div class="hero-texto">
-          <span class="badge">Jogos rápidos, direto no navegador</span>
-          <h1>Um jogo novo todo dia</h1>
-          <p>
-            Três desafios curtos, iguais para todo mundo, que mudam à meia-noite de Brasília.
-            Sem cadastro e sem instalar nada.
-          </p>
-          <!-- Laranja é a ação principal da tela, e a tela pede no máximo duas: aqui fica uma só,
-               no jogo mais novo. Nos cartões logo abaixo o botão é azul, porque com três jogos
-               um botão laranja por cartão passaria do teto da regra. -->
-          <div class="hero-actions">
-            <a class="btn btn-accent" href="./jogos/retangulo-do-dia.html">Desenhar a grade de hoje</a>
-            <a class="btn btn-secondary" href="./jogos/conta-do-dia.html">Fechar a conta de hoje</a>
-            <a class="btn btn-secondary" href="./jogos/no-do-dia.html">Desatar o nó de hoje</a>
-          </div>
+      <section class="abertura">
+        <h1>Jogos rápidos, direto no navegador</h1>
+        <p>De graça, sem cadastro e sem instalar nada.</p>
+      </section>
+
+      <a class="destaque" href="./jogos/truco.html">
+        <img src="./assets/img/arte-truco.svg?v=20261211a" width="800" height="450" alt="" decoding="async" />
+        <span class="destaque-texto">
+          <span class="selo selo-claro">Jogo novo</span>
+          <strong>Truco gaúcho</strong>
+          <span>Baralho espanhol, envido e flor. Escolha contra quem jogar: o Nico, o Seu Bento ou a Dona Zilá.</span>
+          <span class="btn btn-accent">Sentar à mesa</span>
+        </span>
+      </a>
+
+      <!-- Desafios do dia: js/common/hoje.js lê o que cada jogo guardou neste navegador e pinta o
+           selo de cada cartão. Sem JS os três aparecem como "Novo hoje". -->
+      <section class="section" data-hoje-root aria-labelledby="hoje-titulo">
+        <div class="secao-topo">
+          <h2 id="hoje-titulo">Desafios de hoje</h2>
+          <p><span class="hoje-data" data-hoje-data></span><span class="hoje-virada">Novos em <span class="hoje-relogio" data-hoje-relogio>--:--:--</span></span></p>
         </div>
-
-        <!-- Painel "Hoje": le o que cada jogo guardou neste navegador (js/common/hoje.js).
-             Sem JS ele continua util: mostra os dois jogos com "Novo hoje". -->
-        <aside class="hoje" data-hoje-root aria-label="Seus jogos de hoje">
-          <div class="hoje-topo">
-            <p class="hoje-rotulo">Hoje</p>
-            <p class="hoje-data" data-hoje-data></p>
-          </div>
-
-          <ul class="hoje-lista">
-            <li>
-              <a class="hoje-jogo" href="./jogos/conta-do-dia.html" data-hoje-jogo="conta">
-                <span class="hoje-icone hoje-icone-conta" aria-hidden="true">
-                  <span>7</span><span>+</span><span>=</span>
+        <ul class="jogos jogos-tres">
+          <li>
+            <a class="jogo" href="./jogos/no-do-dia.html" data-hoje-jogo="no">
+              <img src="./assets/img/arte-no-do-dia.svg?v=20261211a" width="800" height="450" alt="" decoding="async" />
+              <span class="jogo-corpo">
+                <strong>O Nó do dia</strong>
+                <span>Coloque oito peças sem nenhuma encostar na outra.</span>
+                <span class="jogo-pe">
+                  <span class="selo" data-hoje-situacao data-estado="novo">Novo hoje</span>
+                  <span class="jogo-sequencia" data-hoje-sequencia></span>
                 </span>
-                <span class="hoje-nome">
-                  <strong>A Conta do dia</strong>
-                  <span class="hoje-sequencia" data-hoje-sequencia></span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a class="jogo" href="./jogos/conta-do-dia.html" data-hoje-jogo="conta">
+              <img src="./assets/img/arte-conta-do-dia.svg?v=20261211a" width="800" height="450" alt="" decoding="async" />
+              <span class="jogo-corpo">
+                <strong>A Conta do dia</strong>
+                <span>Chegue no número com uma conta sua, em seis tentativas.</span>
+                <span class="jogo-pe">
+                  <span class="selo" data-hoje-situacao data-estado="novo">Novo hoje</span>
+                  <span class="jogo-sequencia" data-hoje-sequencia></span>
                 </span>
-                <span class="hoje-selo" data-hoje-situacao data-estado="novo">Novo hoje</span>
-              </a>
-            </li>
-            <li>
-              <a class="hoje-jogo" href="./jogos/no-do-dia.html" data-hoje-jogo="no">
-                <span class="hoje-icone hoje-icone-no" aria-hidden="true">
-                  <i></i><i></i><i></i><i></i>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a class="jogo" href="./jogos/retangulo-do-dia.html" data-hoje-jogo="retangulo">
+              <img src="./assets/img/arte-retangulo-do-dia.svg?v=20261211a" width="800" height="450" alt="" decoding="async" />
+              <span class="jogo-corpo">
+                <strong>O Retângulo do dia</strong>
+                <span>Divida a grade em retângulos que fechem com os números.</span>
+                <span class="jogo-pe">
+                  <span class="selo" data-hoje-situacao data-estado="novo">Novo hoje</span>
+                  <span class="jogo-sequencia" data-hoje-sequencia></span>
                 </span>
-                <span class="hoje-nome">
-                  <strong>O Nó do dia</strong>
-                  <span class="hoje-sequencia" data-hoje-sequencia></span>
-                </span>
-                <span class="hoje-selo" data-hoje-situacao data-estado="novo">Novo hoje</span>
-              </a>
-            </li>
-            <li>
-              <a class="hoje-jogo" href="./jogos/retangulo-do-dia.html" data-hoje-jogo="retangulo">
-                <span class="hoje-icone hoje-icone-re" aria-hidden="true">
-                  <i class="re-larga"></i><i></i><i></i>
-                </span>
-                <span class="hoje-nome">
-                  <strong>O Retângulo do dia</strong>
-                  <span class="hoje-sequencia" data-hoje-sequencia></span>
-                </span>
-                <span class="hoje-selo" data-hoje-situacao data-estado="novo">Novo hoje</span>
-              </a>
-            </li>
-          </ul>
-
-          <p class="hoje-virada">
-            Novos desafios em <span class="hoje-relogio" data-hoje-relogio>--:--:--</span>
-          </p>
-        </aside>
+              </span>
+            </a>
+          </li>
+        </ul>
+        <p class="nota">Todo mundo recebe os mesmos três desafios, e eles mudam à meia-noite de Brasília. O jogo confere a regra, não um gabarito: qualquer solução certa vence.</p>
       </section>
 
       <!-- Espaço de anúncio (faixa). Enquanto não houver anunciante, chama para anunciar. -->
@@ -131,73 +126,11 @@
           <span>A sua marca para quem joga todo dia. Fale com a IBA.</span>
         </a>
       </section>
-
-      <section class="section">
-        <h2>Jogos de hoje</h2>
-        <!-- Cada jogo e UM elemento so: a capa, o titulo, o resumo e o botao vivem dentro do
-             mesmo cartao, e o cartao inteiro e o link. Antes a capa era um irmao solto no grid,
-             o que partia cada jogo em duas caixas de alturas diferentes. -->
-        <div class="grid two-columns">
-          <a class="card card-jogo" href="./jogos/conta-do-dia.html">
-            <img class="card-capa" src="./assets/img/capa-conta-do-dia-800.png?v=20261115" width="800" height="450" alt="" loading="lazy" decoding="async" />
-            <div class="card-jogo-corpo">
-              <h3>A Conta do dia</h3>
-              <p>Um número novo a cada dia. Chegue nele com uma conta sua, dentro do limite de caracteres, em até seis tentativas.</p>
-              <span class="btn btn-secondary">Jogar a de hoje</span>
-            </div>
-          </a>
-
-          <a class="card card-jogo" href="./jogos/no-do-dia.html">
-            <img class="card-capa" src="./assets/img/capa-no-do-dia-800.png?v=20261115" width="800" height="450" alt="" loading="lazy" decoding="async" />
-            <div class="card-jogo-corpo">
-              <h3>O Nó do dia</h3>
-              <p>Oito peças, uma por linha, uma por coluna e uma por região, sem nenhuma encostar na outra. Um tabuleiro novo a cada dia.</p>
-              <span class="btn btn-secondary">Jogar o de hoje</span>
-            </div>
-          </a>
-
-          <a class="card card-jogo" href="./jogos/retangulo-do-dia.html">
-            <img class="card-capa" src="./assets/img/capa-retangulo-do-dia-800.png?v=20261115" width="800" height="450" alt="" loading="lazy" decoding="async" />
-            <div class="card-jogo-corpo">
-              <h3>O Retângulo do dia</h3>
-              <p>Divida a grade em retângulos: cada um fecha sobre um número, e a área dele tem de dar esse número. Uma grade nova a cada dia.</p>
-              <span class="btn btn-secondary">Jogar a de hoje</span>
-            </div>
-          </a>
-        </div>
-      </section>
-
-      <section class="section como" data-revelar aria-labelledby="como-titulo">
-        <h2 id="como-titulo">Como funciona</h2>
-        <ol class="como-passos">
-          <li>
-            <span class="como-numero" aria-hidden="true">01</span>
-            <h3>Um desafio por dia</h3>
-            <p>À meia-noite de Brasília sai um desafio novo de cada jogo, o mesmo para todo mundo.</p>
-          </li>
-          <li>
-            <span class="como-numero" aria-hidden="true">02</span>
-            <h3>Vale qualquer caminho</h3>
-            <p>O jogo confere a regra, não um gabarito. Se a sua solução respeita a regra, ela vence.</p>
-          </li>
-          <li>
-            <span class="como-numero" aria-hidden="true">03</span>
-            <h3>Compartilhe sem contar</h3>
-            <p>O resultado sai em texto curto, sem entregar a resposta para quem ainda vai jogar.</p>
-          </li>
-        </ol>
-      </section>
     </main>
 
     <footer class="footer">
       <div class="container footer-content">
-        <p>
-          Explore: <a href="./">Home</a> · <a href="./jogos.html">Jogos</a>
-        </p>
-        <p>
-          © 2026 - Desenvolvido por
-          <a href="https://www.ibaestudio.com" target="_blank" rel="noopener noreferrer">IBA Estudio</a>.
-        </p>
+        <p>Feito em Porto Alegre pelo <a href="https://www.ibaestudio.com" target="_blank" rel="noopener noreferrer">IBA Estúdio</a>. © 2026</p>
         <div class="footer-brand">
           <img class="footer-logo" src="./assets/img/logo-iba-horizontal.png" alt="IBA Estúdio" height="18" />
           <img class="footer-logo footer-logo-invert" src="./assets/img/logo-iba-horizontal-branco.png" alt="" height="18" />
@@ -205,6 +138,6 @@
       </div>
     </footer>
 
-    <script type="module" src="./js/main.js"></script>
+    <script type="module" src="./js/main.js?v=20261211a"></script>
   </body>
 </html>

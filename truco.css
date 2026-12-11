@@ -1,0 +1,248 @@
+/* Truco gaúcho: só a página do truco carrega este arquivo. O galpão é o mesmo nos dois temas do site.
+   A mesa é um contêiner medido (cqw/cqh): carta, personagem e botões encolhem juntos em tela baixa. */
+.tr-mesa {
+  --tinta: #1d1b2c;
+  --parede: #6b4230;
+  --tampo: #b9763f;
+  position: relative;
+  overflow: hidden;
+  border: 3px solid var(--tinta);
+  border-radius: 16px;
+  background: var(--tampo);
+  color: var(--tinta);
+  color-scheme: light;
+  -webkit-tap-highlight-color: transparent;
+}
+.tr-mesa p, .tr-regras p { margin: 0; }
+.tr-mesa svg { display: block; }
+.tr-mesa .carta { width: 100%; height: auto; }
+
+/* ---------- escolha do adversário ---------- */
+.tr-inicio {
+  padding: clamp(16px, 4vw, 32px);
+  background: linear-gradient(var(--parede) 0 200px, var(--tampo) 200px);
+}
+.tr-inicio h2 { margin: 0 0 14px; color: #fff; font-size: 1.35rem; }
+.tr-inicio fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.tr-inicio legend { padding: 0; margin-bottom: 8px; font-weight: 700; }
+.tr-escolha { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.tr-opcao {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 3px solid var(--tinta);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.tr-opcao input, .tr-alvos input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.tr-retrato { display: block; padding: 10px 6px 0; background: #e8c9a6; border-bottom: 3px solid var(--tinta); overflow: hidden; }
+.tr-retrato svg { width: 100%; max-width: 190px; margin: 0 auto -18%; }
+.tr-nome { padding: 8px 4px 0; font: 800 1.05rem/1.15 'Archivo', sans-serif; }
+.tr-estilo { padding: 2px 4px 10px; font-size: 0.84rem; line-height: 1.25; }
+.tr-opcao:has(:checked) { background: #185cb6; color: #fff; }
+.tr-opcao:has(:checked) .tr-retrato { background: #ffc27a; }
+.tr-opcao:has(:focus-visible), .tr-alvos label:has(:focus-visible) { outline: 4px solid #fff; outline-offset: 1px; }
+.tr-inicio .tr-resumo { min-height: 3em; margin: 12px 0 14px; font-weight: 600; }
+.tr-alvos { display: flex; gap: 10px; margin-bottom: 16px; }
+.tr-alvos label {
+  position: relative; flex: 1; min-height: 52px; display: grid; place-content: center; text-align: center;
+  border: 3px solid var(--tinta); border-radius: 12px; background: #fff; font-weight: 700; line-height: 1.2; cursor: pointer;
+}
+.tr-alvos label:has(:checked) { background: #185cb6; color: #fff; }
+.tr-comecar { display: flex; flex-wrap: wrap; gap: 10px; }
+.tr-comecar .tr-botao { flex: 1 1 200px; }
+
+/* ---------- mesa ---------- */
+.tr-jogo {
+  container-type: size;
+  height: 700px;
+}
+.tr-dentro {
+  --mao: min(27cqw, 14.5cqh, 128px);
+  --jogada: min(18.5cqw, 10.5cqh, 96px);
+  height: 100%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto auto auto;
+}
+.tr-cena {
+  position: relative;
+  min-height: 0;
+  background: repeating-linear-gradient(90deg, #4a2c1e 0 3px, var(--parede) 3px 52px);
+  border-bottom: 4px solid var(--tinta);
+}
+.tr-cena::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -18px; height: 14px; background: #de9c5c; z-index: 1;
+}
+#tr-cenario { position: absolute; right: 5%; top: 20%; height: min(62%, 190px); }
+#tr-cenario svg { height: 100%; width: auto; }
+.tr-adversario { position: absolute; left: 4%; bottom: 0; height: min(86%, 330px); aspect-ratio: 270 / 300; overflow: hidden; }
+.tr-adversario svg { width: 100%; height: auto; }
+.olhos { transform-box: fill-box; transform-origin: center; animation: tr-piscar 5s infinite; }
+@keyframes tr-piscar { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(0.08); } }
+
+.tr-balao {
+  position: absolute; z-index: 3; left: 54%; top: 46%; max-width: 43%;
+  padding: 10px 14px; border: 4px solid var(--tinta); border-radius: 18px 18px 18px 4px; background: #fff;
+  font: 800 clamp(1.15rem, 6.6cqw, 2rem) / 1.08 'Archivo', sans-serif;
+  animation: tr-saltar 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.tr-balao-longo { font-size: clamp(0.95rem, 4cqw, 1.2rem); }
+@keyframes tr-saltar { from { transform: scale(0.6) rotate(-6deg); } }
+
+.tr-versos { position: absolute; z-index: 2; left: 14%; bottom: -14px; display: flex; }
+.tr-versos .carta { width: calc(var(--jogada) * 0.58); margin-left: -8px; }
+.tr-versos .carta:nth-child(odd) { rotate: -4deg; }
+.tr-versos .carta:nth-child(even) { rotate: 4deg; }
+.tr-versos-abertas .carta { width: calc(var(--jogada) * 0.85); rotate: none !important; margin-left: 4px; }
+
+.tr-topo { position: absolute; z-index: 4; left: 10px; right: 10px; top: 10px; display: flex; justify-content: space-between; align-items: center; }
+.tr-redondo {
+  min-width: 44px; height: 44px; padding: 0 14px; display: grid; place-items: center; border: 3px solid var(--tinta); border-radius: 22px;
+  background: #fff; color: var(--tinta); font: 700 0.95rem 'Inter', sans-serif; cursor: pointer; touch-action: manipulation;
+}
+.tr-sair { padding: 0 3px 0 0; }
+.tr-redondo:hover, .tr-botao:hover:enabled { filter: brightness(0.94); }
+
+.tr-tampo {
+  display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 6px; padding: 18px 10px 0;
+}
+.tr-placar { display: grid; gap: 10px; align-content: center; }
+.tr-pontos p { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; font-weight: 700; font-size: 0.94rem; line-height: 1.2; }
+.tr-pontos strong { font: 800 1.35rem/1 'Archivo', sans-serif; }
+.tr-feijoes { width: 86px; }
+.tr-rodadas {
+  position: relative; z-index: 3; display: flex; justify-content: center; gap: 8px; min-height: calc(var(--jogada) * 1.54 + var(--jogada) * 0.42 + 22px);
+}
+.tr-rodada { position: relative; width: var(--jogada); }
+.tr-jogada { position: absolute; width: 100%; top: 0; }
+.tr-jogada-0 { top: calc(var(--jogada) * 0.42); }
+.tr-levou { z-index: 2; }
+.tr-perdeu .carta { filter: brightness(0.78); }
+.tr-rodada p { position: absolute; left: -6px; right: -6px; bottom: 0; text-align: center; font-size: 0.82rem; font-weight: 700; line-height: 20px; }
+.tr-caiu { animation: tr-cair 300ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes tr-cair { from { transform: translateY(46px) scale(1.12); opacity: 0; } }
+.tr-jogada-1.tr-caiu { animation-name: tr-cair-dele; }
+@keyframes tr-cair-dele { from { transform: translateY(-46px) scale(1.12); opacity: 0; } }
+#tr-cuia { position: absolute; z-index: 2; right: 2.5%; bottom: -44px; width: min(13cqw, 9cqh, 70px); }
+
+.tr-conversa { padding: 4px 12px 6px; min-height: 30px; text-align: center; font-weight: 700; font-size: 0.95rem; line-height: 1.3; }
+.tr-placar .tr-valor { font-size: 0.84rem; font-weight: 700; line-height: 1.2; }
+.tr-mao { display: flex; justify-content: center; gap: 8px; min-height: calc(var(--mao) * 1.54 + 4px); }
+.tr-carta {
+  width: var(--mao); padding: 0; border: 0; border-radius: 10%/6.5%; background: none; cursor: pointer; touch-action: manipulation;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tr-carta:disabled { cursor: default; }
+.tr-carta:enabled:hover, .tr-carta:enabled:focus-visible { transform: translateY(-8px); }
+.tr-carta:enabled:active { transform: translateY(-2px); }
+
+.tr-acoes {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-content: end; gap: 8px;
+  min-height: calc(2 * 50px + 8px + 20px); padding: 8px 10px 12px;
+}
+.tr-acoes .tr-botao { grid-column: span 2; }
+/* sobra de 1 ou 2 botões na última linha: dividem a largura em vez de deixar buraco */
+.tr-acoes .tr-botao:nth-last-child(2):nth-child(3n + 1), .tr-acoes .tr-botao:last-child:nth-child(3n + 2) { grid-column: span 3; }
+.tr-acoes .tr-botao:last-child:nth-child(3n + 1), .tr-acoes .tr-largo { grid-column: 1 / -1; }
+.tr-botao {
+  min-height: 50px; padding: 5px 6px; border: 3px solid var(--tinta); border-radius: 12px; background: #fff; color: var(--tinta);
+  font: 800 1rem/1.12 'Archivo', sans-serif; cursor: pointer; touch-action: manipulation;
+}
+.tr-botao span { display: block; margin-top: 1px; font: 500 0.82rem/1.15 'Inter', sans-serif; }
+/* Desistir não pode virar o maior botão da tela quando sobra sozinho. */
+.tr-acoes .tr-botao[data-acao='baralho']:only-child { grid-column: 3 / span 2; flex: 0 1 200px; margin-inline: auto; width: 100%; }
+.tr-principal { background: #ffbd59; }
+.tr-botao:disabled { opacity: 0.5; cursor: default; }
+.tr-mesa button:focus-visible, .tr-regras button:focus-visible { outline: 4px solid #185cb6; outline-offset: 2px; }
+.tr-jogo .tr-carta:focus-visible, .tr-jogo .tr-botao:focus-visible { outline-color: #fff; }
+
+/* ---------- fim da partida ---------- */
+.tr-fim { position: absolute; inset: 0; z-index: 6; display: grid; padding: 16px; overflow-y: auto; background: rgb(29 27 44 / 0.62); }
+.tr-fim-cartao { margin: auto; width: min(100%, 340px); padding: 0 18px 18px; border: 4px solid var(--tinta); border-radius: 18px; background: #fff; text-align: center; overflow: hidden; }
+#tr-fim-arte { margin: 0 -18px 14px; padding-top: 12px; height: 168px; overflow: hidden; background: #ffc27a; border-bottom: 4px solid var(--tinta); }
+#tr-fim-arte svg { width: 180px; margin: 0 auto; }
+.tr-fim h2 { margin: 0 0 6px; font-size: 1.6rem; color: var(--tinta); }
+.tr-fim-cartao p { margin-bottom: 8px; }
+.tr-fim-cartao .tr-botao { width: 100%; margin-top: 8px; }
+
+/* ---------- regras ---------- */
+.tr-regras {
+  width: min(680px, 100vw - 24px); max-height: min(86dvh, 800px); padding: 0; border: 3px solid #1d1b2c; border-radius: 16px;
+  background: var(--color-surface-page); color: var(--color-ink);
+}
+.tr-regras::backdrop { background: rgb(29 27 44 / 0.62); }
+.tr-regras-topo { position: sticky; top: 0; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 12px 12px 20px; background: var(--color-surface-page); border-bottom: 1px solid var(--color-border); }
+.tr-regras h2 { margin: 0; font-size: 1.3rem; }
+.tr-regras h3 { margin: 20px 0 6px; font-size: 1.05rem; }
+.tr-regras-corpo { padding: 0 20px 24px; }
+.tr-regras-corpo p + p { margin-top: 8px; }
+.tr-forca { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 12px 8px; }
+.tr-forca .carta { width: 58px; height: auto; display: block; margin: 0 auto 4px; }
+.tr-forca li { text-align: center; font-size: 0.82rem; line-height: 1.25; }
+.tr-tabela { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.tr-tabela th, .tr-tabela td { padding: 7px 8px 7px 0; border-bottom: 1px solid var(--color-border); text-align: left; }
+.tr-tabela td + td, .tr-tabela th + th { text-align: right; white-space: nowrap; }
+
+/* ---------- computador: personagem no centro da cena, apostas numa linha ---------- */
+@media (min-width: 721px) {
+  .tr-jogando .pagina-truco .section-intro { display: none; }
+  .tr-jogo { height: clamp(540px, 100dvh - 120px, 760px); }
+  .tr-adversario { left: 50%; translate: -50% 0; }
+  #tr-cenario { right: auto; left: 6%; }
+  .tr-balao { left: 66%; top: 30%; max-width: 30%; }
+  .tr-versos { left: 50%; transform: translateX(-50%); }
+  .tr-tampo { grid-template-columns: 110px minmax(0, 1fr) 110px; padding-inline: 20px; }
+  .tr-acoes { display: flex; align-items: end; min-height: 80px; padding-inline: 20px; }
+  .tr-acoes .tr-botao { flex: 1 1 0; }
+}
+
+/* ---------- celular: a partida ocupa a tela toda ---------- */
+@media (max-width: 720px), (max-height: 500px) and (orientation: landscape) {
+  .tr-jogando { overflow: hidden; }
+  .tr-jogando .tr-mesa { position: fixed; inset: 0; z-index: 60; border: 0; border-radius: 0; }
+  .tr-jogando .tr-jogo { height: 100dvh; }
+  .tr-jogando .tr-acoes { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+}
+/* celular baixo: sem janela, personagem entre os dois botões, tudo um pouco menor */
+@media (max-width: 720px) and (max-height: 680px) {
+  .tr-dentro { --mao: min(25cqw, 12.5cqh); --jogada: min(17cqw, 9.6cqh); }
+  #tr-cenario { display: none; }
+  .tr-adversario { left: 17%; height: 96%; }
+  .tr-versos { left: 12%; }
+  .tr-balao { left: 52%; top: 46%; max-width: 46%; padding: 6px 10px; }
+  .tr-tampo { padding-top: 16px; }
+  .tr-placar { gap: 4px; }
+  .tr-acoes { gap: 6px; padding-top: 4px; min-height: 112px; }
+  .tr-botao { min-height: 46px; font-size: 0.92rem; }
+}
+/* celular deitado: cena ao lado da mesa */
+@media (max-height: 500px) and (orientation: landscape) {
+  .tr-dentro {
+    --mao: min(12cqw, 21cqh); --jogada: min(9cqw, 14.5cqh);
+    grid-template: minmax(0, 1fr) auto auto auto / 40% minmax(0, 1fr);
+  }
+  .tr-cena { grid-area: 1 / 1 / -1 / 2; border-bottom: 0; border-right: 4px solid var(--tinta); }
+  .tr-cena::after, #tr-cuia, #tr-cenario { display: none; }
+  .tr-tampo, .tr-conversa, .tr-mao, .tr-acoes { grid-column: 2; }
+  .tr-tampo { padding: 6px 10px 0; grid-template-columns: 92px minmax(0, 1fr); align-items: start; }
+  .tr-placar { gap: 2px; }
+  .tr-conversa { min-height: 22px; padding-block: 0 2px; }
+  .tr-jogando .tr-acoes { display: flex; gap: 5px; min-height: 0; padding: 4px 8px 8px; }
+  .tr-acoes .tr-botao { flex: 1 1 auto; min-height: 46px; font-size: 0.84rem; padding: 2px 5px; }
+  .tr-adversario { left: 0; translate: none; height: 78%; }
+  .tr-balao { left: 48%; top: 22%; max-width: 50%; font-size: 1.2rem; }
+  .tr-versos { left: 22%; bottom: 4px; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .olhos, .tr-balao, .tr-caiu { animation: none; }
+  .tr-carta { transition: none; }
+}
+
+/* Animação de entrada com transform prenderia a mesa em tela cheia dentro do bloco. */
+.pagina-truco .lateral-bloco .btn { margin-top: 14px; }
+.pagina-truco > * { animation: none !important; }

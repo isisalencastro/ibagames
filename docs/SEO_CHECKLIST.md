@@ -36,11 +36,8 @@ Use este checklist sempre que criar ou alterar uma página pública.
 
 - A faixa de 140-160 caracteres em `description` é uma referência; em páginas específicas, pode variar para manter
   clareza do conteúdo.
-- `og:image` e `twitter:image` atualmente apontam para `assets/social-card.png`, que **ainda não existe** no
-  repositório. As páginas já declaram essa URL nas metatags. Ao criar a imagem, mantenha as dimensões recomendadas
-  de 1200x630px.
-- Enquanto a imagem social não for criada, os validadores de preview (Facebook Debugger, Twitter Card Validator)
-  exibirão fallback sem imagem.
+- As imagens de compartilhamento (1200x630) saem de `node scripts/gerar_capas.mjs`: `assets/social-card.png` para
+  home e catálogo e `assets/img/capa-<jogo>.png` para cada jogo.
 
 ## 2) Canonical e URL
 

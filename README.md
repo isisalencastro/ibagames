@@ -34,8 +34,8 @@ A arquitetura atual segue o padrão **multi-page app (MPA) estática**:
 
 ### Fluxo de navegação (alto nível)
 
-1. `index.html` apresenta a visão geral e três jogos em destaque.
-2. `jogos.html` lista todos os jogos com filtro por categoria e busca.
+1. `index.html` apresenta a visão geral e o truco em destaque e os três desafios do dia.
+2. `jogos.html` lista todos os jogos com filtro por tipo.
 3. Usuário acessa a página do jogo escolhido.
 4. A interação é processada no navegador (sem API externa obrigatória).
 
@@ -52,6 +52,7 @@ A arquitetura atual segue o padrão **multi-page app (MPA) estática**:
 
 | Jogo | Página | Módulo JS | Dados |
 | --- | --- | --- | --- |
+| Truco gaúcho | `jogos/truco.html` | `js/truco.js` e `js/truco/` | regras em `docs/truco.md` |
 | O Nó do dia | `jogos/no-do-dia.html` | `js/no-do-dia.js` | `assets/data/no-do-dia.json` |
 | A Conta do dia | `jogos/conta-do-dia.html` | `js/conta-do-dia.js` | `assets/data/conta-do-dia.json` |
 | O Retângulo do dia | `jogos/retangulo-do-dia.html` | `js/retangulo-do-dia.js` | `assets/data/retangulo-do-dia.json` |
@@ -160,7 +161,7 @@ Este projeto adota **links relativos** como estratégia única de navegação in
 │   │   ├── catalog.js          # Filtros e busca do catálogo
 │   │   ├── confetti.js         # Confete dos jogos (carrega canvas-confetti sob demanda)
 │   │   ├── conta-regra.js      # Regra da conta, compartilhada com o gerador em Python
-│   │   ├── hoje.js             # Painel "Hoje" da home (situação de cada jogo e relógio)
+│   │   ├── hoje.js             # Desafios de hoje na home (situação de cada jogo e relógio)
 │   │   ├── mobile-menu.js      # Menu hambúrguer no mobile
 │   │   ├── motion.js           # Revelar ao rolar e cabeçalho com sombra ao rolar
 │   │   ├── theme.js            # Alternância de tema claro/escuro
@@ -241,7 +242,8 @@ Exemplo: **Jogo da Velha**.
 1. Criar `jogos/jogo-da-velha.html` com título, tabuleiro e área de resultado.
 2. Criar `js/games/jogo-da-velha.js` exportando `initJogoDaVelhaFeature()`.
 3. Importar e chamar `initJogoDaVelhaFeature()` em `js/main.js`.
-4. Adicionar card para o novo jogo em `jogos.html` (e, se for destaque, na home).
+4. Adicionar card para o novo jogo em `jogos.html` (e, se for destaque, na home), com a cena dele em
+   `scripts/gerar_capas.mjs`, que gera a arte do cartão e a capa de compartilhamento.
 5. Adicionar URL em `sitemap.xml`.
 6. Validar canonical e metatags (usar `docs/SEO_CHECKLIST.md`).
 7. Rodar `npm run lint` antes de abrir PR.

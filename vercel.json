@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/jogos/truco",
+      "destination": "/jogos/truco.html"
+    },
+    {
+      "source": "/jogos/truco/",
+      "destination": "/jogos/truco.html"
+    },
+    {
       "source": "/jogos/no-do-dia",
       "destination": "/jogos/no-do-dia.html"
     },
@@ -44,7 +52,7 @@
       ]
     },
     {
-      "source": "/styles.css",
+      "source": "/(styles|truco).css",
       "headers": [
         {
           "key": "Cache-Control",

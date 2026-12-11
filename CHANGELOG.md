@@ -8,6 +8,18 @@ O formato segue a ideia de *Keep a Changelog* e versionamento semântico como re
 
 ## [Unreleased]
 
+### Added (11/12/2026)
+
+- **Truco gaúcho** contra a máquina (`jogos/truco.html`): baralho espanhol, envido, flor, três adversários, 12 ou 24
+  pontos e partida que continua de onde parou. Testes em `npm test`.
+- Arte própria por jogo, gerada por `scripts/gerar_capas.mjs`, e o `assets/social-card.png` que faltava.
+
+### Changed (11/12/2026)
+
+- Home e catálogo refeitos: cada jogo aparece uma vez, com o andamento do dia no próprio cartão. Saiu a busca.
+- Páginas de jogo: tabuleiros centralizados e maiores, regras num lugar só, lista de outros jogos, anúncio vazio compacto.
+- Endereços, regras e recordes salvos dos três jogos diários não mudaram.
+
 ### Fixed
 
 - **O campo `solucoes` do No do dia publicava um piso, nao a contagem.** O gerador conta as solucoes

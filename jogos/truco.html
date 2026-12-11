@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Truco gaúcho contra a máquina | Jogos IBA</title>
+    <meta name="description" content="Jogue truco gaúcho de graça no navegador, com baralho espanhol, envido e flor. Três adversários, partida de 12 ou 24 pontos, sem cadastro." />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="https://jogos.ibaestudio.com/jogos/truco.html" />
+    <meta property="og:title" content="Truco gaúcho contra a máquina | Jogos IBA" />
+    <meta property="og:description" content="Baralho espanhol, envido, flor e três adversários. Puxa um banco e joga." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://jogos.ibaestudio.com/jogos/truco.html" />
+    <meta property="og:image" content="https://jogos.ibaestudio.com/assets/img/capa-truco.png?v=20261211a" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Truco gaúcho contra a máquina | Jogos IBA" />
+    <meta name="twitter:description" content="Baralho espanhol, envido, flor e três adversários. Puxa um banco e joga." />
+    <meta name="twitter:image" content="https://jogos.ibaestudio.com/assets/img/capa-truco.png?v=20261211a" />
+    <link rel="icon" href="../favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="../assets/img/marca-jogos.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="../assets/img/favicon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="../assets/img/apple-touch-icon.png" />
+    <link rel="manifest" href="../site.webmanifest" />
+    <!-- Aplica o tema salvo antes da primeira pintura: sem isto quem escolheu o escuro
+         via a pagina clara piscar a cada navegacao, ate o main.js carregar. -->
+    <script>
+      try { if (localStorage.getItem('gametools:theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) { /* armazenamento bloqueado: fica o claro */ }
+    </script>
+    <link rel="stylesheet" href="../styles.css?v=20261211a" />
+    <link rel="stylesheet" href="../truco.css?v=20261211a" />
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo-principal">Pular para conteúdo</a>
+    <header class="header">
+      <div class="container nav">
+        <a class="brand" href="../"><img class="brand-marca" src="../assets/img/marca-jogos.svg" width="36" height="36" alt="" /><span>Jogos <span class="brand-iba">IBA</span></span></a>
+        <button class="menu-toggle" type="button" aria-label="Abrir menu de navegação" aria-expanded="false">
+          <span class="menu-toggle-bar"></span>
+          <span class="menu-toggle-bar"></span>
+          <span class="menu-toggle-bar"></span>
+        </button>
+        <nav>
+          <a href="../">Início</a>
+          <a href="../jogos.html">Jogos</a>
+        </nav>
+        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Alternar tema claro e escuro">Modo escuro</button>
+      </div>
+    </header>
+
+    <main id="conteudo-principal" class="container page-main pagina-truco">
+      <section class="section-intro">
+        <nav class="trilha" aria-label="Você está em">
+          <a href="../jogos.html">Jogos</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Truco gaúcho</span>
+        </nav>
+        <h1>Truco gaúcho</h1>
+        <p>Um contra um, com baralho espanhol, envido e flor.</p>
+      </section>
+
+      <div class="jogo-layout">
+        <section class="jogo-principal" aria-label="Truco gaúcho">
+          <div class="tr-mesa" id="tr-mesa">
+            <div class="tr-inicio" id="tr-inicio">
+              <h2 id="tr-quem">Contra quem você joga?</h2>
+              <fieldset class="tr-escolha" id="tr-escolha" aria-labelledby="tr-quem"></fieldset>
+              <p class="tr-resumo" id="tr-resumo" role="status"></p>
+              <fieldset>
+                <legend>Tamanho da partida</legend>
+                <div class="tr-alvos">
+                  <label><input type="radio" name="tr-alvo" value="12" checked />12 pontos</label>
+                  <label><input type="radio" name="tr-alvo" value="24" />24 pontos</label>
+                </div>
+              </fieldset>
+              <div class="tr-comecar">
+                <button type="button" class="tr-botao tr-principal" id="tr-continuar" hidden>Continuar a partida<span id="tr-continuar-placar"></span></button>
+                <button type="button" class="tr-botao tr-principal" id="tr-jogar">Jogar</button>
+                <button type="button" class="tr-botao" data-regras>Ver as regras</button>
+              </div>
+            </div>
+
+            <div class="tr-jogo" id="tr-jogo" hidden>
+              <div class="tr-dentro">
+                <div class="tr-cena">
+                  <div id="tr-cenario"></div>
+                  <div class="tr-adversario" id="tr-adversario"></div>
+                  <p class="tr-balao" id="tr-balao" aria-hidden="true" hidden></p>
+                  <div class="tr-versos" id="tr-versos"></div>
+                  <div id="tr-cuia"></div>
+                  <div class="tr-topo">
+                    <button type="button" class="tr-redondo tr-sair" id="tr-sair" aria-label="Sair da mesa"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M12 2 5 9l7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+                    <button type="button" class="tr-redondo" data-regras>Regras</button>
+                  </div>
+                </div>
+                <div class="tr-tampo">
+                  <div class="tr-placar" id="tr-placar"></div>
+                  <div class="tr-rodadas" id="tr-rodadas"></div>
+                </div>
+                <div class="tr-conversa"><span id="tr-aviso" role="status" aria-live="polite"></span></div>
+                <div class="tr-mao" id="tr-mao" role="group" aria-label="Suas cartas"></div>
+                <div class="tr-acoes" id="tr-acoes" role="group" aria-label="Apostas"></div>
+              </div>
+            </div>
+
+            <div class="tr-fim" id="tr-fim" role="dialog" aria-labelledby="tr-fim-titulo" hidden>
+              <div class="tr-fim-cartao">
+                <div id="tr-fim-arte"></div>
+                <h2 id="tr-fim-titulo"></h2>
+                <p id="tr-fim-placar"></p>
+                <p id="tr-fim-historico"></p>
+                <button type="button" class="tr-botao tr-principal" id="tr-de-novo">Jogar de novo</button>
+                <button type="button" class="tr-botao" id="tr-trocar">Trocar adversário</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="jogo-lateral" aria-label="Ajuda e outros jogos">
+          <section class="lateral-bloco">
+            <h2>Como jogar</h2>
+            <ol class="lateral-regras">
+              <li>Cada mão tem três rodadas. Quem ganha duas leva a mão.</li>
+              <li>Pedir truco faz a mão valer 2. Depois vêm o retruco (3) e o vale quatro (4).</li>
+              <li>Antes da sua primeira carta, dá para apostar no envido: duas cartas do mesmo naipe.</li>
+              <li>Três cartas do mesmo naipe são flor e valem 3 pontos.</li>
+            </ol>
+            <button type="button" class="btn btn-secondary" data-regras>Regras completas</button>
+          </section>
+
+        <section class="lateral-bloco">
+          <h2>Outros jogos</h2>
+          <ul class="outros">
+            <li><a href="./no-do-dia.html"><img src="../assets/img/arte-no-do-dia.svg?v=20261211a" width="96" height="54" alt="" loading="lazy" decoding="async" /><span><strong>O Nó do dia</strong>Desafio de hoje</span></a></li>
+            <li><a href="./conta-do-dia.html"><img src="../assets/img/arte-conta-do-dia.svg?v=20261211a" width="96" height="54" alt="" loading="lazy" decoding="async" /><span><strong>A Conta do dia</strong>Desafio de hoje</span></a></li>
+            <li><a href="./retangulo-do-dia.html"><img src="../assets/img/arte-retangulo-do-dia.svg?v=20261211a" width="96" height="54" alt="" loading="lazy" decoding="async" /><span><strong>O Retângulo do dia</strong>Desafio de hoje</span></a></li>
+          </ul>
+        </section>
+
+        <!-- Espaço de anúncio (lateral): fica abaixo do jogo no celular, nunca por cima do tabuleiro. -->
+        <section class="anuncio anuncio-lateral" aria-label="Publicidade">
+          <span class="anuncio-rotulo">Publicidade</span>
+          <a class="anuncio-vazio" href="https://wa.me/5551993307386?text=Ol%C3%A1%21%20Vi%20o%20espa%C3%A7o%20%22Anuncie%20aqui%22%20nos%20Jogos%20IBA%20e%20quero%20anunciar." target="_blank" rel="noopener noreferrer">
+            <strong>Anuncie aqui</strong>
+            <span>A sua marca para quem joga todo dia. Fale com a IBA.</span>
+          </a>
+        </section>
+        </aside>
+      </div>
+
+      <dialog class="tr-regras" id="tr-regras" aria-labelledby="tr-regras-titulo">
+        <div class="tr-regras-topo">
+          <h2 id="tr-regras-titulo">Regras do truco gaúcho</h2>
+          <form method="dialog"><button class="btn btn-secondary">Fechar</button></form>
+        </div>
+        <div class="tr-regras-corpo">
+          <h3>A mão</h3>
+          <p>São 40 cartas, sem 8 e sem 9. Cada um recebe três. Quem é o mão joga primeiro, e a vez de ser o mão alterna. A carta mais forte leva a rodada, e quem leva duas ganha a mão.</p>
+          <p>Se uma rodada empata, vale quem ganhou a primeira das outras. Se as três empatam, ganha o mão.</p>
+          <h3>Força das cartas, da maior para a menor</h3>
+          <ol class="tr-forca" id="tr-forca"></ol>
+          <h3>Truco</h3>
+          <table class="tr-tabela">
+            <thead><tr><th>Aposta</th><th>Aceita</th><th>Recusada</th></tr></thead>
+            <tbody>
+              <tr><td>Truco</td><td>2 pontos</td><td>1 ponto</td></tr>
+              <tr><td>Retruco</td><td>3 pontos</td><td>2 pontos</td></tr>
+              <tr><td>Vale quatro</td><td>4 pontos</td><td>3 pontos</td></tr>
+            </tbody>
+          </table>
+          <p>Só quem aceitou a última aposta pode subir. Ir ao baralho é desistir: o outro leva o que a mão vale.</p>
+          <h3>Envido</h3>
+          <p>É uma disputa à parte, antes de cada um jogar a primeira carta. Duas cartas do mesmo naipe valem a soma mais 20; sem par de naipe, vale a carta mais alta. Sota, cavalo e rei valem zero. No empate, ganha o mão.</p>
+          <p>Envido vale 2, real envido vale 3 e as apostas se somam. O falta envido vale o que falta para quem está na frente fechar a partida. Recusar a primeira aposta dá 1 ponto; recusar uma subida dá o que já estava aceito.</p>
+          <p>Se o adversário pede truco antes de você jogar, você ainda pode apostar no envido primeiro.</p>
+          <h3>Flor</h3>
+          <p>Três cartas do mesmo naipe são flor. Cantar é obrigatório, vale 3 pontos e anula o envido. Se os dois têm flor, a disputa vale 6 no contraflor, ou a partida no contraflor ao resto. Quem diz “me achico” entrega 4.</p>
+        </div>
+      </dialog>
+    </main>
+
+    <footer class="footer">
+      <div class="container footer-content">
+        <p>Feito em Porto Alegre pelo <a href="https://www.ibaestudio.com" target="_blank" rel="noopener noreferrer">IBA Estúdio</a>. © 2026</p>
+        <div class="footer-brand">
+          <img class="footer-logo" src="../assets/img/logo-iba-horizontal.png" alt="IBA Estúdio" height="18" />
+          <img class="footer-logo footer-logo-invert" src="../assets/img/logo-iba-horizontal-branco.png" alt="" height="18" />
+        </div>
+      </div>
+    </footer>
+    <script type="module" src="../js/main.js?v=20261211a"></script>
+    <script type="module" src="../js/truco.js?v=20261211a"></script>
+    <noscript>
+    <p style="max-width:40rem;margin:1rem auto;padding:1rem;border:1px solid #D0D5DD;border-radius:8px">
+      Este jogo precisa de JavaScript ligado para dar as cartas. Ligue o JavaScript neste
+      navegador, ou abra o endereço em outro navegador, e recarregue a página.
+    </p>
+  </noscript>
+
+</body>
+</html>

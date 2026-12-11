@@ -11,13 +11,13 @@
     <meta property="og:description" content="Uma grade nova a cada dia. Divida o tabuleiro em retângulos, um número em cada um." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://jogos.ibaestudio.com/jogos/retangulo-do-dia.html" />
-    <meta property="og:image" content="https://jogos.ibaestudio.com/assets/img/capa-retangulo-do-dia.png" />
+    <meta property="og:image" content="https://jogos.ibaestudio.com/assets/img/capa-retangulo-do-dia.png?v=20261211a" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="675" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="O Retângulo do dia: quebra-cabeça diário de grade | Jogos IBA" />
     <meta name="twitter:description" content="Uma grade nova a cada dia. Divida o tabuleiro em retângulos, um número em cada um." />
-    <meta name="twitter:image" content="https://jogos.ibaestudio.com/assets/img/capa-retangulo-do-dia.png" />
+    <meta name="twitter:image" content="https://jogos.ibaestudio.com/assets/img/capa-retangulo-do-dia.png?v=20261211a" />
     <link rel="icon" href="../favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="../assets/img/marca-jogos.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png" />
@@ -29,7 +29,7 @@
     <script>
       try { if (localStorage.getItem('gametools:theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) { /* armazenamento bloqueado: fica o claro */ }
     </script>
-    <link rel="stylesheet" href="../styles.css?v=20261004a" />
+    <link rel="stylesheet" href="../styles.css?v=20261211a" />
   </head>
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para conteúdo</a>
@@ -42,7 +42,7 @@
           <span class="menu-toggle-bar"></span>
         </button>
         <nav>
-          <a href="../">Home</a>
+          <a href="../">Início</a>
           <a href="../jogos.html">Jogos</a>
         </nav>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Alternar tema claro e escuro">Modo escuro</button>
@@ -57,11 +57,7 @@
           <span aria-current="page">O Retângulo do dia</span>
         </nav>
         <h1>O Retângulo do dia</h1>
-        <p>
-          Uma grade nova a cada dia, igual para todo mundo. Divida o tabuleiro inteiro em
-          retângulos. Cada retângulo precisa fechar sobre exatamente um número, e a área dele
-          tem de dar esse número. Não sobra casa e não sobra número.
-        </p>
+        <p>Divida a grade em retângulos que fechem com os números.</p>
       </section>
 
       <div class="jogo-layout">
@@ -116,7 +112,7 @@
       </section>
 
       <aside class="jogo-lateral" aria-label="Ajuda e outros jogos">
-        <section class="lateral-bloco" data-revelar>
+        <section class="lateral-bloco">
           <h2>Como jogar</h2>
           <ol class="lateral-regras">
             <li>Arraste de uma casa a outra para desenhar um retângulo, no computador ou no toque.</li>
@@ -127,23 +123,14 @@
           </ol>
         </section>
 
-        <a class="lateral-outro" href="./no-do-dia.html" data-revelar>
-          <img src="../assets/img/capa-no-do-dia-800.png?v=20261115" width="800" height="450" alt="" loading="lazy" decoding="async" />
-          <span class="lateral-outro-texto">
-            <span class="lateral-outro-rotulo">Outro jogo de hoje</span>
-            <strong>O Nó do dia</strong>
-            <span>Oito peças num tabuleiro 8 por 8, uma por linha, coluna e região.</span>
-          </span>
-        </a>
-
-        <a class="lateral-outro" href="./conta-do-dia.html" data-revelar>
-          <img src="../assets/img/capa-conta-do-dia-800.png?v=20261115" width="800" height="450" alt="" loading="lazy" decoding="async" />
-          <span class="lateral-outro-texto">
-            <span class="lateral-outro-rotulo">Outro jogo de hoje</span>
-            <strong>A Conta do dia</strong>
-            <span>Chegue no número do dia com uma conta sua, em até seis tentativas.</span>
-          </span>
-        </a>
+        <section class="lateral-bloco">
+          <h2>Outros jogos</h2>
+          <ul class="outros">
+            <li><a href="./truco.html"><img src="../assets/img/arte-truco.svg?v=20261211a" width="96" height="54" alt="" loading="lazy" decoding="async" /><span><strong>Truco gaúcho</strong>Contra a máquina</span></a></li>
+            <li><a href="./no-do-dia.html"><img src="../assets/img/arte-no-do-dia.svg?v=20261211a" width="96" height="54" alt="" loading="lazy" decoding="async" /><span><strong>O Nó do dia</strong>Desafio de hoje</span></a></li>
+            <li><a href="./conta-do-dia.html"><img src="../assets/img/arte-conta-do-dia.svg?v=20261211a" width="96" height="54" alt="" loading="lazy" decoding="async" /><span><strong>A Conta do dia</strong>Desafio de hoje</span></a></li>
+          </ul>
+        </section>
 
         <!-- Espaço de anúncio (lateral): fica abaixo do jogo no celular, nunca por cima do tabuleiro. -->
         <section class="anuncio anuncio-lateral" aria-label="Publicidade">
@@ -159,16 +146,14 @@
 
     <footer class="footer">
       <div class="container footer-content">
-        <p>
-          Explore: <a href="../">Home</a> · <a href="../jogos.html">Jogos</a>
-        </p>
+        <p>Feito em Porto Alegre pelo <a href="https://www.ibaestudio.com" target="_blank" rel="noopener noreferrer">IBA Estúdio</a>. © 2026</p>
         <div class="footer-brand">
           <img class="footer-logo" src="../assets/img/logo-iba-horizontal.png" alt="IBA Estúdio" height="18" />
           <img class="footer-logo footer-logo-invert" src="../assets/img/logo-iba-horizontal-branco.png" alt="" height="18" />
         </div>
       </div>
     </footer>
-    <script type="module" src="../js/main.js"></script>
+    <script type="module" src="../js/main.js?v=20261211a"></script>
     <script type="module" src="../js/retangulo-do-dia.js?v=20261004a"></script>
     <noscript>
     <p style="max-width:40rem;margin:1rem auto;padding:1rem;border:1px solid #D0D5DD;border-radius:8px">

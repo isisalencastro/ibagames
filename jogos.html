@@ -4,18 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Catálogo de mini jogos | Jogos IBA</title>
-    <meta name="description" content="Três jogos diários no Jogos IBA: O Nó do dia, com oito peças num tabuleiro 8 por 8, A Conta do dia, que chega no número do dia com uma conta sua, e O Retângulo do dia, que divide a grade em retângulos. Um desafio novo a cada dia, igual para todo mundo." />
+    <meta name="description" content="Todos os jogos do Jogos IBA: truco gaúcho contra a máquina, O Nó do dia, A Conta do dia e O Retângulo do dia. De graça e sem cadastro." />
     <meta name="robots" content="index,follow" />
     <link rel="canonical" href="https://jogos.ibaestudio.com/jogos.html" />
     <meta property="og:title" content="Catálogo de mini jogos | Jogos IBA" />
-    <meta property="og:description" content="Três jogos diários no Jogos IBA: O Nó do dia, com oito peças num tabuleiro 8 por 8, A Conta do dia, que chega no número do dia com uma conta sua, e O Retângulo do dia, que divide a grade em retângulos. Um desafio novo a cada dia, igual para todo mundo." />
+    <meta property="og:description" content="Todos os jogos do Jogos IBA: truco gaúcho contra a máquina, O Nó do dia, A Conta do dia e O Retângulo do dia. De graça e sem cadastro." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://jogos.ibaestudio.com/jogos.html" />
-    <meta property="og:image" content="https://jogos.ibaestudio.com/assets/social-card.png" />
+    <meta property="og:image" content="https://jogos.ibaestudio.com/assets/social-card.png?v=20261211a" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Catálogo de mini jogos | Jogos IBA" />
-    <meta name="twitter:description" content="Três jogos diários no Jogos IBA: O Nó do dia, com oito peças num tabuleiro 8 por 8, A Conta do dia, que chega no número do dia com uma conta sua, e O Retângulo do dia, que divide a grade em retângulos. Um desafio novo a cada dia, igual para todo mundo." />
-    <meta name="twitter:image" content="https://jogos.ibaestudio.com/assets/social-card.png" />
+    <meta name="twitter:description" content="Todos os jogos do Jogos IBA: truco gaúcho contra a máquina, O Nó do dia, A Conta do dia e O Retângulo do dia. De graça e sem cadastro." />
+    <meta name="twitter:image" content="https://jogos.ibaestudio.com/assets/social-card.png?v=20261211a" />
     <link rel="icon" href="favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="assets/img/marca-jogos.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png" />
@@ -30,7 +30,7 @@
     <script>
       try { if (localStorage.getItem('gametools:theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) { /* armazenamento bloqueado: fica o claro */ }
     </script>
-    <link rel="stylesheet" href="styles.css?v=20261004a" />
+    <link rel="stylesheet" href="styles.css?v=20261211a" />
   </head>
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para conteúdo</a>
@@ -43,7 +43,7 @@
           <span class="menu-toggle-bar"></span>
         </button>
         <nav>
-          <a href="./">Home</a>
+          <a href="./">Início</a>
           <a href="./jogos.html" aria-current="page">Jogos</a>
         </nav>
         <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Alternar tema claro e escuro">Modo escuro</button>
@@ -51,61 +51,55 @@
     </header>
 
     <main id="conteudo-principal" class="container page-main" data-catalog-root>
-      <section class="section-intro">
-        <h1>Catálogo de mini jogos</h1>
-        <p>Três jogos diários, iguais para todo mundo e com um desafio novo à meia-noite de Brasília. Cada partida leva de 1 a 5 minutos.</p>
+      <section class="abertura">
+        <h1>Todos os jogos</h1>
       </section>
 
-      <section class="section">
-        <div class="catalog-toolbar" role="search" aria-label="Filtros do catálogo de jogos">
-          <label class="visually-hidden" for="catalog-search">Buscar jogo</label>
-          <input id="catalog-search" type="search" placeholder="Buscar por nome ou objetivo" autocomplete="off" />
-          <div class="chips" role="group" aria-label="Categoria">
-            <button class="chip" type="button" data-catalog-chip="all" aria-pressed="true">Todos <span class="chip-total"></span></button>
-            <button class="chip" type="button" data-catalog-chip="numeros" aria-pressed="false">Números <span class="chip-total"></span></button>
-            <button class="chip" type="button" data-catalog-chip="tabuleiro" aria-pressed="false">Tabuleiro <span class="chip-total"></span></button>
-          </div>
+      <section class="section" aria-label="Lista de jogos">
+        <div class="chips" role="group" aria-label="Tipo de jogo">
+          <button class="chip" type="button" data-catalog-chip="all" aria-pressed="true">Todos <span class="chip-total"></span></button>
+          <button class="chip" type="button" data-catalog-chip="cartas" aria-pressed="false">Cartas <span class="chip-total"></span></button>
+          <button class="chip" type="button" data-catalog-chip="diario" aria-pressed="false">Desafio do dia <span class="chip-total"></span></button>
         </div>
-        <p id="catalog-count" class="catalog-count" aria-live="polite"></p>
-
-        <div class="grid two-columns" data-catalog-list>
-          <!-- Cada jogo e UM elemento so. A capa precisa ficar DENTRO do cartao: quando ela era
-               irma solta, o filtro escondia o cartao e deixava a imagem do jogo filtrado no ar. -->
-          <a class="card card-jogo" href="./jogos/no-do-dia.html" data-catalog-item data-tags="logica diario tabuleiro" data-title="O Nó do dia">
-            <img class="card-capa" src="./assets/img/capa-no-do-dia-800.png?v=20261115" width="800" height="450" alt="" loading="lazy" decoding="async" />
-            <div class="card-jogo-corpo">
-              <h2>O Nó do dia</h2>
-              <p>Um tabuleiro novo a cada dia, igual para todo mundo. Coloque as oito peças de modo que cada linha, cada coluna e cada região tenha exatamente uma, sem nenhuma encostar na outra.</p>
-              <div class="card-actions">
-                <span class="btn btn-secondary">Abrir o tabuleiro de hoje</span>
-              </div>
-            </div>
-          </a>
-
-          <a class="card card-jogo" href="./jogos/conta-do-dia.html" data-catalog-item data-tags="logica diario conta aritmetica numeros" data-title="A Conta do dia">
-            <img class="card-capa" src="./assets/img/capa-conta-do-dia-800.png?v=20261115" width="800" height="450" alt="" loading="lazy" decoding="async" />
-            <div class="card-jogo-corpo">
-              <h2>A Conta do dia</h2>
-              <p>Um número novo a cada dia, igual para todo mundo. Escreva uma conta que chegue nesse número usando o tanto de caracteres avisado, em até seis tentativas. Vale mais de um caminho: qualquer conta que feche vale.</p>
-              <div class="card-actions">
-                <span class="btn btn-secondary">Abrir a conta de hoje</span>
-              </div>
-            </div>
-          </a>
-
-          <a class="card card-jogo" href="./jogos/retangulo-do-dia.html" data-catalog-item data-tags="logica diario tabuleiro numeros grade retangulo" data-title="O Retângulo do dia">
-            <img class="card-capa" src="./assets/img/capa-retangulo-do-dia-800.png?v=20261115" width="800" height="450" alt="" loading="lazy" decoding="async" />
-            <div class="card-jogo-corpo">
-              <h2>O Retângulo do dia</h2>
-              <p>Uma grade nova a cada dia, igual para todo mundo. Divida o tabuleiro em retângulos: cada retângulo fecha sobre um número, e a área dele tem de dar esse número. Sem sobrar casa e sem sobrar número.</p>
-              <div class="card-actions">
-                <span class="btn btn-secondary">Abrir a grade de hoje</span>
-              </div>
-            </div>
-          </a>
-
-        </div>
-        <p id="catalog-empty" class="no-results">Nenhum jogo com esse nome ou nessa categoria.<button id="catalog-reset" type="button">Mostrar todos</button></p>
+        <p id="catalog-count" class="visually-hidden" aria-live="polite"></p>
+        <ul class="jogos jogos-dois" data-catalog-list>
+          <li data-catalog-item data-tags="cartas truco baralho" data-title="Truco gaúcho">
+            <a class="jogo" href="./jogos/truco.html">
+              <img src="./assets/img/arte-truco.svg?v=20261211a" width="800" height="450" alt="" decoding="async" />
+              <span class="jogo-corpo">
+                <strong>Truco gaúcho</strong>
+                <span>Contra a máquina, com envido e flor. Três adversários e partida de 12 ou 24 pontos.</span>
+              </span>
+            </a>
+          </li>
+          <li data-catalog-item data-tags="logica diario tabuleiro" data-title="O Nó do dia">
+            <a class="jogo" href="./jogos/no-do-dia.html">
+              <img src="./assets/img/arte-no-do-dia.svg?v=20261211a" width="800" height="450" alt="" decoding="async" />
+              <span class="jogo-corpo">
+                <strong>O Nó do dia</strong>
+                <span>Oito peças: uma por linha, uma por coluna e uma por região, sem nenhuma encostar na outra.</span>
+              </span>
+            </a>
+          </li>
+          <li data-catalog-item data-tags="logica diario conta aritmetica numeros" data-title="A Conta do dia">
+            <a class="jogo" href="./jogos/conta-do-dia.html">
+              <img src="./assets/img/arte-conta-do-dia.svg?v=20261211a" width="800" height="450" alt="" decoding="async" />
+              <span class="jogo-corpo">
+                <strong>A Conta do dia</strong>
+                <span>Escreva uma conta que chegue no número do dia. Qualquer caminho que feche vale.</span>
+              </span>
+            </a>
+          </li>
+          <li data-catalog-item data-tags="logica diario tabuleiro numeros grade retangulo" data-title="O Retângulo do dia">
+            <a class="jogo" href="./jogos/retangulo-do-dia.html">
+              <img src="./assets/img/arte-retangulo-do-dia.svg?v=20261211a" width="800" height="450" alt="" decoding="async" />
+              <span class="jogo-corpo">
+                <strong>O Retângulo do dia</strong>
+                <span>Divida a grade em retângulos. A área de cada um é o número que está dentro dele.</span>
+              </span>
+            </a>
+          </li>
+        </ul>
       </section>
 
       <!-- Espaço de anúncio (faixa). Enquanto não houver anunciante, chama para anunciar. -->
@@ -121,15 +115,13 @@
 
     <footer class="footer">
       <div class="container footer-content">
-        <p>
-          Explore: <a href="./">Home</a> · <a href="./jogos.html">Jogos</a>
-        </p>
+        <p>Feito em Porto Alegre pelo <a href="https://www.ibaestudio.com" target="_blank" rel="noopener noreferrer">IBA Estúdio</a>. © 2026</p>
         <div class="footer-brand">
           <img class="footer-logo" src="./assets/img/logo-iba-horizontal.png" alt="IBA Estúdio" height="18" />
           <img class="footer-logo footer-logo-invert" src="./assets/img/logo-iba-horizontal-branco.png" alt="" height="18" />
         </div>
       </div>
     </footer>
-    <script type="module" src="./js/main.js"></script>
+    <script type="module" src="./js/main.js?v=20261211a"></script>
   </body>
 </html>
