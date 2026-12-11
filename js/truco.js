@@ -1,11 +1,12 @@
 // Tela do truco: desenha a partida, recebe os toques e chama as regras e a máquina.
 import {
   acoesDe, agir, falta, novaPartida, pontosEnvido, pontosFlor, proximaMao, temFlor, valoresEnvido, vezDe, visaoDe, forca, baralho,
-} from './truco/regras.js?v=20261211b';
-import { decidir, PERFIS } from './truco/maquina.js?v=20261211b';
+} from './truco/regras.js?v=20261211d';
+import { decidir, PERFIS } from './truco/maquina.js?v=20261211d';
 import {
   ADVERSARIOS, nomeCarta, svgAdversario, svgCarta, svgCuia, svgFeijoes, svgJanela, svgVerso,
-} from './truco/arte.js?v=20261211b';
+} from './truco/arte.js?v=20261211d';
+import { anotar, fichaDe, porcento } from './truco/placar.js?v=20261211d';
 
 const CHAVE = 'iba:truco:v1';
 const $ = (id) => document.getElementById(id);
@@ -36,6 +37,7 @@ function ler() {
     const g = JSON.parse(localStorage.getItem(CHAVE)) ?? {};
     if (!ADVERSARIOS[g.adversario]) g.adversario = base.adversario;
     if (g.alvo !== 24) g.alvo = 12;
+    g.placar = Object.fromEntries(Object.keys(ADVERSARIOS).map((id) => [id, fichaDe(g.placar?.[id])]));
     if (g.partida?.versao !== 1) g.partida = null;
     // Partida salva antes de a máquina ter memória da mão: mantém o placar e dá cartas de novo.
     if (g.partida && !g.partida.historico) g.partida = proximaMao({ ...g.partida, fase: 'fim_mao' }, Math.random);
@@ -189,11 +191,8 @@ async function passo(j, acao) {
   const r = agir(partida, j, acao);
   partida = r.estado;
   guardado.partida = partida;
-  if (partida.fase === 'fim_partida') {
-    const p = guardado.placar[guardado.adversario] ?? { venceu: 0, jogou: 0 };
-    guardado.placar[guardado.adversario] = { venceu: p.venceu + Number(partida.vencedor === 0), jogou: p.jogou + 1 };
-    guardado.partida = null;
-  }
+  if (partida.fase !== 'jogando') guardado.placar[guardado.adversario] = anotar(guardado.placar[guardado.adversario], partida);
+  if (partida.fase === 'fim_partida') guardado.partida = null;
   guardar();
   desenharAcoes();
   await narrar(r.eventos, minha);
@@ -247,7 +246,7 @@ function terminar() {
   $('tr-fim-arte').innerHTML = svgAdversario(guardado.adversario, ganhei ? 'surpresa' : 'feliz');
   $('tr-fim-titulo').textContent = ganhei ? 'Você venceu!' : `${ele().nome} venceu`;
   $('tr-fim-placar').textContent = `${partida.pontos[0]} a ${partida.pontos[1]}. “${sortearDe(ganhei ? ele().falas.derrota : ele().falas.venceu)}”`;
-  $('tr-fim-historico').textContent = `Contra ${ele().nome}: ${plural(p.venceu, 'vitória', 'vitórias')} em ${plural(p.jogou, 'partida', 'partidas')}.`;
+  $('tr-fim-historico').textContent = `Contra ${ele().nome}: ${plural(p.venceu, 'vitória', 'vitórias')} em ${plural(p.jogou, 'partida', 'partidas')} (${porcento(p.venceu, p.jogou)}%).${p.seguidas > 1 ? ` São ${p.seguidas} seguidas!` : ''}`;
   $('tr-fim').hidden = false;
   $('tr-de-novo').focus({ preventScroll: true });
 }
@@ -303,8 +302,35 @@ function mostrarInicio() {
 
 function atualizarEscolha() {
   const id = document.querySelector('input[name="tr-adversario"]:checked').value;
-  const p = guardado.placar[id];
-  $('tr-resumo').textContent = ADVERSARIOS[id].resumo + (p ? ` Você venceu ${p.venceu} de ${p.jogou}.` : '');
+  const p = fichaDe(guardado.placar[id]);
+  $('tr-resumo').textContent = ADVERSARIOS[id].resumo + (p.jogou ? ` Você venceu ${p.venceu} de ${p.jogou} (${porcento(p.venceu, p.jogou)}%).` : '');
+}
+
+// ---------- placar ----------
+function desenharPlacar() {
+  const fichas = Object.keys(ADVERSARIOS).map((id) => [id, fichaDe(guardado.placar[id])]);
+  const soma = (k) => fichas.reduce((t, [, f]) => t + f[k], 0);
+  const jogou = soma('jogou');
+  // Linha sem contagem não aparece: quem jogou antes deste placar só tem partidas e vitórias guardadas.
+  const linha = (nome, valor, mostra) => (mostra ? `<div><dt>${nome}</dt><dd>${valor}</dd></div>` : '');
+  const conta = (nome, parte, total) => linha(nome, `${parte} de ${total} (${porcento(parte, total)}%)`, total);
+  $('tr-placar-total').textContent = jogou
+    ? `${plural(jogou, 'partida', 'partidas')}, ${plural(soma('venceu'), 'vitória', 'vitórias')} (${porcento(soma('venceu'), jogou)}%).`
+    : 'Termine uma partida para ela aparecer aqui.';
+  $('tr-fichas').innerHTML = fichas.map(([id, f]) => `<li class="tr-ficha">
+    <div class="tr-ficha-topo"><span class="tr-ficha-retrato">${svgAdversario(id, 'calmo')}</span>
+      <div><h3>${ADVERSARIOS[id].nome}</h3><p>${f.jogou ? `Venceu ${f.venceu} de ${f.jogou}` : 'Nenhuma partida ainda'}</p></div>
+      ${f.jogou ? `<strong>${porcento(f.venceu, f.jogou)}%</strong>` : ''}</div>
+    ${f.jogou ? `<div class="tr-barra" aria-hidden="true"><span style="width:${porcento(f.venceu, f.jogou)}%"></span></div>` : ''}
+    <dl>${linha('Vitórias seguidas', `${f.seguidas} (recorde: ${f.melhor})`, f.melhor)}${conta('Mãos vencidas', f.maosVencidas, f.maos)}${conta('Envidos vencidos', f.envidosVencidos, f.envidos)}</dl></li>`).join('');
+  $('tr-zerar').hidden = !jogou && !soma('maos');
+  pedirZerar(false);
+}
+
+// Zerar não tem volta: o primeiro toque só pergunta.
+function pedirZerar(sim) {
+  $('tr-zerar').textContent = sim ? 'Apagar tudo? Toque de novo' : 'Zerar placar';
+  $('tr-zerar').dataset.certeza = sim ? 'sim' : '';
 }
 
 function iniciar() {
@@ -335,6 +361,17 @@ function iniciar() {
   $('tr-trocar').addEventListener('click', mostrarInicio);
   document.querySelectorAll('[data-regras]').forEach((b) => b.addEventListener('click', () => $('tr-regras').showModal()));
   $('tr-regras').addEventListener('click', (ev) => { if (ev.target === $('tr-regras')) $('tr-regras').close(); });
+
+  document.querySelectorAll('[data-placar]').forEach((b) => b.addEventListener('click', () => { desenharPlacar(); $('tr-historico').showModal(); }));
+  $('tr-historico').addEventListener('click', (ev) => { if (ev.target === $('tr-historico')) $('tr-historico').close(); });
+  $('tr-zerar').addEventListener('click', () => {
+    if (!$('tr-zerar').dataset.certeza) { pedirZerar(true); return; }
+    guardado.placar = {};
+    guardar();
+    desenharPlacar();
+    atualizarEscolha();
+    $('tr-historico').querySelector('form button').focus();
+  });
 
   $('tr-mao').addEventListener('click', (ev) => {
     const b = ev.target.closest('button');

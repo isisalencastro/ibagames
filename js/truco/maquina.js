@@ -7,7 +7,7 @@
 import {
   acoesDe, aplicar, APOSTAS_TRUCO, baralho, copiar, forca, maoCom, mesmaCarta, pontosEnvido, pontosFlor, temFlor,
   valoresEnvido, vencedorMao, vezDe,
-} from './regras.js?v=20261211b';
+} from './regras.js?v=20261211d';
 
 // amostras: quantas mãos ela simula por opção (0 = joga só pela intuição de politica()).
 // Acima de umas 100 ela quase não melhora; abaixo de 20 ela erra o bastante para perder mais.

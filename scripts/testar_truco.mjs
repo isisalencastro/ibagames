@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import * as R from '../js/truco/regras.js';
 import { decidir, PERFIS } from '../js/truco/maquina.js';
+import { anotar, fichaDe, porcento } from '../js/truco/placar.js';
 
 const semente = (s) => () => { s = (s * 48271) % 2147483647; return s / 2147483647; };
 const c = (t) => ({ k: t[0], n: Number(t.slice(1)) });
@@ -23,6 +24,20 @@ function rodar(e, passos) {
   return e;
 }
 const testes = {
+  'placar soma partida, sequência, mão e envido, e aceita o formato antigo': () => {
+    let f = fichaDe({ venceu: 2, jogou: 5 });
+    assert.deepEqual([f.jogou, f.venceu, f.melhor, f.maos], [5, 2, 0, 0]);
+    const fim = (vencedor, extra = {}) => ({ fase: 'fim_partida', vencedor, vencedorMao: vencedor, resumo: [], ...extra });
+    f = anotar(f, { fase: 'fim_mao', vencedorMao: 1, resumo: [{ quem: 0, valor: 2, motivo: 'envido' }] });
+    assert.deepEqual([f.jogou, f.maos, f.maosVencidas, f.envidos, f.envidosVencidos], [5, 1, 0, 1, 1]);
+    f = anotar(anotar(f, fim(0)), fim(0));
+    assert.deepEqual([f.jogou, f.venceu, f.seguidas, f.melhor], [7, 4, 2, 2]);
+    f = anotar(f, fim(1, { vencedorMao: null, resumo: [{ quem: 1, valor: 2, motivo: 'envido' }] }));
+    assert.deepEqual([f.jogou, f.venceu, f.seguidas, f.melhor, f.maos, f.envidosVencidos], [8, 4, 0, 2, 3, 1]);
+    assert.equal(porcento(f.venceu, f.jogou), 50);
+    assert.equal(porcento(0, 0), 0);
+    assert.deepEqual(fichaDe({ jogou: '<b>', venceu: -3 }), fichaDe());
+  },
   'baralho tem 40 cartas, sem 8 e 9': () => {
     const b = R.baralho();
     assert.equal(new Set(b.map((x) => x.k + x.n)).size, 40);

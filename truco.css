@@ -187,6 +187,25 @@
 .tr-tabela th, .tr-tabela td { padding: 7px 8px 7px 0; border-bottom: 1px solid var(--color-border); text-align: left; }
 .tr-tabela td + td, .tr-tabela th + th { text-align: right; white-space: nowrap; }
 
+/* ---------- placar por adversário ---------- */
+.tr-regras .tr-placar-total { margin: 16px 0 14px; font-size: 1.1rem; font-weight: 700; }
+.tr-fichas { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.tr-ficha { padding: 14px; border-radius: 14px; background: var(--color-surface); box-shadow: 0 0 0 1px var(--color-border); }
+.tr-ficha-topo { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.tr-ficha-retrato { display: block; height: 56px; overflow: hidden; border: 2px solid #1d1b2c; border-radius: 12px; background: #ffc27a; }
+.tr-ficha-retrato svg { display: block; width: 100%; height: auto; }
+.tr-regras .tr-ficha h3 { margin: 0; font-size: 1.1rem; }
+.tr-ficha p { font-size: 0.92rem; color: var(--color-ink-muted); }
+.tr-ficha strong { font: 800 1.7rem/1 'Archivo', sans-serif; font-variant-numeric: tabular-nums; }
+.tr-barra { height: 10px; margin-top: 12px; overflow: hidden; border-radius: 99px; background: var(--color-surface-alt); }
+.tr-barra span { display: block; height: 100%; border-radius: 99px; background: var(--color-brand); }
+.tr-ficha dl { margin: 12px 0 0; font-size: 0.94rem; }
+.tr-ficha dl:empty { display: none; }
+.tr-ficha dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; padding: 4px 0; }
+.tr-ficha dt { color: var(--color-ink-muted); }
+.tr-ficha dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tr-regras .tr-placar-nota { margin: 14px 0 12px; font-size: 0.92rem; color: var(--color-ink-muted); }
+
 /* ---------- computador: personagem no centro da cena, apostas numa linha ---------- */
 @media (min-width: 721px) {
   .tr-jogando .pagina-truco .section-intro { display: none; }

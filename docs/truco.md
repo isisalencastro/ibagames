@@ -49,3 +49,9 @@ opção e escolhe a que mais aumenta a chance de vencer a partida. Os níveis fi
 | Dona Zilá | até 160 mãos por opção, no máximo 300 ms | 68% contra a Zilá anterior (500), 73% contra o Nico novo (600), 54% contra o Bento novo (500) |
 
 Ao mudar um arquivo de `js/truco/`, troque o `?v=` em `js/truco.js`, em `maquina.js` e no HTML, todos juntos.
+
+## Placar de quem joga (11/12/2026)
+
+`js/truco/placar.js` guarda por adversário, em `localStorage` (`iba:truco:v1`, campo `placar`): partidas, vitórias,
+vitórias seguidas e recorde, mãos e envidos comparados. O total que já existia foi mantido; os campos novos contam a
+partir desta versão. Partida abandonada não conta.

@@ -14,6 +14,10 @@ O formato segue a ideia de *Keep a Changelog* e versionamento semântico como re
   pontos e partida que continua de onde parou. Testes em `npm test`.
 - Arte própria por jogo, gerada por `scripts/gerar_capas.mjs`, e o `assets/social-card.png` que faltava.
 
+### Added (11/12/2026, placar)
+
+- **Seu placar** no truco: partidas, % de vitórias, sequência, mãos e envidos por adversário, guardados no navegador.
+
 ### Removed (11/12/2026)
 
 - **O Nó do dia, A Conta do dia e O Retângulo do dia**, com dados, geradores e conferências, a pedido da Isis: não

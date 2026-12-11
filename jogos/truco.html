@@ -28,7 +28,7 @@
       try { if (localStorage.getItem('gametools:theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) { /* armazenamento bloqueado: fica o claro */ }
     </script>
     <link rel="stylesheet" href="../styles.css?v=20261211c" />
-    <link rel="stylesheet" href="../truco.css?v=20261211c" />
+    <link rel="stylesheet" href="../truco.css?v=20261211d" />
   </head>
   <body>
     <a class="skip-link" href="#conteudo-principal">Pular para conteúdo</a>
@@ -76,6 +76,7 @@
               <div class="tr-comecar">
                 <button type="button" class="tr-botao tr-principal" id="tr-continuar" hidden>Continuar a partida<span id="tr-continuar-placar"></span></button>
                 <button type="button" class="tr-botao tr-principal" id="tr-jogar">Jogar</button>
+                <button type="button" class="tr-botao" data-placar>Seu placar</button>
                 <button type="button" class="tr-botao" data-regras>Ver as regras</button>
               </div>
             </div>
@@ -111,6 +112,7 @@
                 <p id="tr-fim-historico"></p>
                 <button type="button" class="tr-botao tr-principal" id="tr-de-novo">Jogar de novo</button>
                 <button type="button" class="tr-botao" id="tr-trocar">Trocar adversário</button>
+                <button type="button" class="tr-botao" data-placar>Seu placar</button>
               </div>
             </div>
           </div>
@@ -138,6 +140,19 @@
         </section>
         </aside>
       </div>
+
+      <dialog class="tr-regras" id="tr-historico" aria-labelledby="tr-historico-titulo">
+        <div class="tr-regras-topo">
+          <h2 id="tr-historico-titulo">Seu placar</h2>
+          <form method="dialog"><button class="btn btn-secondary">Fechar</button></form>
+        </div>
+        <div class="tr-regras-corpo">
+          <p id="tr-placar-total" class="tr-placar-total" role="status"></p>
+          <ul class="tr-fichas" id="tr-fichas"></ul>
+          <p class="tr-placar-nota">O placar fica só neste navegador. Partida que você não terminou não conta.</p>
+          <button type="button" class="btn btn-secondary" id="tr-zerar">Zerar placar</button>
+        </div>
+      </dialog>
 
       <dialog class="tr-regras" id="tr-regras" aria-labelledby="tr-regras-titulo">
         <div class="tr-regras-topo">
@@ -180,7 +195,7 @@
       </div>
     </footer>
     <script type="module" src="../js/main.js?v=20261211c"></script>
-    <script type="module" src="../js/truco.js?v=20261211b"></script>
+    <script type="module" src="../js/truco.js?v=20261211d"></script>
     <noscript>
     <p style="max-width:40rem;margin:1rem auto;padding:1rem;border:1px solid #D0D5DD;border-radius:8px">
       Este jogo precisa de JavaScript ligado para dar as cartas. Ligue o JavaScript neste
