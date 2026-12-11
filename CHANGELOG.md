@@ -16,6 +16,7 @@ O formato segue a ideia de *Keep a Changelog* e versionamento semântico como re
 
 ### Changed (11/12/2026)
 
+- Truco mais difícil nos três adversários: a máquina deduz pelo que a pessoa aposta e joga, e considera o placar.
 - Home e catálogo refeitos: cada jogo aparece uma vez, com o andamento do dia no próprio cartão. Saiu a busca.
 - Páginas de jogo: tabuleiros centralizados e maiores, regras num lugar só, lista de outros jogos, anúncio vazio compacto.
 - Endereços, regras e recordes salvos dos três jogos diários não mudaram.

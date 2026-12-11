@@ -95,21 +95,21 @@ const desenho = {
 
 export const ADVERSARIOS = {
   nico: {
-    nome: 'Nico', artigo: 'o', curto: 'Nico', estilo: 'É novato', resumo: 'Só aposta quando tem carta. Bom para começar.',
+    nome: 'Nico', artigo: 'o', curto: 'Nico', estilo: 'É novato', resumo: 'O mais fácil dos três. Bom para começar.',
     falas: {
       oi: ['Opa! Me dá uma chance, tá?'], quero: ['Quero! Eu acho.', 'Tá, quero!'], nao_quero: ['Ih, não quero.', 'Essa eu deixo.'],
       baralho: ['Vou pro baralho.'], ganhou: ['Ganhei? Ganhei!'], perdeu: ['Puxa, quase.'], venceu: ['Eu venci! Nem acredito.'], derrota: ['Tu joga muito. De novo?'],
     },
   },
   bento: {
-    nome: 'Seu Bento', artigo: 'o', curto: 'Bento', estilo: 'Joga firme', resumo: 'Conhece as cartas e quase não blefa.',
+    nome: 'Seu Bento', artigo: 'o', curto: 'Bento', estilo: 'Joga firme', resumo: 'Faz conta antes de apostar e perdoa pouco erro.',
     falas: {
       oi: ['Puxa um banco e vamos jogar.'], quero: ['Quero.', 'Pois quero!'], nao_quero: ['Não quero.', 'Essa é tua, não quero.'],
       baralho: ['Vou ao baralho.'], ganhou: ['Essa ficou aqui.', 'Carta boa.'], perdeu: ['Bem jogado.'], venceu: ['Fechei. Mais uma?'], derrota: ['Me ganhou direitinho.'],
     },
   },
   zila: {
-    nome: 'Dona Zilá', artigo: 'a', curto: 'Zilá', estilo: 'Blefa sorrindo', resumo: 'Pede truco com carta ruim e cara de santa.',
+    nome: 'Dona Zilá', artigo: 'a', curto: 'Zilá', estilo: 'Blefa sorrindo', resumo: 'A mais difícil. Repara em tudo o que você aposta.',
     falas: {
       oi: ['Senta, meu bem. Eu nem sei jogar direito.'], quero: ['Quero, meu bem.', 'Mas claro que quero!'],
       nao_quero: ['Não quero, meu bem.', 'Ah, não quero.'], baralho: ['Vou ao baralho.'], ganhou: ['Sorte de principiante.', 'Ai, que coisa boa.'],

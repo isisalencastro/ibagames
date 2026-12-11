@@ -124,6 +124,27 @@ const testes = {
   'ação proibida dá erro': () => {
     assert.throws(() => R.agir(mesa('e7 o6 c1', 'o7 p5 c2'), 1, 'truco'));
   },
+  'quem cantou flor sem resposta sabe que o outro não tem': () => {
+    let e = mesa('c1 p4 e5', 'o7 o6 o5', { mao: 1 });
+    e = R.agir(e, 1, 'flor').estado;
+    assert.ok(!R.visaoDe(e, 1).outro.semFlor);
+    for (const nome of Object.keys(PERFIS)) assert.ok(R.acoesDe(e, 1).some((x) => (x.tipo ?? x) === (decidir(R.visaoDe(e, 1), PERFIS[nome], semente(3)).tipo ?? decidir(R.visaoDe(e, 1), PERFIS[nome], semente(3)))), nome);
+  },
+  'a memória da mão refaz o mesmo estado': () => {
+    const s = semente(5);
+    for (let g = 0; g < 300; g += 1) {
+      let e = R.novaPartida({ alvo: 24, mao: g % 2, sorteio: s });
+      while (e.fase === 'jogando') {
+        const j = R.vezDe(e);
+        const v = R.visaoDe(e, j);
+        const r = R.maoCom({ alvo: e.alvo, pontos: e.pontosInicio, mao: e.mao, cartas: e.iniciais });
+        for (const h of v.historico) R.aplicar(r, h.quem, h.carta ? { tipo: 'carta', i: r.cartas[h.quem].findIndex((c2) => R.mesmaCarta(c2, h.carta)) } : h.tipo);
+        assert.deepEqual(r, e);
+        assert.deepEqual(R.copiar(e), e);
+        e = R.agir(e, j, v.acoes[Math.floor(s() * v.acoes.length)]).estado;
+      }
+    }
+  },
   'a máquina não enxerga as cartas escondidas': () => {
     // Troca as cartas que a pessoa ainda não mostrou: visão e decisão têm de ficar iguais.
     const s = semente(99);

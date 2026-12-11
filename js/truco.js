@@ -1,11 +1,11 @@
 // Tela do truco: desenha a partida, recebe os toques e chama as regras e a máquina.
 import {
   acoesDe, agir, falta, novaPartida, pontosEnvido, pontosFlor, proximaMao, temFlor, valoresEnvido, vezDe, visaoDe, forca, baralho,
-} from './truco/regras.js';
-import { decidir, PERFIS } from './truco/maquina.js';
+} from './truco/regras.js?v=20261211b';
+import { decidir, PERFIS } from './truco/maquina.js?v=20261211b';
 import {
   ADVERSARIOS, nomeCarta, svgAdversario, svgCarta, svgCuia, svgFeijoes, svgJanela, svgVerso,
-} from './truco/arte.js';
+} from './truco/arte.js?v=20261211b';
 
 const CHAVE = 'iba:truco:v1';
 const $ = (id) => document.getElementById(id);
@@ -37,6 +37,8 @@ function ler() {
     if (!ADVERSARIOS[g.adversario]) g.adversario = base.adversario;
     if (g.alvo !== 24) g.alvo = 12;
     if (g.partida?.versao !== 1) g.partida = null;
+    // Partida salva antes de a máquina ter memória da mão: mantém o placar e dá cartas de novo.
+    if (g.partida && !g.partida.historico) g.partida = proximaMao({ ...g.partida, fase: 'fim_mao' }, Math.random);
     return { ...base, ...g };
   } catch {
     return base;
@@ -207,9 +209,9 @@ async function seguir() {
     desenharMesa();
     desenharAcoes();
     avisar(`${ele().curto} está pensando.`);
-    await esperar(500 + Math.random() * 700);
+    await esperar(400 + Math.random() * 600);
     if (minha !== sessao) return;
-    passo(1, decidir(visaoDe(partida, 1), PERFIS[guardado.adversario], Math.random));
+    passo(1, decidir(visaoDe(partida, 1), PERFIS[guardado.adversario], Math.random, 300));
     return;
   }
   ocupado = false;

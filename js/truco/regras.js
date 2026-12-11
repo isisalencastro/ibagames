@@ -63,13 +63,16 @@ export function embaralhar(sorteio) {
 
 function darCartas(base, mao, sorteio) {
   const b = embaralhar(sorteio);
-  const cartas = [b.slice(0, 3), b.slice(3, 6)];
+  return abrirMao(base, mao, [b.slice(0, 3), b.slice(3, 6)]);
+}
+
+function abrirMao(base, mao, cartas) {
   return {
     ...base,
     fase: 'jogando',
     mao,
-    cartas,
-    iniciais: structuredClone(cartas),
+    cartas: cartas.map((c) => [...c]),
+    iniciais: cartas.map((c) => [...c]),
     rodadas: [{ abre: mao, cartas: [null, null], vencedor: null }],
     vezCarta: mao,
     agiu: [false, false],
@@ -78,7 +81,15 @@ function darCartas(base, mao, sorteio) {
     flor: { cantou: [false, false], pendente: null, ganhador: null },
     resumo: [],
     vencedorMao: null,
+    // O que foi dito e jogado nesta mão, na ordem. Tudo público: é a memória da máquina.
+    historico: [],
+    pontosInicio: [...base.pontos],
   };
+}
+
+// Uma mão já repartida com estas cartas, para a máquina refazer a mão atual com o que ela imagina.
+export function maoCom({ alvo, pontos, mao, cartas }) {
+  return abrirMao({ versao: 1, alvo, pontos: [...pontos], vencedor: null }, mao, cartas);
 }
 
 export function novaPartida({ alvo, mao, sorteio }) {
@@ -170,9 +181,32 @@ export function agir(estado, j, acao) {
   if (!permitida) throw new Error(`Ação fora da regra: ${tipo} do jogador ${j}.`);
 
   const e = structuredClone(estado);
+  return { estado: e, eventos: aplicar(e, j, acao) };
+}
+
+// Cópia rápida, para a máquina simular muitas mãos por segundo.
+export function copiar(e) {
+  return {
+    ...e,
+    pontos: [...e.pontos],
+    cartas: [[...e.cartas[0]], [...e.cartas[1]]],
+    rodadas: e.rodadas.map((r) => ({ ...r, cartas: [...r.cartas] })),
+    agiu: [...e.agiu],
+    truco: { ...e.truco },
+    envido: { ...e.envido, lances: [...e.envido.lances], cantado: [...e.envido.cantado] },
+    flor: { ...e.flor, cantou: [...e.flor.cantou] },
+    resumo: [...e.resumo],
+    historico: [...e.historico],
+  };
+}
+
+// Muda o próprio estado recebido e não confere a regra: quem chama já escolheu entre acoesDe.
+export function aplicar(e, j, acao) {
+  const tipo = typeof acao === 'string' ? acao : acao.tipo;
   const eventos = [];
   const outro = 1 - j;
   e.agiu[j] = true;
+  e.historico.push({ quem: j, tipo, carta: tipo === 'carta' ? e.cartas[j][acao.i] : null });
 
   const pontuar = (quem, valor, motivo) => {
     e.pontos[quem] = Math.min(e.alvo, e.pontos[quem] + valor);
@@ -290,7 +324,7 @@ export function agir(estado, j, acao) {
     fecharMao(outro, 'truco_recusado');
   }
 
-  return { estado: e, eventos };
+  return eventos;
 }
 
 // O que o jogador j tem direito de saber. A máquina só recebe isto, nunca o estado inteiro.
@@ -320,6 +354,8 @@ export function visaoDe(e, j) {
     },
     florPendente: e.flor.pendente?.tipo ?? null,
     falta: falta(e),
+    historico: structuredClone(e.historico),
+    pontosInicio: [...e.pontosInicio],
     acoes: acoesDe(e, j),
   };
 }

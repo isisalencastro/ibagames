@@ -36,3 +36,16 @@ Canvas das 3 direções: https://claude.ai/artifact/7o5EAcjR7dHLaWgKem38Qz (esco
 ## Conferir
 
 `npm test` roda as regras e partidas sorteadas. A máquina só recebe `visaoDe`, que não traz as cartas de quem joga.
+
+## Como a máquina joga (dificuldade aumentada em 11/12/2026)
+
+Ela lembra o que foi dito e jogado na mão, imagina as cartas que combinam com isso, simula o resto da mão para cada
+opção e escolhe a que mais aumenta a chance de vencer a partida. Os níveis ficam em `PERFIS`, em `js/truco/maquina.js`.
+
+| Adversário | Como decide | Vitórias em 12 pontos |
+| --- | --- | --- |
+| Nico | sem simular | 61% contra o Nico anterior (1000 partidas) |
+| Seu Bento | 12 mãos por opção | 64% contra o Bento anterior e 64% contra o Nico novo (1000) |
+| Dona Zilá | até 160 mãos por opção, no máximo 300 ms | 68% contra a Zilá anterior (500), 73% contra o Nico novo (600), 54% contra o Bento novo (500) |
+
+Ao mudar um arquivo de `js/truco/`, troque o `?v=` em `js/truco.js`, em `maquina.js` e no HTML, todos juntos.
