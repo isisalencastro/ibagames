@@ -3,7 +3,7 @@
 // preferir decidir pelos botões.
 import {
   CAMPO, VISTA, atualizar, chutar, controlado, criarLance, mirarCorrida, tocar,
-} from './lance.js?v=1112cc7c';
+} from './lance.js?v=3055bcc5';
 
 const INSTRUCOES = {
   ataque: [
@@ -35,6 +35,20 @@ const RESULTADO_PLACA = {
   perdeu: ['Perdeu a bola', 'ruim'], tempo: ['A jogada morreu', 'ruim'], salvo: ['O goleiro salva', 'ruim'],
   golSofrido: ['Gol deles', 'ruim'], penaltiContra: ['Pênalti contra', 'ruim'],
 };
+
+// Placa do fim do lance. Quando quem terminou a jogada foi um companheiro, a placa diz o nome dele.
+function textoDaPlaca(fim) {
+  const [txt, tipo] = RESULTADO_PLACA[fim.resultado] ?? [fim.texto, 'ruim'];
+  const extra = fim.texto === txt ? '' : fim.texto;
+  const nome = fim.quem && !fim.quem.eu && fim.quem.nome ? fim.quem.nome.split(' ')[0] : '';
+  if (fim.resultado === 'gol') return [fim.golaco ? 'GOLAÇO!' : 'GOL!', tipo, ''];
+  if (fim.resultado === 'assist') return [nome ? `GOL de ${nome}!` : 'GOL!', tipo, 'Assistência sua'];
+  if (fim.resultado === 'golCompanheiro') return [nome ? `GOL de ${nome}!` : 'GOL do time!', tipo, ''];
+  if (!nome) return [txt, tipo, extra];
+  const deles = { defesa: `Chute de ${nome}`, fora: `Chute de ${nome}`, bloqueado: `Chute de ${nome}`, barreira: `Cobrança de ${nome}`,
+    perdeu: `${nome} perdeu a bola`, tempo: `${nome} segurou demais` }[fim.resultado];
+  return deles ? [txt, tipo, extra ? `${deles}. ${extra}` : `${deles}.`] : [txt, tipo, extra];
+}
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -178,13 +192,13 @@ export function jogarLance(opcoes) {
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(String(j.num), x, y + 1);
       }
-      if (j.id === 'eu') {
+      if (j.nome && (j.id === 'eu' || (ctrl && j.lado === 'nos'))) {
         const nome = String(j.nome).split(' ')[0];
         ctx.font = '800 13px Inter, sans-serif';
         const w = ctx.measureText(nome).width + 12;
-        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        ctx.fillStyle = j.id === 'eu' ? 'rgba(0,0,0,0.6)' : '#ffbd59';
         ctx.beginPath(); ctx.roundRect(x - w / 2, y - r - 26, w, 19, 6); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = j.id === 'eu' ? '#fff' : '#1d1b2c'; ctx.textBaseline = 'middle';
         ctx.fillText(nome, x, y - r - 16);
       }
     }
@@ -345,8 +359,8 @@ export function jogarLance(opcoes) {
       desenhar();
       if (L.fim && fimEm === null) {
         fimEm = agora;
-        const [txt, tipo] = RESULTADO_PLACA[L.fim.resultado] ?? [L.fim.texto, 'ruim'];
-        placa.innerHTML = `<strong>${esc(L.fim.resultado === 'gol' && L.fim.golaco ? 'GOLAÇO!' : txt)}</strong><span>${esc(L.fim.texto === txt ? '' : L.fim.texto)}</span>`;
+        const [txt, tipo, sub] = textoDaPlaca(L.fim);
+        placa.innerHTML = `<strong>${esc(txt)}</strong><span>${esc(sub)}</span>`;
         placa.className = `fb-lance-placa fb-lance-${tipo}`;
         placa.hidden = false;
       }

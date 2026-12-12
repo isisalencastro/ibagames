@@ -6,8 +6,8 @@ import * as M from './futebol/motor.js?v=50b82a74';
 import {
   ATRIBUTOS, ESTILOS, EVENTOS, FORMACOES, LIGAS, POSICOES, BENS } from './futebol/dados.js?v=ef62a55a';
 import {
-  criarPartida, melhorOpcao, passo, responder, resultado, responderJogado, escolherBatedor, batedorDoPenalti } from './futebol/partida.js?v=55c1e81b';
-import { jogarLance } from './futebol/lance-tela.js?v=5a1122f3';
+  criarPartida, melhorOpcao, passo, responder, resultado, responderJogado, escolherBatedor, batedorDoPenalti } from './futebol/partida.js?v=5b79a9c8';
+import { jogarLance } from './futebol/lance-tela.js?v=0f629084';
 import { ESCUDOS } from './futebol/escudos.js?v=6d5dfbf2';
 
 const CHAVE = 'iba:futebol:v1';
@@ -414,8 +414,11 @@ async function minijogo(e, batedor, i = null) {
   const eu = batedor
     ? { nome: batedor.nome, num: 9, attrs: { fin: batedor.ovr, tec: batedor.ovr, vel: batedor.ovr } }
     : { nome: j.nome, num: 10, attrs: j.attrs };
+  // Os companheiros do lance têm nome, os mesmos na partida inteira: quando você toca e ele chuta, a tela e a
+  // narração dizem que foi ele.
+  partida.companheiros ??= [0, 1].map(() => ({ nome: M.nomeAleatorio(partida.cfg.liga, rng) }));
   const fim = await jogarLance({
-    cfg: { ...e.jogavel, eu, nivelNos: partida.forca[partida.u], nivelEles: partida.forca[partida.o], energia: batedor ? undefined : j.energia },
+    cfg: { ...e.jogavel, eu, companheiros: partida.companheiros, nivelNos: partida.forca[partida.u], nivelEles: partida.forca[partida.o], energia: batedor ? undefined : j.energia },
     min: e.min, texto: batedor ? `Pênalti! ${batedor.nome} vai pra bola.` : e.texto,
     cores: { nos: [meu.cor1, meu.cor2], eles: [adv.cor1, adv.cor2] }, reduzir, rng, podeDecidir: true,
   });

@@ -7,7 +7,8 @@
 //   defesa: o atacante deles vem com a bola. Toque ou arraste para correr, toque no atacante para dar o bote.
 //   falta:  bola parada perto da área, com barreira. Só o chute, com força e curva.
 //   penalti: da marca do pênalti, contra o goleiro.
-// Quando acaba, L.fim = { resultado, golaco, texto }.
+// Quando acaba, L.fim = { resultado, golaco, texto, quem: { id, nome, eu }, passeMeu }: quem é o último do nosso time com a
+// bola (quem chutou, perdeu ou segurou demais); passeMeu, se foi seu o passe para ele.
 
 import { limitar } from './motor.js?v=50b82a74';
 
@@ -55,14 +56,15 @@ export function criarLance(cfg, rng = Math.random) {
   const nN = cfg.nivelNos;
   const r = (x0, x1) => x0 + rng() * (x1 - x0);
   const eu = { nome: cfg.eu.nome, num: cfg.eu.num ?? 10, eu: true, attrs: a };
+  const comp = (i, num) => ({ num, nome: cfg.companheiros?.[i]?.nome ?? '' });
 
   if (cfg.cenario === 'ataque') {
     const ladoX = rng() < 0.5 ? -1 : 1;
     const fundo = cfg.variante === 'meia' ? r(30, 36) : r(22, 28);
     const xEu = CENTRO_GOL + ladoX * r(2, 12);
     L.jog.push(jogador('eu', 'nos', 'eu', xEu, fundo, (at('vel') + at('tec')) / 2, eu));
-    L.jog.push(jogador('c1', 'nos', 'comp', CENTRO_GOL - ladoX * r(10, 16), fundo - r(3, 7), nN, { num: 9 }));
-    L.jog.push(jogador('c2', 'nos', 'comp', CENTRO_GOL + ladoX * r(16, 22), fundo - r(0, 5), nN, { num: 7 }));
+    L.jog.push(jogador('c1', 'nos', 'comp', CENTRO_GOL - ladoX * r(10, 16), fundo - r(3, 7), nN, comp(0, 9)));
+    L.jog.push(jogador('c2', 'nos', 'comp', CENTRO_GOL + ladoX * r(16, 22), fundo - r(0, 5), nN, comp(1, 7)));
     L.jog.push(jogador('z1', 'eles', 'zag', xEu + r(-3, 3), fundo - r(7, 9), nE, { num: 4 }));
     L.jog.push(jogador('z2', 'eles', 'zag', CENTRO_GOL - ladoX * r(6, 10), fundo - r(8, 11), nE, { num: 3 }));
     L.jog.push(jogador('z3', 'eles', 'zag', CENTRO_GOL + ladoX * r(9, 14), fundo - r(9, 12), nE, { num: 2 }));
@@ -75,7 +77,7 @@ export function criarLance(cfg, rng = Math.random) {
     L.jog.push(jogador('a1', 'eles', 'ata', xA, r(33, 37), nE, { num: 9 }));
     L.jog.push(jogador('a2', 'eles', 'ata', xA < 34 ? r(40, 50) : r(18, 28), r(28, 33), nE - 2, { num: 11 }));
     L.jog.push(jogador('eu', 'nos', 'eu', xA + r(-6, 6), r(22, 25), (at('vel') + at('mar')) / 2, eu));
-    L.jog.push(jogador('c1', 'nos', 'comp', xA < 34 ? r(38, 44) : r(24, 30), r(18, 22), nN, { num: 3 }));
+    L.jog.push(jogador('c1', 'nos', 'comp', xA < 34 ? r(38, 44) : r(24, 30), r(18, 22), nN, comp(0, 3)));
     L.gk = jogador('gk', 'nos', 'gol', CENTRO_GOL, 1.2, nN, { num: 1 });
     L.jog.push(L.gk);
     darBola(L, 'a1');
@@ -118,6 +120,10 @@ function darBola(L, id) {
   L.conduzir = null;
   L.posseDesde = L.t;
   if (j.lado === 'nos' && id === 'eu') L.assistEu = false;
+  if (j.lado === 'nos') {
+    L.ultimoNosso = id;
+    if (id !== 'eu' && j.nome && !parado(L)) avisar(L, `Bola com ${j.nome.split(' ')[0]}. Agora você joga com ele.`);
+  }
 }
 
 // Quem o toque controla agora: no ataque, quem está com a bola (se for nosso); na defesa, você.
@@ -132,7 +138,8 @@ function avisar(L, texto) { L.aviso = texto; L.avisoT = 1.1; }
 
 function terminar(L, resultado, texto, golaco = false) {
   if (L.fim) return;
-  L.fim = { resultado, texto, golaco, t: L.t };
+  const q = porId(L, L.ultimoNosso ?? 'eu') ?? porId(L, 'eu');
+  L.fim = { resultado, texto, golaco, t: L.t, quem: { id: q?.id ?? 'eu', nome: q?.nome ?? '', eu: !q || q.id === 'eu' }, passeMeu: L.assistEu };
   L.bola.vx *= 0.4; L.bola.vy *= 0.4;
 }
 

@@ -274,11 +274,20 @@ const JOGADO = {
   golSofrido: { nota: -0.5, txt: ['O atacante deixa {nome} pra trás e marca.'] },
   penaltiContra: { nota: -0.7, txt: ['{nome} chega atrasado na área. Pênalti!'] },
 };
+// Quando quem terminou a jogada foi um companheiro: a narração é dele, e a nota é sua só pelo passe.
+const DO_COMPANHEIRO = {
+  defesa: ['{comp} finaliza e o goleiro defende.', 'Chute de {comp}, o goleiro espalma.'],
+  fora: ['{comp} chuta e a bola sai rente à trave.', '{comp} arrisca, mas manda pra fora.'],
+  bloqueado: ['O chute de {comp} explode na zaga.'],
+  barreira: ['{comp} cobra a falta na barreira.'],
+  perdeu: ['{comp} perde a bola.', 'A zaga desarma {comp}.'],
+  tempo: ['{comp} não acha espaço e a jogada morre.'],
+};
 const TXT_BOM = {
   gol: ['{nome} faz o gol!', 'É dele! {nome} balança a rede!'],
   golaco: ['Que golaço de {nome}!', 'Pintura! {nome} acerta um golaço!'],
   assist: ['Passe de {nome} e o {comp} marca!'],
-  golCompanheiro: ['A jogada passa por {nome} e termina em gol do time!'],
+  golCompanheiro: ['{comp} marca! A jogada passou por {nome}.', 'Gol de {comp}, com participação de {nome}.'],
   corte: ['{nome} desarma o atacante. Bola nossa!', 'Bloqueio de {nome}. Perigo afastado.'],
   segurou: ['{nome} segura o ataque deles.'],
 };
@@ -290,23 +299,26 @@ export function responderJogado(p, fim) {
   if (pend.tipo !== 'lance') return;
   p.pendente = null;
   const { jogador } = p.cfg;
-  const vars = { nome: jogador.nome, comp: nomeAleatorio(p.cfg.liga, p.rng).split(' ')[0] };
+  const doComp = fim.quem && !fim.quem.eu;
+  const vars = { nome: jogador.nome, comp: (doComp && fim.quem.nome ? fim.quem.nome : nomeAleatorio(p.cfg.liga, p.rng)).split(' ')[0] };
   const r = JOGADO[fim.resultado] ?? JOGADO.tempo;
-  p.j.nota += r.nota;
+  const deComp = doComp && DO_COMPANHEIRO[fim.resultado];
+  // Erro do companheiro não pesa na sua nota; se o passe foi seu, a chance criada conta um pouco.
+  p.j.nota += deComp ? (fim.passeMeu ? 0.1 : 0) : r.nota;
   if (r.bom) p.j.acertos += 1;
   const chave = fim.resultado === 'gol' && fim.golaco ? 'golaco' : fim.resultado;
-  const texto = preencher(sortear(r.bom ? TXT_BOM[chave] : r.txt, p.rng), vars);
+  const texto = preencher(sortear(deComp || (r.bom ? TXT_BOM[chave] : r.txt), p.rng), vars);
   if (fim.resultado === 'gol') { p.j.gols += 1; marcar(p, p.u, texto, { seu: true, golaco: fim.golaco }); return; }
   if (fim.resultado === 'assist') { p.j.ass += 1; marcar(p, p.u, texto, { assistencia: true, golaco: fim.golaco }); return; }
   if (fim.resultado === 'golCompanheiro') { marcar(p, p.u, texto, { golaco: fim.golaco }); return; }
   if (fim.resultado === 'golSofrido') { marcar(p, p.o, texto); return; }
-  p.fila.push({ tipo: 'linha', min: p.min, texto, classe: r.bom ? 'bom' : 'ruim' });
+  p.fila.push({ tipo: 'linha', min: p.min, texto, classe: r.bom ? 'bom' : deComp ? 'aviso' : 'ruim' });
   if (fim.resultado === 'penaltiContra') {
     cartao(p);
     if (p.rng() < 0.76) marcar(p, p.o, `${p.nomes[p.o]} converte o pênalti.`);
     else p.fila.push({ tipo: 'linha', min: p.min, texto: 'O nosso goleiro pega o pênalti!', classe: 'bom' });
   }
-  if (r.perigo && p.rng() < r.perigo) { p.j.nota -= 0.2; golDeFundo(p, p.o); }
+  if (r.perigo && !deComp && p.rng() < r.perigo) { p.j.nota -= 0.2; golDeFundo(p, p.o); }
 }
 
 // Pênalti do modo treinador: escolhe o batedor (i) e, se jogou, usa o resultado do minijogo.

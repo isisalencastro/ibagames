@@ -153,3 +153,41 @@ console.log(`demissões ${est.demissoes}, títulos de treinador ${est.titulosT}`
   assert.ok(contagem.gol > 30, 'quase nenhum gol nos lances');
   console.log('lances jogáveis (600):', JSON.stringify(contagem));
 }
+
+// Toco para o companheiro e ele chuta: o lance, a narração e a nota têm de dizer que foi ele, não eu.
+{
+  const { criarLance, atualizar, passar, chutar, dono } = await import('../js/futebol/lance.js');
+  const { responderJogado } = await import('../js/futebol/partida.js');
+  const clubes = Object.values(M.criarMundo().clubes);
+  const vistos = {};
+  for (let i = 0; i < 200; i += 1) {
+    let semente = i + 1;
+    const rng = () => { semente = (semente * 16807) % 2147483647; return semente / 2147483647; };
+    const L = criarLance({ cenario: 'ataque', eu: { nome: 'Kauã Rocha', attrs: { vel: 70, fin: 70, tec: 70, pas: 90 } }, companheiros: [{ nome: 'Rafael Souza' }, { nome: 'Caio Lima' }], nivelNos: 70, nivelEles: 45 }, rng);
+    passar(L, 'c1');
+    let k = 0;
+    while (!L.fim && dono(L)?.id !== 'c1' && k < 600) { atualizar(L, 1 / 60); k += 1; }
+    if (L.fim) continue; // passe cortado: não é o caso testado
+    const c1 = dono(L);
+    chutar(L, 34 - c1.x, -c1.y, 0.6, 0);
+    while (!L.fim && k < 60 * 30) { atualizar(L, 1 / 60); k += 1; }
+    assert.ok(L.fim, 'lance travou depois do chute do companheiro');
+    assert.equal(L.fim.quem.id, 'c1', `quem terminou a jogada deveria ser o companheiro (${L.fim.resultado})`);
+    assert.equal(L.fim.quem.nome, 'Rafael Souza');
+    assert.equal(L.fim.quem.eu, false);
+    assert.equal(L.fim.passeMeu, true);
+    assert.notEqual(L.fim.resultado, 'gol', 'gol do companheiro contado como meu');
+    vistos[L.fim.resultado] = (vistos[L.fim.resultado] ?? 0) + 1;
+    // Narração e nota.
+    const p = { pendente: { tipo: 'lance' }, cfg: { jogador: { nome: 'Kauã Rocha' }, liga: clubes[0]?.liga }, rng, j: { nota: 6, acertos: 0, gols: 0, ass: 0 }, fila: [], gols: [0, 0], u: 0, o: 1, min: 30, nomes: ['A', 'B'] };
+    responderJogado(p, L.fim);
+    const txt = p.fila.at(-1)?.texto ?? '';
+    assert.ok(txt.includes('Rafael'), `a narração não cita quem chutou: "${txt}"`);
+    assert.ok(!/Kauã Rocha (chuta|finaliza|arrisca|cobra|faz|balança|perde)|(Chute|chute|golaço|Golaço) de Kauã|desarma Kauã/.test(txt), `a narração diz que eu chutei: "${txt}"`);
+    assert.equal(p.j.gols, 0, 'gol do companheiro foi para mim');
+    if (L.fim.resultado === 'assist') assert.equal(p.j.ass, 1);
+    else assert.ok(p.j.nota >= 6, `erro do companheiro baixou a minha nota (${L.fim.resultado})`);
+  }
+  assert.ok(Object.values(vistos).reduce((a, b) => a + b, 0) > 50, 'poucos chutes do companheiro testados');
+  console.log('chute do companheiro depois do meu passe:', JSON.stringify(vistos));
+}

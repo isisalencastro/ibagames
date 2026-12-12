@@ -8,7 +8,7 @@
 
 De promessa a craque. ⚽
 
-No Camisa 10 você começa aos 17 anos na Série B e decide cada lance: bate cruzado, dribla o goleiro ou rola pro companheiro. Treina, ganha fama e escolhe proposta de sete ligas, do Brasil à Europa.
+No Camisa 10 você começa aos 17 anos e joga cada lance em campo: toca, arrasta e chuta com curva no ângulo. Treina, ganha fama e escolhe proposta de sete ligas, do Brasil à Europa.
 
 Prefere a prancheta? Jogue como treinador: escale o time, mexa no intervalo e segure o emprego.
 

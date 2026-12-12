@@ -8,6 +8,12 @@ O formato segue a ideia de *Keep a Changelog* e versionamento semântico como re
 
 ## [Unreleased]
 
+### Corrigido: chute do companheiro parecia ser seu (12/12/2026)
+- No lance jogado do Camisa 10, depois do seu passe você passa a conduzir o companheiro. Antes, nada dizia isso: ele não tinha nome, e a placa e a narração tratavam o chute dele como seu ("Fulano arrisca, mas manda pra fora" com o seu nome), baixando a sua nota.
+- Os companheiros do lance têm nome, o mesmo na partida inteira. Quando a bola chega a um deles, aparece "Bola com Éverton. Agora você joga com ele." e o nome dele fica em laranja em cima do jogador.
+- O fim do lance diz quem terminou a jogada (`fim.quem`) e se o passe foi seu (`fim.passeMeu`). A placa mostra "GOL de Éverton!" com "Assistência sua", ou "Chute de Éverton"; a narração cita ele; erro do companheiro não baixa a sua nota (o seu passe que criou a chance vale +0,1).
+- `npm test` joga 200 lances em que você toca e o companheiro chuta, e confere o lance, a narração, os gols e a nota.
+
 ### Corrigido: Camisa 10 travado em "Abrindo o vestiário" depois de cada publicação (12/12/2026)
 - Causa: o Cloudflare guarda os arquivos de `/js/` no navegador por 4 horas, mesmo com `max-age=0` no `vercel.json`. Os módulos importados não tinham versão no endereço, então quem tinha aberto o jogo antes de uma publicação recebia a página nova com módulos velhos (`dados.js` sem `BENS`, por exemplo). O import falhava e o jogo nunca abria, nem recarregando.
 - `scripts/versionar.mjs` (ou `npm run versionar`) carimba `?v=<hash do conteúdo>` em todo import relativo de `js/` e em todo script, CSS e modulepreload das páginas, em cascata: mudou um módulo, muda o endereço dele e o de quem o importa. Rode antes de cada commit; o `npm test` falha se algum carimbo estiver velho.
