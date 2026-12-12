@@ -3,9 +3,9 @@
 import {
   acoesEquipes, agirEquipes, decidirEquipes, equipe, fazerSinal, novaPartidaEquipes, proximaMaoEquipes,
   SINAIS, sinalDe, valoresEnvidoEquipes, vezDeEquipes,
-} from './equipes.js';
-import { pontosEnvido, pontosFlor, temFlor } from './regras.js';
-import { MESA, nomeCarta, svgAdversario, svgCarta, svgFeijoes, svgVerso } from './arte.js';
+} from './equipes.js?v=a8d9207c';
+import { pontosEnvido, pontosFlor, temFlor } from './regras.js?v=57acef4d';
+import { MESA, nomeCarta, svgAdversario, svgCarta, svgFeijoes, svgVerso } from './arte.js?v=8cb21975';
 
 const CHAVE = 'iba:truco:equipes';
 const esperar = (ms) => new Promise((ok) => { setTimeout(ok, ms); });

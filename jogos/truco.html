@@ -27,8 +27,8 @@
     <script>
       try { if (localStorage.getItem('gametools:theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) { /* armazenamento bloqueado: fica o claro */ }
     </script>
-    <link rel="stylesheet" href="../styles.css?v=20261212b" />
-    <link rel="stylesheet" href="../truco.css?v=20261212d" />
+    <link rel="stylesheet" href="../styles.css?v=e631313c" />
+    <link rel="stylesheet" href="../truco.css?v=acef106b" />
   </head>
   <body class="pagina-app">
     <a class="skip-link" href="#conteudo-principal">Pular para o jogo</a>
@@ -87,6 +87,7 @@
             <div class="tr-jogo" id="tr-jogo" hidden>
               <div class="tr-dentro">
                 <div class="tr-cena">
+                  <div class="tr-lampiao" aria-hidden="true"><i></i></div>
                   <div id="tr-cenario"></div>
                   <div class="tr-adversario" id="tr-adversario"></div>
                   <p class="tr-balao" id="tr-balao" aria-hidden="true" hidden></p>
@@ -213,8 +214,8 @@
           <p>Antes de jogar a primeira carta, dá para fazer sinal pro parceiro mostrando a sua melhor carta. O parceiro também faz sinal pra você, e às vezes dá para pegar o sinal dos adversários.</p>
         </div>
       </dialog>
-    <script type="module" src="../js/main.js?v=20261212b"></script>
-    <script type="module" src="../js/truco.js?v=20261212d"></script>
+    <script type="module" src="../js/main.js?v=bb712378"></script>
+    <script type="module" src="../js/truco.js?v=6fe48f74"></script>
     <noscript>
     <p style="max-width:40rem;margin:1rem auto;padding:1rem;border:1px solid #D0D5DD;border-radius:8px">
       Este jogo precisa de JavaScript ligado para dar as cartas. Ligue o JavaScript neste

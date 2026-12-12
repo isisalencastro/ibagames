@@ -1,13 +1,13 @@
 // Tela do truco: desenha a partida, recebe os toques e chama as regras e a máquina.
 import {
   acoesDe, agir, falta, novaPartida, pontosEnvido, pontosFlor, proximaMao, temFlor, valoresEnvido, vezDe, visaoDe, forca, baralho,
-} from './truco/regras.js';
-import { decidir, PERFIS } from './truco/maquina.js';
+} from './truco/regras.js?v=57acef4d';
+import { decidir, PERFIS } from './truco/maquina.js?v=aebef40c';
 import {
   ADVERSARIOS, nomeCarta, svgAdversario, svgCarta, svgCuia, svgFeijoes, svgJanela, svgVerso,
-} from './truco/arte.js';
-import { anotar, fichaDe, porcento } from './truco/placar.js';
-import { abrirEquipes, fecharEquipes, fichaEquipes } from './truco/mesa-equipes.js';
+} from './truco/arte.js?v=8cb21975';
+import { anotar, fichaDe, porcento } from './truco/placar.js?v=2cc195a1';
+import { abrirEquipes, fecharEquipes, fichaEquipes } from './truco/mesa-equipes.js?v=bf7a3b2f';
 
 const CHAVE = 'iba:truco:v1';
 const $ = (id) => document.getElementById(id);

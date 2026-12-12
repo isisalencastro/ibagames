@@ -24,7 +24,8 @@
   .ui { position: relative; width: 413px; zoom: 2.33; min-height: 0; padding: 0; overflow: visible; background: none; border-radius: 0; }
   .ui.menor { zoom: 2.0; }
   .troca { position: relative; }
-  .troca .fb-decisao { position: absolute; left: 0; right: 0; top: 0; margin-top: 0; }
+  .troca .fb-decisao, .troca .lance { position: absolute; left: 0; right: 0; top: 0; margin-top: 0; }
+  .lance svg { height: auto !important; border-radius: 14px; box-shadow: 0 18px 40px rgba(0,0,0,.5); }
   .toque { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; background: rgba(255,255,255,.45); border: 6px solid #fff; opacity: 0; }
   .fb-gol { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: rgba(10,30,18,.6); }
   .fb-gol span { font: 900 188px/1 Archivo; letter-spacing: -0.03em; color: #7ed957; text-shadow: 0 14px 0 #0b1a10; }
@@ -48,7 +49,7 @@
 
   <!-- 2. a partida e o lance -->
   <section class="cena" id="c2">
-    <h1>Você decide<br><em>o lance.</em></h1>
+    <h1>Você joga<br><em>o lance.</em></h1>
     <div class="pos" style="top:600px"><div class="fb-app ui">
       <div class="fb-placar"><div class="fb-placar-time"><i style="background:#2F7D4F"></i>CAP</div><div class="fb-placar-gols" id="gols">0 – 0</div><div class="fb-placar-time">FER<i style="background:#B8371F"></i></div></div>
       <div class="fb-relogio"><span>Série B · Rodada 4</span><b id="min">0'</b></div>
@@ -56,13 +57,27 @@
       <div class="fb-em-jogo"><span>Kauã Rocha · Em campo</span><span><b id="g">0</b> <span id="gl">gols</span> · <b>0</b> ass. · nota <b class="fb-nota" id="nota">6.0</b></span></div>
       <div class="troca">
       <ol class="fb-narracao" id="narr" style="height:230px"></ol>
-      <div class="fb-decisao" id="dec" style="opacity:0">
-        <p><span>58'</span>Lançamento em profundidade. Kauã Rocha sai na frente da zaga.</p>
-        <div class="fb-decisao-opcoes">
-          <button class="fb-escolha" id="op1"><strong>Bater cruzado</strong><span>Finalização 74</span></button>
-          <button class="fb-escolha"><strong>Driblar o goleiro</strong><span>Técnica 66 · Velocidade 71</span></button>
-          <button class="fb-escolha"><strong>Rolar pro companheiro</strong><span>Passe 40</span></button>
-        </div>
+      <div class="lance" id="dec" style="opacity:0">
+        <svg viewBox="0 0 400 300" style="height:300px">
+          <defs><pattern id="listras" width="400" height="40" patternUnits="userSpaceOnUse"><rect width="400" height="20" fill="#1f7a40"/><rect y="20" width="400" height="20" fill="#1b6b37"/></pattern>
+          <radialGradient id="sol" cx="80%" cy="0%" r="90%"><stop offset="0" stop-color="#ffd59a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd59a" stop-opacity="0"/></radialGradient></defs>
+          <rect width="400" height="300" rx="14" fill="url(#listras)"/>
+          <g fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2.5"><path d="M10 22H390"/><path d="M90 22V122H310V22"/><path d="M150 22V56H250V22"/><path d="M155 122A45 45 0 0 0 245 122"/></g>
+          <rect x="170" y="8" width="60" height="14" fill="rgba(255,255,255,.18)" stroke="#fff" stroke-width="3"/>
+          <circle cx="200" cy="90" r="2.5" fill="#fff"/>
+          <g id="gk"><ellipse cx="200" cy="30" rx="9" ry="9" fill="#ffd23f" stroke="#1d1b2c" stroke-width="2.5"/></g>
+          <g stroke-width="2.5"><circle cx="186" cy="124" r="9" fill="#B8371F" stroke="#fff"/><circle cx="252" cy="132" r="9" fill="#B8371F" stroke="#fff"/><circle cx="222" cy="172" r="9" fill="#B8371F" stroke="#fff"/><circle cx="305" cy="104" r="9" fill="#2F7D4F" stroke="#fff"/></g>
+          <circle cx="166" cy="222" r="15" fill="none" stroke="#fff" stroke-width="3"/>
+          <circle cx="166" cy="222" r="10" fill="#2F7D4F" stroke="#fff" stroke-width="2.5"/>
+          <text x="166" y="252" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="13" fill="#fff">Kauã</text>
+          <polyline id="mira" fill="none" stroke="#ffbd59" stroke-width="3.5" stroke-dasharray="8 7" stroke-linecap="round"/>
+          <path id="potencia" fill="none" stroke="#7ed957" stroke-width="4" stroke-linecap="round"/>
+          <circle id="bola" cx="170" cy="210" r="5.5" fill="#fff" stroke="#1d1b2c" stroke-width="2"/>
+          <circle id="dedo" r="16" fill="rgba(255,255,255,.45)" stroke="#fff" stroke-width="3" opacity="0"/>
+          <rect width="400" height="300" rx="14" fill="url(#sol)" style="mix-blend-mode:screen"/>
+          <text id="dica" x="200" y="288" text-anchor="middle" font-family="Inter" font-weight="700" font-size="14" fill="#fff">Arraste em curva para chutar</text>
+        </svg>
+      </div>
       </div>
       </div>
     </div></div>
@@ -113,6 +128,7 @@
   </section>
 
 <script type="module">
+import { cinema } from '../cinema.js';
 import { $, janela, mostrarCena, pular, entrarDeBaixo, contar, prog, suave } from '../anim.js';
 
 window.DURACAO = 25;
@@ -152,6 +168,27 @@ function toque(el, t, t0, x, y) {
   el.style.transform = `scale(${0.5 + p * 0.9})`;
 }
 
+// O lance na tela: o dedo arrasta em curva, aparece a mira, a bola faz a curva e entra no ângulo.
+const B0 = [170, 210]; const C = [70, 110]; const B1 = [226, 14];
+const quad = (k) => [0, 1].map((i) => (1 - k) ** 2 * B0[i] + 2 * (1 - k) * k * C[i] + k * k * B1[i]);
+function lance(t) {
+  const arraste = suave(prog(t, 7.75, 8.45));
+  const pts = [];
+  for (let k = 0; k <= arraste + 1e-6; k += 0.04) pts.push(quad(k).join(','));
+  $('#mira').setAttribute('points', t < 8.55 ? pts.join(' ') : '');
+  const d = quad(arraste).map((v, i) => B0[i] + (v - B0[i]) * 0.42 + (i ? 46 : 30));
+  $('#dedo').setAttribute('cx', d[0]); $('#dedo').setAttribute('cy', d[1]);
+  $('#dedo').setAttribute('opacity', t > 7.7 && t < 8.55 ? '1' : '0');
+  const a = arraste * 2 * Math.PI * 0.85;
+  $('#potencia').setAttribute('d', t < 8.55 && arraste > 0.02 ? `M${B0[0]} ${B0[1] - 14}A14 14 0 ${a > Math.PI ? 1 : 0} 1 ${B0[0] + 14 * Math.sin(a)} ${B0[1] - 14 * Math.cos(a)}` : '');
+  const voo = prog(t, 8.5, 8.98);
+  const [bx, by] = t < 8.5 ? B0 : quad(Math.min(1, voo));
+  $('#bola').setAttribute('cx', bx); $('#bola').setAttribute('cy', by);
+  const pulo = suave(prog(t, 8.62, 8.95));
+  $('#gk').setAttribute('transform', `translate(${200 - 26 * pulo} 30) scale(${1 + pulo * 0.5} 1) translate(-200 -30)`);
+  $('#dica').setAttribute('opacity', t < 8.5 ? '1' : '0');
+}
+
 window.cena = (t) => {
   // 1
   const j1 = janela(t, 0, 4.3, 0.01);
@@ -170,10 +207,7 @@ window.cena = (t) => {
   if (t >= 9.0) { $('#dec').style.opacity = String(1 - prog(t, 9.0, 9.2)); }
   const vNarr = t < 7.2 ? 1 : t < 9.0 ? 1 - prog(t, 7.2, 7.4) : prog(t, 9.0, 9.2);
   $('#narr').style.opacity = String(vNarr);
-  const tocou = t >= 8.5;
-  $('#op1').style.borderColor = tocou ? '#7ed957' : '';
-  $('#op1').style.background = tocou ? '#13251a' : '';
-  toque($('#toque1'), t, 8.4, 290, 1225);
+  lance(t);
   const gol = t >= 9.0;
   $('#gols').textContent = gol ? '1 – 0' : '0 – 0';
   $('#g').textContent = gol ? '1' : '0';
@@ -216,6 +250,7 @@ window.cena = (t) => {
   entrarDeBaixo($('#f-r'), t, 23.8, 0.4, 30);
   $('#marca').style.opacity = String(1 - prog(t, 22.2, 22.5));
 };
+cinema({ luz: [80, 10] });
 window.cena(0);
 window.pronto = true;
 </script>

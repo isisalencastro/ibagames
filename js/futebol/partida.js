@@ -1,9 +1,9 @@
 // Partida ao vivo do Camisa 10: o jogo anda de três em três minutos, narra o que acontece
 // e para quando é a vez de quem joga decidir. Lógica pura, sem tela.
-import { ESTILOS, LANCES, NARRACAO, POSICOES } from './dados.js';
+import { ESTILOS, LANCES, NARRACAO, POSICOES } from './dados.js?v=ef62a55a';
 import {
   entre, limitar, MANDO, nomeAleatorio, sortear, venceNosPenaltis,
-} from './motor.js';
+} from './motor.js?v=50b82a74';
 
 const PASSO = 3;
 const preencher = (txt, vars) => txt.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');

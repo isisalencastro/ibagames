@@ -8,7 +8,7 @@
 
 Aceita o truco do Seu Bento?
 
-Truco gaúcho contra a máquina, com as regras do Sul: baralho espanhol, envido, flor e vale quatro. São três adversários, do Nico, que está aprendendo, à Dona Zilá, que blefa sorrindo.
+Truco gaúcho com as regras do Sul: baralho espanhol, envido, flor e vale quatro. Jogue um contra um, do Nico, que está aprendendo, à Dona Zilá, que blefa sorrindo, ou chame parceiro para duplas e trios, com sinal e tudo.
 
 De graça, no celular e no computador, sem cadastro. Link na bio.
 

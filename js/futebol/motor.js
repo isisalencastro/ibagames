@@ -3,7 +3,7 @@
 import {
   BENS,
   CLUBES, COPAS, EVENTOS, FORMACOES, LIGAS, NOMES, PAIS_NOMES, POSICOES,
-} from './dados.js';
+} from './dados.js?v=ef62a55a';
 
 // Versão 2: clubes reais. Carreira salva na versão 1 (clubes inventados) não abre mais.
 export const VERSAO = 2;

@@ -1,8 +1,8 @@
 // Bootstrap principal: inicializa módulos por domínio conforme elementos disponíveis na página.
-import { initMobileMenu } from './common/mobile-menu.js';
-import { initThemeToggle } from './common/theme.js';
-import { initMotion } from './common/motion.js';
-import { initApp } from './common/app.js';
+import { initMobileMenu } from './common/mobile-menu.js?v=4f74953e';
+import { initThemeToggle } from './common/theme.js?v=87262bde';
+import { initMotion } from './common/motion.js?v=852e012f';
+import { initApp } from './common/app.js?v=71909a42';
 
 initThemeToggle();
 initMobileMenu();

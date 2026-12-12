@@ -9,7 +9,7 @@
 //   penalti: da marca do pênalti, contra o goleiro.
 // Quando acaba, L.fim = { resultado, golaco, texto }.
 
-import { limitar } from './motor.js';
+import { limitar } from './motor.js?v=50b82a74';
 
 export const CAMPO = { largura: 68, area: { x0: 13.84, x1: 54.16, y: 16.5 }, pequena: { x0: 24.84, x1: 43.16, y: 5.5 }, trave: [30.34, 37.66], marca: 11 };
 const CENTRO_GOL = 34;

@@ -27,22 +27,22 @@
     <script>
       try { if (localStorage.getItem('gametools:theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) { /* armazenamento bloqueado: fica o claro */ }
     </script>
-    <link rel="stylesheet" href="../styles.css?v=20261212b" />
-    <link rel="stylesheet" href="../futebol.css?v=20261212d" />
+    <link rel="stylesheet" href="../styles.css?v=e631313c" />
+    <link rel="stylesheet" href="../futebol.css?v=55a729d5" />
     <!-- Pede todos os módulos do jogo de uma vez: sem isto o navegador só descobre cada arquivo
          depois de baixar o anterior, e a tela de carregamento fica segundos a mais. -->
-    <link rel="modulepreload" href="../js/futebol.js?v=20261212d" />
-    <link rel="modulepreload" href="../js/futebol/motor.js" />
-    <link rel="modulepreload" href="../js/futebol/dados.js" />
-    <link rel="modulepreload" href="../js/futebol/partida.js" />
-    <link rel="modulepreload" href="../js/futebol/escudos.js" />
-    <link rel="modulepreload" href="../js/futebol/lance.js" />
-    <link rel="modulepreload" href="../js/futebol/lance-tela.js" />
-    <link rel="modulepreload" href="../js/main.js?v=20261212b" />
-    <link rel="modulepreload" href="../js/common/app.js" />
-    <link rel="modulepreload" href="../js/common/theme.js" />
-    <link rel="modulepreload" href="../js/common/mobile-menu.js" />
-    <link rel="modulepreload" href="../js/common/motion.js" />
+    <link rel="modulepreload" href="../js/futebol.js?v=9148d1cc" />
+    <link rel="modulepreload" href="../js/futebol/motor.js?v=50b82a74" />
+    <link rel="modulepreload" href="../js/futebol/dados.js?v=ef62a55a" />
+    <link rel="modulepreload" href="../js/futebol/partida.js?v=55c1e81b" />
+    <link rel="modulepreload" href="../js/futebol/escudos.js?v=6d5dfbf2" />
+    <link rel="modulepreload" href="../js/futebol/lance.js?v=1112cc7c" />
+    <link rel="modulepreload" href="../js/futebol/lance-tela.js?v=5a1122f3" />
+    <link rel="modulepreload" href="../js/main.js?v=bb712378" />
+    <link rel="modulepreload" href="../js/common/app.js?v=71909a42" />
+    <link rel="modulepreload" href="../js/common/theme.js?v=87262bde" />
+    <link rel="modulepreload" href="../js/common/mobile-menu.js?v=4f74953e" />
+    <link rel="modulepreload" href="../js/common/motion.js?v=852e012f" />
     <link rel="preload" href="../assets/fonts/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body class="pagina-app">
@@ -125,8 +125,15 @@
       <p class="app-menu-rodape">Feito em Porto Alegre pelo <a href="https://www.ibaestudio.com" target="_blank" rel="noopener noreferrer">IBA Estúdio</a>.</p>
     </aside>
 
-    <script type="module" src="../js/main.js?v=20261212b"></script>
-    <script type="module" src="../js/futebol.js?v=20261212d"></script>
+    <script type="module" src="../js/main.js?v=bb712378"></script>
+    <script>
+      // Se um módulo do jogo não carregar (rede caiu, arquivo faltando), mostra o aviso na hora.
+      addEventListener('error', (e) => {
+        const nosso = e instanceof ErrorEvent ? /\/js\//.test(e.filename || '') || !e.filename : /\/js\//.test(e.target?.src || '');
+        if (nosso) document.querySelector('.fb-carregando')?.classList.add('fb-carregando-erro');
+      }, true);
+    </script>
+    <script type="module" src="../js/futebol.js?v=9148d1cc"></script>
     <noscript>
     <p style="max-width:40rem;margin:1rem auto;padding:1rem;border:1px solid #D0D5DD;border-radius:8px">
       Este jogo precisa de JavaScript ligado para rolar a bola. Ligue o JavaScript neste

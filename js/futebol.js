@@ -2,13 +2,13 @@
 // diferente faria o navegador baixar e rodar o mesmo arquivo duas vezes. A Vercel revalida /js/ a cada visita.
 // Tela do Camisa 10: carreira de jogador e de treinador. Desenha as telas, recebe os toques
 // e chama o motor (js/futebol/motor.js) e a partida (js/futebol/partida.js).
-import * as M from './futebol/motor.js';
+import * as M from './futebol/motor.js?v=50b82a74';
 import {
-  ATRIBUTOS, ESTILOS, EVENTOS, FORMACOES, LIGAS, POSICOES, BENS } from './futebol/dados.js';
+  ATRIBUTOS, ESTILOS, EVENTOS, FORMACOES, LIGAS, POSICOES, BENS } from './futebol/dados.js?v=ef62a55a';
 import {
-  criarPartida, melhorOpcao, passo, responder, resultado, responderJogado, escolherBatedor, batedorDoPenalti } from './futebol/partida.js';
-import { jogarLance } from './futebol/lance-tela.js';
-import { ESCUDOS } from './futebol/escudos.js';
+  criarPartida, melhorOpcao, passo, responder, resultado, responderJogado, escolherBatedor, batedorDoPenalti } from './futebol/partida.js?v=55c1e81b';
+import { jogarLance } from './futebol/lance-tela.js?v=5a1122f3';
+import { ESCUDOS } from './futebol/escudos.js?v=6d5dfbf2';
 
 const CHAVE = 'iba:futebol:v1';
 const app = document.getElementById('fb-app');

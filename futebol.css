@@ -330,6 +330,7 @@
 .fb-carregando-barra i { position: absolute; top: 0; bottom: 0; width: 40%; border-radius: 4px; background: var(--verde); animation: fb-barra 1.2s ease-in-out infinite; }
 .fb-carregando-lento { position: relative; font-size: 0.9rem; color: var(--apagado); opacity: 0; animation: fb-aparecer 0.4s 10s forwards; }
 .fb-carregando-lento a { color: var(--amarelo); }
+.fb-carregando-erro .fb-carregando-lento { animation: none; opacity: 1; }
 @keyframes fb-quicar { from { transform: translateY(-70px); } to { transform: translateY(0); } }
 @keyframes fb-girar { to { transform: rotate(360deg); } }
 @keyframes fb-sombra { from { transform: scale(0.45); opacity: 0.35; } to { transform: scale(1); opacity: 1; } }
@@ -414,3 +415,16 @@
 .fb-bem:disabled { opacity: 0.55; cursor: not-allowed; }
 .fb-bem[aria-pressed='true']:disabled { opacity: 1; border-color: var(--verde); }
 .fb-descanso { margin-top: 8px; width: 100%; }
+
+/* ---------- cinema (12/12/2026): fim de tarde no estádio, sol baixo, sombras longas, vinheta e granulado ---------- */
+.fb-app {
+  background:
+    var(--grao), var(--vinheta),
+    radial-gradient(ellipse 90% 55% at 88% -8%, rgba(255, 196, 110, 0.42), rgba(255, 196, 110, 0) 65%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0) 160px, rgba(0, 0, 0, 0) 70%, rgba(0, 20, 10, 0.35)),
+    repeating-linear-gradient(180deg, var(--grama) 0 64px, var(--grama-2) 64px 128px);
+  background-attachment: fixed, fixed, scroll, scroll, scroll;
+}
+.fb-cartao, .fb-placar, .fb-escolha, .fb-proposta { box-shadow: 0 16px 34px rgba(0, 0, 0, 0.32); }
+.fb-carregando-bola { filter: drop-shadow(0 0 18px rgba(255, 210, 140, 0.35)); }
+.fb-lance { background: #145a32; }

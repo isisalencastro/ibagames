@@ -3,7 +3,7 @@
 // preferir decidir pelos botões.
 import {
   CAMPO, VISTA, atualizar, chutar, controlado, criarLance, mirarCorrida, tocar,
-} from './lance.js';
+} from './lance.js?v=1112cc7c';
 
 const INSTRUCOES = {
   ataque: [
@@ -157,7 +157,8 @@ export function jogarLance(opcoes) {
       const [x, y] = tela(j.x, j.y);
       const r = Math.max(9, 0.95 * s);
       ctx.fillStyle = 'rgba(0,0,0,0.25)';
-      ctx.beginPath(); ctx.ellipse(x + r * 0.25, y + r * 0.35, r, r * 0.7, 0, 0, Math.PI * 2); ctx.fill();
+      // Sombra comprida para baixo e para a esquerda: o sol está no canto de cima, à direita.
+      ctx.beginPath(); ctx.ellipse(x - r * 0.7, y + r * 0.75, r * 1.5, r * 0.55, -0.6, 0, Math.PI * 2); ctx.fill();
       let [c1, c2] = j.lado === 'nos' ? nos : eles;
       if (j.papel === 'gol') [c1, c2] = j.lado === 'nos' ? ['#38c4ff', '#0b2a3a'] : ['#ffd23f', '#1d1b2c'];
       if (j.id === 'eu' || ctrl) {
@@ -261,6 +262,17 @@ export function jogarLance(opcoes) {
       ctx.beginPath(); ctx.arc(bx, by - alto, rb + alto * 0.12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#1d1b2c';
       ctx.beginPath(); ctx.arc(bx, by - alto, rb * 0.38, 0, Math.PI * 2); ctx.fill();
+      // Cinema: sol baixo no canto de cima e bordas escurecidas. A mira vem depois, por cima, nítida.
+      const sol = ctx.createRadialGradient(W * 0.85, -H * 0.08, 0, W * 0.85, -H * 0.08, Math.max(W, H) * 0.9);
+      sol.addColorStop(0, 'rgba(255,205,130,0.32)');
+      sol.addColorStop(1, 'rgba(255,205,130,0)');
+      ctx.globalCompositeOperation = 'screen';
+      ctx.fillStyle = sol; ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'source-over';
+      const vin = ctx.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.35, W / 2, H * 0.45, Math.max(W, H) * 0.75);
+      vin.addColorStop(0, 'rgba(0,0,0,0)');
+      vin.addColorStop(1, 'rgba(8,14,6,0.5)');
+      ctx.fillStyle = vin; ctx.fillRect(0, 0, W, H);
       // Mira do chute.
       if (mira && mira.chute) {
         const { dx, dy, forca, curva } = lerArraste();

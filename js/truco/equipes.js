@@ -8,7 +8,7 @@
 //  - flor: cada flor cantada vale 3; se as duas equipes cantam, a de flor maior leva mais 3 (flor contra flor).
 import {
   APOSTAS_TRUCO, embaralhar, forca, pontosEnvido, pontosFlor, temFlor, vencedorMao,
-} from './regras.js';
+} from './regras.js?v=57acef4d';
 
 const PONTOS_ENVIDO = { envido: 2, real_envido: 3 };
 export const equipe = (s) => s % 2;

@@ -8,6 +8,17 @@ O formato segue a ideia de *Keep a Changelog* e versionamento semântico como re
 
 ## [Unreleased]
 
+### Corrigido: Camisa 10 travado em "Abrindo o vestiário" depois de cada publicação (12/12/2026)
+- Causa: o Cloudflare guarda os arquivos de `/js/` no navegador por 4 horas, mesmo com `max-age=0` no `vercel.json`. Os módulos importados não tinham versão no endereço, então quem tinha aberto o jogo antes de uma publicação recebia a página nova com módulos velhos (`dados.js` sem `BENS`, por exemplo). O import falhava e o jogo nunca abria, nem recarregando.
+- `scripts/versionar.mjs` (ou `npm run versionar`) carimba `?v=<hash do conteúdo>` em todo import relativo de `js/` e em todo script, CSS e modulepreload das páginas, em cascata: mudou um módulo, muda o endereço dele e o de quem o importa. Rode antes de cada commit; o `npm test` falha se algum carimbo estiver velho.
+- `vercel.json`: JS e CSS com `?v=` ficam um ano no cache (`immutable`); sem `?v=`, sempre revalidam. Segunda visita não baixa nada de novo.
+- A tela de carregamento mostra o aviso de recarregar na hora, se um arquivo do jogo não carregar, em vez de esperar 10 segundos.
+
+### Visual de cinema nos jogos e nos Reels (12/12/2026)
+- Truco: lampião aceso sobre a mesa, luz quente na parede e no tampo, sombra nas cartas e nos personagens, vinheta e granulado de filme. Mesa de duplas e trios e tela inicial no mesmo tom.
+- Camisa 10: fim de tarde no estádio, com sol baixo, cartões com sombra, vinheta e granulado. No lance jogado, o canvas ganhou luz do sol, bordas escurecidas e sombras compridas.
+- Reels: `conteudo/reels/cinema.js` dá a todos os Reels câmera que respira, luz quente que tremula, cor de filme, poeira na luz, vinheta e granulado. O Reel do futebol agora mostra o lance jogado (arraste em curva e a bola no ângulo), e o do truco fala de duplas e trios. Vídeos e capas regravados.
+
 ### Added (12/12/2026, truco em duplas e trios)
 
 - Truco ganhou modos Duplas (2 contra 2) e Trios (3 contra 3), além do um contra um. Regras de equipe em

@@ -1122,3 +1122,11 @@ nav.trilha a:hover {
   }
   .app-aba { flex: 1 1 0; justify-content: center; min-height: 48px; padding: 0 6px; font-size: 0.82rem; }
 }
+
+/* ==========================================================================
+   CINEMA (12/12/2026): o acabamento das páginas de jogo e dos Reels. Luz quente, vinheta e granulado de filme.
+   ========================================================================== */
+:root {
+  --grao: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .8 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.09'/%3E%3C/svg%3E");
+  --vinheta: radial-gradient(ellipse 80% 70% at 50% 45%, rgba(0, 0, 0, 0) 55%, rgba(14, 6, 2, 0.5) 100%);
+}

@@ -75,12 +75,13 @@
 
   <section class="cena fim" id="c5">
     <h2>Truco<br><b>gaúcho</b></h2>
-    <p>Contra a máquina, com as regras do Sul.<br>De graça, sem cadastro.</p>
+    <p>Um contra um, em duplas ou em trios.<br>De graça, sem cadastro.</p>
     <div class="cta" id="cta">jogos.ibaestudio.com</div>
     <div class="rodape" id="rod"><img src="../../../assets/img/marca-jogos.svg" alt="" />Jogos IBA</div>
   </section>
 
 <script type="module">
+import { cinema } from '../cinema.js';
 import { svgAdversario, svgCarta, svgCuia } from '../../../js/truco/arte.js';
 import { $, janela, mostrarCena, pular, entrarDeBaixo, prog, suave, limitar } from '../anim.js';
 
@@ -158,6 +159,7 @@ window.cena = (t) => {
   $('#marca').style.opacity = String(1 - prog(t, 17.4, 17.7));
   $('#cuia').style.opacity = t >= 17.6 || t < 8.8 ? '1' : '0';
 };
+cinema({ luz: [50, 24] });
 window.cena(0);
 window.pronto = true;
 </script>
