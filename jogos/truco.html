@@ -27,40 +27,26 @@
     <script>
       try { if (localStorage.getItem('gametools:theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) { /* armazenamento bloqueado: fica o claro */ }
     </script>
-    <link rel="stylesheet" href="../styles.css?v=20261212a" />
-    <link rel="stylesheet" href="../truco.css?v=20261211d" />
+    <link rel="stylesheet" href="../styles.css?v=20261212b" />
+    <link rel="stylesheet" href="../truco.css?v=20261212b" />
   </head>
-  <body>
-    <a class="skip-link" href="#conteudo-principal">Pular para conteúdo</a>
-    <header class="header">
-      <div class="container nav">
-        <a class="brand" href="../"><img class="brand-marca" src="../assets/img/marca-jogos.svg" width="36" height="36" alt="" /><span>Jogos <span class="brand-iba">IBA</span></span></a>
-        <button class="menu-toggle" type="button" aria-label="Abrir menu de navegação" aria-expanded="false">
-          <span class="menu-toggle-bar"></span>
-          <span class="menu-toggle-bar"></span>
-          <span class="menu-toggle-bar"></span>
-        </button>
-        <nav>
-          <a href="../">Início</a>
-          <a href="./truco.html" aria-current="page">Truco gaúcho</a>
-          <a href="./futebol.html">Camisa 10</a>
-        </nav>
-        <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Alternar tema claro e escuro">Modo escuro</button>
-      </div>
-    </header>
-
-    <main id="conteudo-principal" class="container page-main pagina-truco">
-      <section class="section-intro">
-        <nav class="trilha" aria-label="Você está em">
-          <a href="../">Início</a>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">Truco gaúcho</span>
-        </nav>
-        <h1>Truco gaúcho</h1>
-        <p>Um contra um, com baralho espanhol, envido e flor.</p>
-      </section>
-
-      <div class="jogo-layout">
+  <body class="pagina-app">
+    <a class="skip-link" href="#conteudo-principal">Pular para o jogo</a>
+    <div class="app">
+      <header class="app-barra">
+        <a class="app-casa" href="../" aria-label="Voltar para a página inicial dos Jogos IBA">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 18 18"><path d="M12 2 5 9l7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <img src="../assets/img/marca-jogos.svg" width="28" height="28" alt="" />
+          <span>Jogos <span class="brand-iba">IBA</span></span>
+        </a>
+        <h1 class="app-titulo">Truco gaúcho</h1>
+        <div class="app-acoes">
+          <button type="button" class="app-icone" data-tela-cheia="icone" aria-label="Tela cheia" aria-pressed="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M2 7V2h5M11 2h5v5M16 11v5h-5M7 16H2v-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+          <button type="button" class="app-menu-botao" id="app-menu-botao" aria-expanded="false" aria-controls="app-menu"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M2 4h14M2 9h14M2 14h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></svg><span>Menu</span></button>
+        </div>
+      </header>
+      <nav class="app-abas" id="app-abas" aria-label="Seções do jogo"></nav>
+      <main class="app-palco" id="conteudo-principal">
         <section class="jogo-principal" aria-label="Truco gaúcho">
           <div class="tr-mesa" id="tr-mesa">
             <div class="tr-inicio" id="tr-inicio">
@@ -118,30 +104,52 @@
             </div>
           </div>
         </section>
+      </main>
+    </div>
 
-        <aside class="jogo-lateral" aria-label="Ajuda">
-          <section class="lateral-bloco">
-            <h2>Como jogar</h2>
+    <div class="app-menu-fundo" id="app-menu-fundo" hidden></div>
+    <aside class="app-menu" id="app-menu" aria-label="Menu" hidden>
+      <div class="app-menu-topo">
+        <strong>Menu</strong>
+        <button type="button" class="app-menu-fechar">Fechar</button>
+      </div>
+      <section class="app-menu-grupo">
+        <h2>Neste jogo</h2>
+            <button type="button" class="app-menu-item" data-sair-mesa>Sair da mesa</button>
+            <button type="button" class="app-menu-item" data-placar>Seu placar</button>
+            <button type="button" class="app-menu-item" data-regras>Regras completas</button>
+      </section>
+      <section class="app-menu-grupo">
+        <h2>Jogos IBA</h2>
+            <a class="app-menu-item app-menu-casa" href="../">Página inicial do site</a>
+            <a class="app-menu-item" href="./truco.html" aria-current="page">Truco gaúcho</a>
+            <a class="app-menu-item" href="./futebol.html">Camisa 10</a>
+      </section>
+      <section class="app-menu-grupo">
+        <h2>Tela</h2>
+            <button type="button" class="app-menu-item" data-tela-cheia data-fica>Tela cheia</button>
+            <button type="button" class="app-menu-item" id="theme-toggle" data-fica>Modo escuro</button>
+      </section>
+      <section class="app-menu-grupo">
+        <h2>Como jogar</h2>
             <ol class="lateral-regras">
               <li>Cada mão tem três rodadas. Quem ganha duas leva a mão.</li>
               <li>Pedir truco faz a mão valer 2. Depois vêm o retruco (3) e o vale quatro (4).</li>
               <li>Antes da sua primeira carta, dá para apostar no envido: duas cartas do mesmo naipe.</li>
               <li>Três cartas do mesmo naipe são flor e valem 3 pontos.</li>
             </ol>
-            <button type="button" class="btn btn-secondary" data-regras>Regras completas</button>
-          </section>
-
-        <!-- Espaço de anúncio (lateral): fica abaixo do jogo no celular, nunca por cima do tabuleiro. -->
-        <section class="anuncio anuncio-lateral" aria-label="Publicidade">
+      </section>
+      <div class="app-menu-grupo">
+        <section class="anuncio" aria-label="Publicidade">
           <span class="anuncio-rotulo">Publicidade</span>
           <a class="anuncio-vazio" href="https://wa.me/5551993307386?text=Ol%C3%A1%21%20Vi%20o%20espa%C3%A7o%20%22Anuncie%20aqui%22%20nos%20Jogos%20IBA%20e%20quero%20anunciar." target="_blank" rel="noopener noreferrer">
             <strong>Anuncie aqui</strong>
             <span>A sua marca para quem joga todo dia. Fale com a IBA.</span>
           </a>
         </section>
-        </aside>
       </div>
-
+      <p class="app-menu-rodape">Feito em Porto Alegre pelo <a href="https://www.ibaestudio.com" target="_blank" rel="noopener noreferrer">IBA Estúdio</a>.</p>
+    </aside>
       <dialog class="tr-regras" id="tr-historico" aria-labelledby="tr-historico-titulo">
         <div class="tr-regras-topo">
           <h2 id="tr-historico-titulo">Seu placar</h2>
@@ -184,19 +192,8 @@
           <p>Três cartas do mesmo naipe são flor. Cantar é obrigatório, vale 3 pontos e anula o envido. Se os dois têm flor, a disputa vale 6 no contraflor, ou a partida no contraflor ao resto. Quem diz “me achico” entrega 4.</p>
         </div>
       </dialog>
-    </main>
-
-    <footer class="footer">
-      <div class="container footer-content">
-        <p>Feito em Porto Alegre pelo <a href="https://www.ibaestudio.com" target="_blank" rel="noopener noreferrer">IBA Estúdio</a>. © 2026</p>
-        <div class="footer-brand">
-          <img class="footer-logo" src="../assets/img/logo-iba-horizontal.png" alt="IBA Estúdio" height="18" />
-          <img class="footer-logo footer-logo-invert" src="../assets/img/logo-iba-horizontal-branco.png" alt="" height="18" />
-        </div>
-      </div>
-    </footer>
-    <script type="module" src="../js/main.js?v=20261211c"></script>
-    <script type="module" src="../js/truco.js?v=20261211d"></script>
+    <script type="module" src="../js/main.js?v=20261212b"></script>
+    <script type="module" src="../js/truco.js?v=20261212b"></script>
     <noscript>
     <p style="max-width:40rem;margin:1rem auto;padding:1rem;border:1px solid #D0D5DD;border-radius:8px">
       Este jogo precisa de JavaScript ligado para dar as cartas. Ligue o JavaScript neste

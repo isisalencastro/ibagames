@@ -250,7 +250,7 @@
 .fb-proposta-topo { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
 .fb-proposta-topo b { font: 800 1.2rem/1.1 'Archivo', sans-serif; text-transform: uppercase; }
 .fb-selos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-.fb-selo { padding: 2px 8px; border-radius: 6px; background: rgba(0, 0, 0, 0.3); font-size: 0.72rem; font-weight: 700; }
+.fb-selo { padding: 2px 8px; border-radius: 6px; background: rgba(0, 0, 0, 0.45); color: #fff; font-size: 0.72rem; font-weight: 700; }
 .fb-proposta-numeros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 12px 14px; }
 .fb-proposta-numeros small { display: block; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--apagado); }
 .fb-proposta-numeros b { font: 800 1.05rem/1.2 'Archivo', sans-serif; }
@@ -286,3 +286,20 @@
   .fb-narracao li, .fb-decisao, .fb-gol, .fb-gol span, .fb-subiu { animation: none; }
   .fb-gol { opacity: 1; }
 }
+
+/* ---------- casca de tela inteira (12/12/2026): o gramado ocupa o palco todo ---------- */
+.pagina-app .fb-app {
+  min-height: 100%;
+  border-radius: 0;
+  padding: clamp(14px, 3vw, 28px) max(14px, calc((100% - 820px) / 2));
+}
+.pagina-app .fb-narracao { height: clamp(200px, 34dvh, 380px); }
+.fb-tabela-elenco td:nth-child(2), .fb-tabela-elenco th:nth-child(2),
+.fb-tabela-calendario td:nth-child(2), .fb-tabela-calendario th:nth-child(2),
+.fb-tabela-calendario td:nth-child(3), .fb-tabela-calendario th:nth-child(3) { text-align: left; }
+.fb-tabela-elenco td:first-child { font-size: 0.75rem; font-weight: 800; }
+.fb-apagado { color: var(--apagado); }
+.fb-resultado { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; margin-left: 4px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; color: #0b1a10; }
+.fb-resultado-V { background: var(--verde); }
+.fb-resultado-E { background: #d0d5dd; }
+.fb-resultado-D { background: var(--vermelho); }

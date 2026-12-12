@@ -1,10 +1,12 @@
 // Motor do Camisa 10: mundo, calendário, tabelas, copas, evolução, propostas e elenco.
 // Lógica pura, sem tela: o mesmo código roda no navegador e no teste em Node.
 import {
-  CLUBES, COPAS, FORMACOES, LIGAS, NOMES, PAIS_NOMES, POSICOES,
+  CLUBES, COPAS, EVENTOS, FORMACOES, LIGAS, NOMES, PAIS_NOMES, POSICOES,
 } from './dados.js';
 
-export const VERSAO = 1;
+// Versão 2: clubes reais. Carreira salva na versão 1 (clubes inventados) não abre mais.
+export const VERSAO = 2;
+export const MANDO = 3; // quem joga em casa ganha 3 pontos de força
 export const ANO_INICIAL = 2027;
 
 // ---------- utilidades ----------
@@ -81,6 +83,12 @@ export function turnoUnico(ids, rng) {
   return rodadas;
 }
 
+// Turno e returno: o returno repete o turno com o mando invertido. 18 rodadas.
+export const turnoEReturno = (ids, rng) => {
+  const turno = turnoUnico(ids, rng);
+  return [...turno, ...turno.map((jogos) => jogos.map(([a, b]) => [b, a]))];
+};
+
 const linhaZerada = () => ({ j: 0, v: 0, e: 0, d: 0, gp: 0, gc: 0, pts: 0 });
 
 export function registrar(tabela, a, b, ga, gb) {
@@ -98,7 +106,9 @@ export function classificacao(tabela, clubes) {
     .sort((x, y) => y.pts - x.pts || y.sg - x.sg || y.gp - x.gp || y.v - x.v || clubes[x.id].nome.localeCompare(clubes[y.id].nome));
 }
 
-export function simularPlacar(fa, fb, rng) {
+export function simularPlacar(casa, fora, rng) {
+  const fa = casa + MANDO;
+  const fb = fora;
   const la = limitar(1.2 * 1.05 ** (fa - fb), 0.25, 3.8);
   const lb = limitar(1.2 * 1.05 ** (fb - fa), 0.25, 3.8);
   return [poisson(la, rng), poisson(lb, rng)];
@@ -116,7 +126,7 @@ export function novaTemporada(estado, rng) {
   const rodadas = {};
   const tabelas = {};
   for (const [liga, ids] of Object.entries(mundo.ligas)) {
-    rodadas[liga] = turnoUnico(ids, rng);
+    rodadas[liga] = turnoEReturno(ids, rng);
     tabelas[liga] = Object.fromEntries(ids.map((id) => [id, linhaZerada()]));
   }
   // Copa nacional: oito clubes do país, sempre com o do usuário.
@@ -133,10 +143,10 @@ export function novaTemporada(estado, rng) {
     copas.continental = { nome: COPAS[cont], vivos: embaralhar(vagas.slice(0, 8), rng), fase: 0, chaves: null, campeao: null };
   }
   const datas = [];
-  for (let r = 0; r < 9; r += 1) {
+  for (let r = 0; r < 18; r += 1) {
     datas.push({ tipo: 'liga', rodada: r });
-    if (r === 1 || r === 4 || r === 7) datas.push({ tipo: 'copa', copa: 'nacional' });
-    if (copas.continental && (r === 2 || r === 5 || r === 8)) datas.push({ tipo: 'copa', copa: 'continental' });
+    if (r === 3 || r === 8 || r === 13) datas.push({ tipo: 'copa', copa: 'nacional' });
+    if (copas.continental && (r === 5 || r === 10 || r === 15)) datas.push({ tipo: 'copa', copa: 'continental' });
   }
   estado.temporada = { ano: estado.ano, rodadas, tabelas, copas, datas, indice: 0, jogos: [], titulos: [] };
   return estado.temporada;
@@ -275,14 +285,16 @@ export function criarJogador({ nome, pos }, rng) {
     clube: null, papel: 'Reserva', salario: 0, contrato: 0, dinheiro: 0,
     total: { jogos: 0, gols: 0, ass: 0 }, temp: { jogos: 0, gols: 0, ass: 0, notas: 0 },
     clubes: [], titulos: [], historico: [], amarelo: 0,
+    moral: 60, lesao: 0, formaExtra: 0, titularGarantido: false, selecao: 0,
   };
 }
 
 // Forma: média das últimas cinco notas, em 0 a 100.
-export const formaDe = (j) => (j.notas.length ? Math.round((j.notas.reduce((s, n) => s + n, 0) / j.notas.length) * 10) : 60);
+export const formaDe = (j) => limitar((j.notas.length ? Math.round((j.notas.reduce((s, n) => s + n, 0) / j.notas.length) * 10) : 60) + (j.formaExtra ?? 0), 0, 100);
 
 export function chanceDeTitular(j, clube) {
-  return limitar(0.5 + (nivelDe(j) - (clube.forca - 2)) * 0.09 + (formaDe(j) - 62) * 0.012, 0.04, 0.97);
+  if (j.titularGarantido) return 1;
+  return limitar(0.5 + (nivelDe(j) - (clube.forca - 2)) * 0.09 + (formaDe(j) - 62) * 0.012 + (j.moral - 60) * 0.004, 0.04, 0.97);
 }
 
 // Treino da semana: quanto mais novo, mais cresce. Nada passa do potencial.
@@ -293,12 +305,59 @@ export function treinar(j, attr, rng) {
   return j.attrs[attr] - antes;
 }
 
-export function anotarJogo(j, { gols, ass, nota, jogou }) {
+export function anotarJogo(j, { gols, ass, nota, jogou, venceu, gf, gc }) {
+  j.titularGarantido = false;
+  j.formaExtra = 0;
+  // A moral sobe e desce com o resultado do time, jogando ou não.
+  j.moral = limitar(j.moral + (venceu ? 3 : gf === gc ? 0 : -3), 0, 100);
   if (!jogou) return;
+  j.moral = limitar(j.moral + Math.round((nota - 6.3) * 3), 0, 100);
   j.temp.jogos += 1; j.temp.gols += gols; j.temp.ass += ass; j.temp.notas += nota;
   j.total.jogos += 1; j.total.gols += gols; j.total.ass += ass;
   j.notas = [...j.notas, nota].slice(-5);
   j.reputacao = limitar(j.reputacao + (nota - 6.2) * 0.9 + gols * 0.6 + ass * 0.3, 0, 100);
+}
+
+// Lesão depois do jogo: rara, um pouco mais comum para quem tem pouco físico. Devolve quantos jogos fica fora.
+export function rolarLesao(j, rng) {
+  const fis = j.attrs.fis ?? 60;
+  if (rng() >= 0.035 + (70 - fis) * 0.0008) return 0;
+  j.lesao = entre(1, 4, rng);
+  j.moral = limitar(j.moral - 6, 0, 100);
+  return j.lesao;
+}
+
+// Evento fora de campo: em mais ou menos um terço das semanas.
+export function sortearEvento(res, rng) {
+  if (rng() > 0.35) return null;
+  const quando = res?.venceu ? 'vitoria' : res && res.gf < res.gc ? 'derrota' : 'empate';
+  const cabem = EVENTOS.filter((e) => e.quando === 'sempre' || e.quando === quando);
+  return sortear(cabem, rng).id;
+}
+
+function aplicarEfeito(j, ef, rng, notas) {
+  if (ef.moral) { j.moral = limitar(j.moral + ef.moral, 0, 100); notas.push(`Moral ${ef.moral > 0 ? '+' : ''}${ef.moral}`); }
+  if (ef.fama) { j.reputacao = limitar(j.reputacao + ef.fama, 0, 100); notas.push(`Fama ${ef.fama > 0 ? '+' : ''}${ef.fama}`); }
+  if (ef.forma) { j.formaExtra = (j.formaExtra ?? 0) + ef.forma; notas.push(`Em campo ${ef.forma > 0 ? '+' : ''}${ef.forma} no próximo jogo`); }
+  if (ef.dinheiro) { const v = ef.dinheiro === 'salario2' ? Math.max(20, j.salario * 2) : ef.dinheiro; j.dinheiro += v; notas.push(`+${dinheiro(v)}`); }
+  if (ef.treino) {
+    const k = sortear(atributosDe(j.pos), rng);
+    const antes = j.attrs[k];
+    j.attrs[k] = Math.min(j.pot[k], antes + ef.treino);
+    if (j.attrs[k] > antes) notas.push(`${({ vel: 'Velocidade', fin: 'Finalização', tec: 'Técnica', fis: 'Físico', pas: 'Passe', mar: 'Marcação' })[k]} +${j.attrs[k] - antes}`);
+  }
+  if (ef.titular) { j.titularGarantido = true; notas.push('O técnico vai te dar a chance de começar jogando'); }
+  if (ef.lesao) { j.lesao = Math.max(j.lesao, ef.lesao); notas.push(`Sentiu a coxa: fora de ${ef.lesao} jogo`); }
+}
+
+// Aplica a escolha e devolve o texto do que aconteceu.
+export function escolherEvento(j, id, i, rng) {
+  const op = EVENTOS.find((e) => e.id === id).opcoes[i];
+  const notas = [];
+  const { sorte, ...resto } = op.efeito;
+  aplicarEfeito(j, resto, rng, notas);
+  if (sorte) aplicarEfeito(j, rng() < sorte[0] ? sorte[1] : sorte[2], rng, notas);
+  return { texto: op.fim, notas };
 }
 
 export function envelhecer(j, rng) {
@@ -376,10 +435,13 @@ export function fecharAnoJogador(estado, resumo, rng) {
   j.titulos.push(...resumo.titulos.map((t) => `${t} ${resumo.ano}`));
   j.reputacao = limitar(j.reputacao + resumo.titulos.length * 4 + (LIGAS[resumo.liga].nivel - 1) * 2, 0, 100);
   j.dinheiro += j.salario * 12;
+  // Convocação: nível alto, fama alta e uma boa temporada.
+  const convocado = nivelDe(j) >= 79 && j.reputacao >= 60 && media >= 6.8 && rng() < 0.3 + (nivelDe(j) - 79) * 0.07;
+  if (convocado) { j.selecao += 1; j.reputacao = limitar(j.reputacao + 6, 0, 100); j.historico.at(-1).selecao = true; }
   j.contrato = Math.max(0, j.contrato - 1);
   j.temp = { jogos: 0, gols: 0, ass: 0, notas: 0 };
   envelhecer(j, rng);
-  return { media };
+  return { media, convocado };
 }
 
 // ---------- treinador ----------
@@ -421,6 +483,9 @@ export function forcaDoTime(elenco, titulares, formacao) {
   return Math.round(soma / 11);
 }
 
+// Moral do elenco: de -3 a +3 na força do time.
+export const bonusMoral = (moral) => Math.round(((moral ?? 60) - 60) / 12);
+
 export function validarEscalacao(elenco, titulares) {
   const escalados = titulares.map((id) => elenco.find((a) => a.id === id)).filter(Boolean);
   if (escalados.length !== 11) return `Escale 11 jogadores (agora ${escalados.length}).`;
@@ -453,6 +518,7 @@ export function assumirClube(estado, clubeId, rng) {
   t.elenco = criarElenco(c, rng);
   t.titulares = escalarMelhores(t.elenco, t.formacao);
   t.confianca = 60;
+  t.moral = 60;
   t.caixa = Math.round(salarioDe(c.forca) * 30);
   c.forca = forcaDoElenco(t);
   t.clubes.push(clubeId);
@@ -463,7 +529,7 @@ export function novaCarreiraTreinador({ nome, clube }, rng) {
   const estado = { versao: VERSAO, modo: 'treinador', ano: ANO_INICIAL, mundo: criarMundo(), classificados: null };
   estado.treinador = {
     nome, clube: null, reputacao: 10, confianca: 60, formacao: '4-3-3', estilo: 'equilibrado',
-    elenco: [], titulares: [], caixa: 0, clubes: [], titulos: [], historico: [], objetivo: null,
+    elenco: [], titulares: [], caixa: 0, clubes: [], titulos: [], historico: [], objetivo: null, moral: 60,
     total: { jogos: 0, v: 0, e: 0, d: 0 }, temp: { jogos: 0, v: 0, e: 0, d: 0 },
   };
   assumirClube(estado, clube, rng);
@@ -483,6 +549,7 @@ export function anotarTreinador(estado, { gf, gc }, forcaAdv) {
   const esperado = limitar(1.4 + (meu.forca - forcaAdv) * 0.08, 0.3, 2.6);
   const pts = gf > gc ? 3 : gf === gc ? 1 : 0;
   t.confianca = limitar(Math.round(t.confianca + (pts - esperado) * 5), 0, 100);
+  t.moral = limitar(Math.round(t.moral + (pts - 1.3) * 4), 15, 95);
   const chave = gf > gc ? 'v' : gf === gc ? 'e' : 'd';
   t.temp.jogos += 1; t.temp[chave] += 1; t.total.jogos += 1; t.total[chave] += 1;
   t.reputacao = limitar(t.reputacao + (pts - esperado) * 0.6, 0, 100);

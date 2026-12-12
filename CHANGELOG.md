@@ -8,6 +8,23 @@ O formato segue a ideia de *Keep a Changelog* e versionamento semântico como re
 
 ## [Unreleased]
 
+### Changed (12/12/2026, jogos em tela inteira)
+
+- Truco e Camisa 10 ocupam a aba inteira: barra no topo com volta para a página inicial, nome do jogo, botão de tela
+  cheia (Fullscreen API) e menu lateral (ações do jogo, outros jogos, tela cheia, tema, como jogar e anúncio).
+  Casca em `js/common/app.js` e no fim de `styles.css`.
+- Camisa 10 ganhou abas (Painel, Jogador ou Elenco, Tabela, Calendário, Carreira), travadas durante a partida,
+  e as telas de Jogador, Elenco e Calendário. A velocidade da partida fica guardada.
+
+### Changed (12/12/2026, Camisa 10 com clubes reais)
+
+- Clubes reais da temporada 2027 nas sete ligas (dez por liga; Série A e Série B como a CBF fechou em 2/12/2026).
+  Os jogadores dos elencos continuam inventados. Carreira salva antes desta versão não abre mais.
+- Escudos: arquivo em `assets/escudos/<id do clube>` e `node scripts/escudos.mjs`. Sem arquivo, o escudo é desenhado
+  nas cores do clube.
+- Turno e returno (18 rodadas), mando de campo, moral do jogador e do elenco, lesões, eventos fora de campo com
+  escolhas, convocação para a Seleção e o botão "Simular jogo".
+
 ### Added (12/12/2026)
 
 - **Camisa 10**, carreira no futebol (`jogos/futebol.html`). Modo jogador: começa aos 17 anos na Série B, decide os

@@ -357,6 +357,8 @@ function iniciar() {
   });
   $('tr-continuar').addEventListener('click', continuar);
   $('tr-sair').addEventListener('click', () => { mostrarInicio(); $('tr-continuar').focus({ preventScroll: true }); });
+  // "Sair da mesa" do menu lateral faz o mesmo que o botão da cena, se houver partida na tela.
+  document.querySelectorAll('[data-sair-mesa]').forEach((b) => b.addEventListener('click', () => { if (!$('tr-jogo').hidden) $('tr-sair').click(); }));
   $('tr-de-novo').addEventListener('click', comecar);
   $('tr-trocar').addEventListener('click', mostrarInicio);
   document.querySelectorAll('[data-regras]').forEach((b) => b.addEventListener('click', () => $('tr-regras').showModal()));

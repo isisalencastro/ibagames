@@ -265,3 +265,10 @@
 /* Animação de entrada com transform prenderia a mesa em tela cheia dentro do bloco. */
 .pagina-truco .lateral-bloco .btn { margin-top: 14px; }
 .pagina-truco > * { animation: none !important; }
+
+/* ---------- casca de tela inteira (12/12/2026): a mesa ocupa o palco todo ---------- */
+.pagina-app .tr-mesa { height: 100%; overflow: auto; border: 0; border-radius: 0; }
+.pagina-app .tr-jogo, .tr-jogando .pagina-app .tr-jogo { height: 100%; }
+.tr-jogando .pagina-app .tr-mesa { position: relative; inset: auto; z-index: auto; overflow: hidden; }
+.pagina-app .tr-inicio { min-height: 100%; }
+.pagina-app .tr-inicio > * { max-width: 860px; margin-inline: auto; }

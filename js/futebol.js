@@ -1,10 +1,13 @@
 // Tela do Camisa 10: carreira de jogador e de treinador. Desenha as telas, recebe os toques
 // e chama o motor (js/futebol/motor.js) e a partida (js/futebol/partida.js).
-import * as M from './futebol/motor.js?v=20261212a';
+import * as M from './futebol/motor.js?v=20261212b';
 import {
-  ATRIBUTOS, ESTILOS, FORMACOES, LIGAS, POSICOES,
-} from './futebol/dados.js?v=20261212a';
-import { criarPartida, passo, responder, resultado } from './futebol/partida.js?v=20261212a';
+  ATRIBUTOS, ESTILOS, EVENTOS, FORMACOES, LIGAS, POSICOES,
+} from './futebol/dados.js?v=20261212b';
+import {
+  criarPartida, melhorOpcao, passo, responder, resultado,
+} from './futebol/partida.js?v=20261212b';
+import { ESCUDOS } from './futebol/escudos.js?v=20261212b';
 
 const CHAVE = 'iba:futebol:v1';
 const app = document.getElementById('fb-app');
@@ -29,6 +32,15 @@ function guardar() {
   } catch { /* sem armazenamento: a carreira vale só nesta visita */ }
 }
 
+// ---------- abas da barra (Painel, Jogador ou Elenco, Tabela, Calendário, Carreira) ----------
+const barraAbas = document.getElementById('app-abas');
+function abas(atual, travadas = false) {
+  if (!barraAbas) return;
+  if (!estado || !atual) { barraAbas.innerHTML = ''; return; }
+  const lista = [['painel', 'Painel'], estado.modo === 'jogador' ? ['jogador', 'Jogador'] : ['elenco', 'Elenco'], ['tabela', 'Tabela'], ['calendario', 'Calendário'], ['carreira', 'Carreira']];
+  barraAbas.innerHTML = lista.map(([id, nome]) => `<button type="button" class="app-aba" data-aba="${id}"${id === atual ? ' aria-current="page"' : ''}${travadas ? ' disabled' : ''}>${nome}</button>`).join('');
+}
+
 // Muda a cada tela: uma partida que estava rodando para sozinha quando a pessoa sai dela.
 let sessao = 0;
 function mostrar(html, foco = true) {
@@ -45,6 +57,7 @@ function mostrar(html, foco = true) {
 // ---------- peças ----------
 const clube = (id) => estado.mundo.clubes[id];
 function escudo(c, tam = 34) {
+  if (ESCUDOS[c.id]) return `<img class="fb-escudo" style="width:${tam}px;height:${Math.round(tam * 1.18)}px;object-fit:contain" src="../assets/escudos/${ESCUDOS[c.id]}" alt="" />`;
   return `<svg class="fb-escudo" style="width:${tam}px;height:${Math.round(tam * 1.18)}px" viewBox="0 0 34 40" aria-hidden="true"><path d="M17 1 32 6V19Q32 32 17 39 2 32 2 19V6Z" fill="${c.cor1}" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M2 17H32V22H2Z" fill="${c.cor2}" opacity=".9"/><text x="17" y="${c.sigla.length > 2 ? 15 : 16}" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="800" font-size="8.5" fill="${c.cor2}">${c.sigla}</text></svg>`;
 }
 function rotuloClube(id, sub = '') {
@@ -55,6 +68,7 @@ const barra = (v, max = 100, cap = null) => `<span class="fb-barra"><i style="wi
 
 // ---------- início ----------
 function telaInicio() {
+  abas(null);
   let continuar = '';
   if (estado) {
     const quem = estado.modo === 'jogador' ? estado.jogador : estado.treinador;
@@ -76,6 +90,7 @@ function telaInicio() {
 }
 
 function telaNovoJogador() {
+  abas(null);
   const sugestao = M.nomeAleatorio('br-b', rng);
   mostrar(`
     <p class="fb-sobre">Nova carreira · Jogador</p>
@@ -96,6 +111,7 @@ function telaNovoJogador() {
 }
 
 function telaNovoTreinador() {
+  abas(null);
   const mundo = M.criarMundo();
   const ids = M.clubesIniciais(mundo);
   mostrar(`
@@ -154,12 +170,13 @@ function cartaoProximo(jogo) {
     <div class="fb-cartao fb-proximo">
       <p class="fb-sobre" style="margin:0">Próximo jogo · ${esc(jogo.rotulo)}</p>
       <div class="fb-confronto">${rotuloClube(jogo.casa)}<span class="fb-x">x</span>${rotuloClube(jogo.fora)}</div>
-      <button type="button" class="fb-botao fb-principal fb-largo" data-acao="jogar">Entrar em campo</button>
+      <div class="fb-acoes" style="margin-top:0"><button type="button" class="fb-botao fb-principal" style="flex:2" data-acao="jogar">Entrar em campo</button><button type="button" class="fb-botao" style="flex:1" data-acao="simular">Simular jogo</button></div>
     </div>`;
 }
 
 function telaPainel() {
   estado.etapa = 'painel';
+  abas('painel');
   const jogo = proximoJogo();
   if (!jogo) { fimDeTemporada(); return; }
   guardar();
@@ -172,9 +189,9 @@ function telaPainel() {
       <div class="fb-cartao fb-cartao-2">
         ${rotuloClube(j.clube, `${LIGAS[clube(j.clube).liga].nome} · ${j.papel} · ${M.dinheiro(j.salario)} por mês`)}
         <p class="fb-linha-info" style="margin-top:10px">Temporada ${estado.ano}: <b>${plural(j.temp.jogos, 'jogo', 'jogos')}</b> <b>${plural(j.temp.gols, 'gol', 'gols')}</b> <b>${plural(j.temp.ass, 'assistência', 'assistências')}</b> <span>nota média <b>${media}</b></span></p>
+        <p class="fb-linha-info" style="margin-top:6px">Moral <b>${j.moral}</b>${j.selecao ? ` · <b>${plural(j.selecao, 'convocação', 'convocações')}</b> pra Seleção` : ''}${j.lesao ? ` · <b style="color:var(--vermelho)">Lesionado, fora de ${plural(j.lesao, 'jogo', 'jogos')}</b>` : ''}</p>
       </div>
       ${cartaoProximo(jogo)}
-      <div class="fb-acoes"><button type="button" class="fb-botao" data-acao="tabela">Tabela</button><button type="button" class="fb-botao" data-acao="carreira">Carreira</button><button type="button" class="fb-botao" data-acao="inicio">Menu</button></div>
     `);
   } else {
     const tr = estado.treinador;
@@ -190,12 +207,12 @@ function telaPainel() {
           <div><small>Caixa</small><b>${M.dinheiro(tr.caixa)}</b></div>
         </div>
         <p class="fb-linha-info" style="margin:12px 0 6px">Objetivo da diretoria: <b>${esc(tr.objetivo.texto)}</b></p>
-        <p class="fb-linha-info" style="margin-bottom:6px">Confiança da diretoria: <b>${tr.confianca}%</b></p>
+        <p class="fb-linha-info" style="margin-bottom:6px">Moral do elenco: <b>${tr.moral}</b> · Confiança da diretoria: <b>${tr.confianca}%</b></p>
         <div class="fb-medidor ${tr.confianca < 30 ? 'fb-baixo' : ''}"><i style="width:${tr.confianca}%"></i></div>
         <p class="fb-linha-info" style="margin-top:12px">Esquema <b>${tr.formacao}</b> · estilo <b>${ESTILOS[tr.estilo].nome}</b></p>
       </div>
       ${cartaoProximo(jogo)}
-      <div class="fb-acoes"><button type="button" class="fb-botao" data-acao="escalacao">Escalação</button><button type="button" class="fb-botao" data-acao="tabela">Tabela</button><button type="button" class="fb-botao" data-acao="carreira">Carreira</button><button type="button" class="fb-botao" data-acao="inicio">Menu</button></div>
+      <div class="fb-acoes"><button type="button" class="fb-botao" data-acao="escalacao">Escalação</button><button type="button" class="fb-botao" data-aba="elenco">Ver o elenco</button></div>
     `);
   }
 }
@@ -203,6 +220,7 @@ function telaPainel() {
 // ---------- escalação (treinador) ----------
 let rascunho = null;
 function telaEscalacao() {
+  abas('elenco');
   const tr = estado.treinador;
   if (!rascunho) rascunho = { formacao: tr.formacao, estilo: tr.estilo, titulares: [...tr.titulares] };
   const r = rascunho;
@@ -236,9 +254,17 @@ function telaEscalacao() {
 
 // ---------- partida ----------
 let partida = null;
-let rapido = false;
+let rapido = (() => { try { return localStorage.getItem('iba:futebol:rapido') === '1'; } catch { return false; } })();
+function mudarVelocidade(valor) {
+  rapido = valor;
+  try { localStorage.setItem('iba:futebol:rapido', rapido ? '1' : '0'); } catch { /* vale só nesta visita */ }
+  document.querySelectorAll('[data-fb="velocidade"]').forEach((b) => b.setAttribute('aria-pressed', String(rapido)));
+  const botao = app.querySelector('[data-acao="rapido"]');
+  if (botao) { botao.setAttribute('aria-pressed', String(rapido)); botao.textContent = rapido ? 'Velocidade normal' : 'Mais rápido'; }
+}
 
-function jogar() {
+// Monta a partida da data atual, nos dois modos.
+function montarPartida() {
   const jogo = proximoJogo();
   const meuId = M.clubeDoUsuario(estado);
   const meu = clube(meuId);
@@ -246,16 +272,36 @@ function jogar() {
   const base = { casa: clube(jogo.casa), fora: clube(jogo.fora), lado, mataMata: jogo.mataMata, liga: meu.liga };
   if (estado.modo === 'jogador') {
     const j = estado.jogador;
-    const titular = rng() < M.chanceDeTitular(j, meu);
-    const entra = titular ? 0 : (rng() < 0.7 ? M.entre(18, 24, rng) * 3 : null);
-    partida = criarPartida({ ...base, modo: 'jogador', jogador: { nome: j.nome, pos: j.pos, attrs: j.attrs }, entra }, rng);
+    const titular = !j.lesao && rng() < M.chanceDeTitular(j, meu);
+    const entra = j.lesao ? null : titular ? 0 : (rng() < 0.7 ? M.entre(18, 24, rng) * 3 : null);
+    partida = criarPartida({
+      ...base, modo: 'jogador', jogador: { nome: j.nome, pos: j.pos, attrs: j.attrs, moral: j.moral, formaExtra: j.formaExtra }, entra,
+    }, rng);
   } else {
     const tr = estado.treinador;
     partida = criarPartida({
-      ...base, modo: 'treinador', elenco: tr.elenco, titulares: tr.titulares, estilo: tr.estilo, forca: M.forcaDoTime(tr.elenco, tr.titulares, tr.formacao),
+      ...base, modo: 'treinador', elenco: tr.elenco, titulares: tr.titulares, estilo: tr.estilo, forca: M.forcaDoTime(tr.elenco, tr.titulares, tr.formacao) + M.bonusMoral(tr.moral),
     }, rng);
   }
   partida.jogo = jogo;
+  return base;
+}
+
+// Simular: o jogo acontece todo de uma vez, com as decisões que o próprio jogo tomaria.
+function simularJogo() {
+  montarPartida();
+  for (let n = 0; n < 1000; n += 1) {
+    const e = passo(partida);
+    if (!e) break;
+    if (e.tipo === 'aguardando') responder(partida, melhorOpcao(partida));
+  }
+  fimDaPartida();
+}
+
+function jogar() {
+  abas('painel', true);
+  const base = montarPartida();
+  const { jogo } = partida;
   const [a, b] = [base.casa, base.fora];
   mostrar(`
     <div class="fb-placar" aria-label="Placar">
@@ -356,10 +402,15 @@ function fimDaPartida() {
   const { jogo } = partida;
   const meuId = M.clubeDoUsuario(estado);
   const adv = clube(jogo.casa === meuId ? jogo.fora : jogo.casa);
+  estado.temporada.jogos.push({ i: estado.temporada.indice, casa: jogo.casa, fora: jogo.fora, placar: [res.casa, res.fora], pen: res.penaltisCasa, nota: res.jogou ? res.nota : null });
   M.fecharData(estado, res, rng);
   posJogo = { res, jogo, adv: adv.id };
   if (estado.modo === 'jogador') {
-    M.anotarJogo(estado.jogador, res);
+    const j = estado.jogador;
+    M.anotarJogo(j, res);
+    if (j.lesao > 0) j.lesao -= 1;
+    else if (res.jogou) posJogo.lesao = M.rolarLesao(j, rng);
+    posJogo.evento = M.sortearEvento(res, rng);
   } else {
     const antes = estado.treinador.confianca;
     posJogo.demitido = M.anotarTreinador(estado, res, adv.forca);
@@ -381,6 +432,7 @@ function linhaResultado(res, jogo) {
 }
 
 function telaPosJogo(treinou = null) {
+  abas('painel', true);
   const { res, jogo } = estado.posJogo;
   const titulo = res.venceu ? 'Vitória!' : res.gf === res.gc ? 'Empate.' : 'Derrota.';
   if (estado.modo === 'jogador') {
@@ -388,7 +440,11 @@ function telaPosJogo(treinou = null) {
     const resumo = res.jogou
       ? `<p class="fb-linha-info">Sua nota: <b class="fb-nota">${res.nota.toFixed(1)}</b> · <b>${plural(res.gols, 'gol', 'gols')}</b> · <b>${plural(res.ass, 'assistência', 'assistências')}</b></p>`
       : `<p class="fb-linha-info">Você ficou no banco o jogo inteiro. Treine para ganhar a vaga.</p>`;
-    const treino = treinou
+    const machucado = estado.posJogo.lesao || (j.lesao && !treinou);
+    const treino = machucado && !treinou
+      ? `<p class="fb-linha-info" style="margin-bottom:10px"><b style="color:var(--vermelho)">${estado.posJogo.lesao ? 'Você se machucou no jogo.' : 'Departamento médico.'}</b> Fora de ${plural(j.lesao, 'jogo', 'jogos')}. Nesta semana, só recuperação.</p>
+         <button type="button" class="fb-botao fb-principal fb-largo" data-acao="seguir">Seguir</button>`
+      : treinou
       ? `<p class="fb-linha-info" style="margin-bottom:10px">${treinou.ganho ? `Treino bom: <b>${ATRIBUTOS[treinou.k]} +${treinou.ganho}</b>.` : `${ATRIBUTOS[treinou.k]} não subiu desta vez${j.attrs[treinou.k] >= j.pot[treinou.k] ? ': chegou no seu limite' : ''}.`}</p>
          <button type="button" class="fb-botao fb-principal fb-largo" data-acao="seguir" data-foco>Seguir</button>`
       : `<p class="fb-rotulo">Treino da semana: no que você foca?</p>
@@ -418,8 +474,116 @@ function telaPosJogo(treinou = null) {
   }
 }
 
+// ---------- fora de campo ----------
+function telaEvento(feito = null) {
+  abas('painel', true);
+  const ev = EVENTOS.find((e) => e.id === estado.posJogo.evento);
+  const corpo = feito
+    ? `<p style="font-weight:800;margin-bottom:8px">${esc(feito.texto)}</p>${feito.notas.length ? `<ul class="fb-lista">${feito.notas.map((n) => `<li><b>${esc(n)}</b></li>`).join('')}</ul>` : ''}
+       <button type="button" class="fb-botao fb-principal fb-largo" style="margin-top:14px" data-acao="seguir">Seguir</button>`
+    : `<div class="fb-decisao-opcoes">${ev.opcoes.map((op, i) => `<button type="button" class="fb-escolha" data-evento="${i}"><strong>${esc(op.texto)}</strong></button>`).join('')}</div>`;
+  mostrar(`
+    <p class="fb-sobre">Fora de campo</p>
+    <h2 class="fb-manchete">${esc(ev.texto)}</h2>
+    <div class="fb-cartao">${corpo}</div>
+  `);
+}
+
+// ---------- jogador, elenco e calendário ----------
+function telaJogador() {
+  abas('jogador');
+  const j = estado.jogador;
+  const c = clube(j.clube);
+  const notas = j.notas.length ? j.notas.map((n) => `<span class="fb-nota" style="margin-right:6px">${n.toFixed(1)}</span>`).join('') : '–';
+  mostrar(`
+    ${cartaoJogador(j)}
+    <div class="fb-cartao">
+      ${rotuloClube(j.clube, `${LIGAS[c.liga].nome} · ${j.papel}`)}
+      <div class="fb-numeros" style="grid-template-columns:repeat(3,1fr)">
+        <div><small>Salário</small><b>${M.dinheiro(j.salario)}</b></div>
+        <div><small>Contrato</small><b>${plural(j.contrato, 'temp.', 'temp.')}</b></div>
+        <div><small>Patrimônio</small><b>${M.dinheiro(j.dinheiro)}</b></div>
+      </div>
+      <p class="fb-linha-info" style="margin:10px 0 6px">Moral <b>${j.moral}</b></p>
+      <div class="fb-medidor ${j.moral < 35 ? 'fb-baixo' : ''}"><i style="width:${j.moral}%"></i></div>
+      <p class="fb-linha-info" style="margin-top:12px">Últimas notas: ${notas}</p>
+      ${j.lesao ? `<p class="fb-linha-info" style="margin-top:8px"><b style="color:var(--vermelho)">Lesionado: fora de ${plural(j.lesao, 'jogo', 'jogos')}</b></p>` : ''}
+      ${j.selecao ? `<p class="fb-linha-info" style="margin-top:8px">Seleção: <b>${plural(j.selecao, 'convocação', 'convocações')}</b></p>` : ''}
+    </div>
+  `, false);
+}
+
+function telaElenco() {
+  abas('elenco');
+  const tr = estado.treinador;
+  const ordem = ['gol', 'zag', 'mei', 'ata'];
+  const lista = [...tr.elenco].sort((a, b) => ordem.indexOf(a.pos) - ordem.indexOf(b.pos) || b.ovr - a.ovr);
+  mostrar(`
+    <p class="fb-sobre">${esc(clube(tr.clube).nome)} · ${plural(tr.elenco.length, 'jogador', 'jogadores')}</p>
+    <h2 class="fb-manchete">Elenco</h2>
+    <div class="fb-cartao">
+      <p class="fb-linha-info">Força do time <b>${clube(tr.clube).forca}</b> · moral <b>${tr.moral}</b> · caixa <b>${M.dinheiro(tr.caixa)}</b></p>
+    </div>
+    <div class="fb-cartao fb-rolar">
+      <table class="fb-tabela fb-tabela-elenco"><thead><tr><th>Pos</th><th>Jogador</th><th>Idade</th><th>Nível</th><th>Pot.</th><th>Gols</th></tr></thead><tbody>
+        ${lista.map((a) => `<tr class="${tr.titulares.includes(a.id) ? 'fb-meu' : ''}"><td>${POSICOES[a.pos].curto}</td><td>${esc(a.nome)}</td><td>${a.idade}</td><td>${a.ovr}</td><td>${a.pot}</td><td>${a.gols}</td></tr>`).join('')}
+      </tbody></table>
+      <p class="fb-linha-info" style="margin-top:10px">Em destaque, os titulares.</p>
+    </div>
+    <button type="button" class="fb-botao fb-principal" data-acao="escalacao">Mudar a escalação</button>
+  `, false);
+}
+
+const FASES_COPA = ['Quartas de final', 'Semifinal', 'Final'];
+function telaCalendario() {
+  abas('calendario');
+  const t = estado.temporada;
+  const meu = M.clubeDoUsuario(estado);
+  const liga = clube(meu).liga;
+  const fases = {};
+  const linhas = t.datas.map((d, i) => {
+    const feito = t.jogos.find((g) => g.i === i);
+    let rotulo;
+    let par = null;
+    if (d.tipo === 'liga') {
+      rotulo = `Rodada ${d.rodada + 1}`;
+      par = t.rodadas[liga]?.[d.rodada]?.find(([a, b]) => a === meu || b === meu) ?? null;
+    } else {
+      fases[d.copa] = (fases[d.copa] ?? -1) + 1;
+      rotulo = `${t.copas[d.copa].nome.replace(/ \(.*\)$/, '')} · ${FASES_COPA[fases[d.copa]]}`;
+    }
+    if (feito) par = [feito.casa, feito.fora];
+    let jogo = '';
+    let res = '';
+    if (par) {
+      const [a, b] = par.map(clube);
+      jogo = `${esc(a.sigla)} <span class="fb-x">x</span> ${esc(b.sigla)}`;
+      if (feito) {
+        const [x, y] = feito.placar;
+        const nosso = feito.casa === meu ? x - y : y - x;
+        const pen = feito.pen !== null && feito.pen !== undefined ? ' (pên.)' : '';
+        const marca = nosso > 0 || (nosso === 0 && pen && (feito.pen ? feito.casa : feito.fora) === meu) ? 'V' : nosso === 0 && !pen ? 'E' : 'D';
+        res = `<b>${x} x ${y}</b>${pen} <span class="fb-resultado fb-resultado-${marca}">${marca}</span>`;
+      }
+    } else if (d.tipo === 'copa') {
+      const vivo = t.copas[d.copa].vivos.includes(meu);
+      jogo = i < t.indice || !vivo ? '<span class="fb-apagado">Fora da copa</span>' : '<span class="fb-apagado">Adversário a definir</span>';
+    }
+    const proximo = i === t.indice;
+    return `<tr class="${proximo ? 'fb-meu' : ''}"><td>${i + 1}</td><td>${rotulo}${proximo ? ' · <b>próximo</b>' : ''}</td><td>${jogo}</td><td>${res}</td></tr>`;
+  }).join('');
+  mostrar(`
+    <p class="fb-sobre">Temporada ${estado.ano} · ${esc(clube(meu).nome)}</p>
+    <h2 class="fb-manchete">Calendário</h2>
+    <div class="fb-cartao fb-rolar">
+      <table class="fb-tabela fb-tabela-calendario"><thead><tr><th>#</th><th>Data</th><th>Jogo</th><th>Placar</th></tr></thead><tbody>${linhas}</tbody></table>
+    </div>
+  `, false);
+}
+
 // ---------- tabela e carreira ----------
 function telaTabela() {
+  abas('tabela');
   const meuId = M.clubeDoUsuario(estado);
   const liga = clube(meuId).liga;
   const t = estado.temporada;
@@ -446,6 +610,7 @@ function tabelaHtml(linhas, liga, meuId) {
 }
 
 function telaCarreira(fim = false) {
+  abas(fim ? null : 'carreira');
   const jogador = estado.modo === 'jogador';
   const q = jogador ? estado.jogador : estado.treinador;
   const linhas = q.historico.map((h) => (jogador
@@ -453,7 +618,7 @@ function telaCarreira(fim = false) {
     : `<tr><td>${h.ano}</td><td>${esc(clube(h.clube).nome)}</td><td>${h.posicao}º</td><td>${h.v}-${h.e}-${h.d}</td><td>${h.bateu ? 'Sim' : 'Não'}</td></tr>`)).join('');
   const cab = jogador ? '<th>Ano</th><th>Clube</th><th>Liga</th><th>J</th><th>G</th><th>A</th><th>Nota</th>' : '<th>Ano</th><th>Clube</th><th>Liga</th><th>V-E-D</th><th>Meta</th>';
   const total = jogador
-    ? `${plural(q.total.jogos, 'jogo', 'jogos')}, ${plural(q.total.gols, 'gol', 'gols')} e ${plural(q.total.ass, 'assistência', 'assistências')}. Ganhou ${M.dinheiro(q.dinheiro)}.`
+    ? `${plural(q.total.jogos, 'jogo', 'jogos')}, ${plural(q.total.gols, 'gol', 'gols')} e ${plural(q.total.ass, 'assistência', 'assistências')}. ${q.selecao ? `${plural(q.selecao, 'convocação', 'convocações')} pra Seleção. ` : ''}Ganhou ${M.dinheiro(q.dinheiro)}.`
     : `${plural(q.total.jogos, 'jogo', 'jogos')}: ${q.total.v} vitórias, ${q.total.e} empates e ${q.total.d} derrotas.`;
   mostrar(`
     <p class="fb-sobre">${fim ? 'Fim da carreira' : 'Carreira'}</p>
@@ -472,8 +637,9 @@ function fimDeTemporada() {
   const resumo = M.fecharTemporada(estado, rng);
   estado.fim = { resumo: { ...resumo, tabela: resumo.tabela } };
   if (estado.modo === 'jogador') {
-    const { media } = M.fecharAnoJogador(estado, resumo, rng);
+    const { media, convocado } = M.fecharAnoJogador(estado, resumo, rng);
     estado.fim.media = media;
+    estado.fim.convocado = convocado;
     // Com 38 anos não chega mais proposta: só resta pendurar as chuteiras.
     estado.fim.propostas = estado.jogador.idade >= 38 ? [] : M.propostasJogador(estado, rng);
   } else {
@@ -486,6 +652,7 @@ function fimDeTemporada() {
 }
 
 function telaFim() {
+  abas('painel', true);
   const { resumo } = estado.fim;
   const meuId = resumo.tabela.find((l) => l.id === M.clubeDoUsuario(estado)) ? M.clubeDoUsuario(estado) : null;
   const titulos = resumo.titulos.length ? `<p class="fb-linha-info" style="margin-top:8px">Títulos: <b>${resumo.titulos.map(esc).join(', ')}</b></p>` : '';
@@ -493,7 +660,7 @@ function telaFim() {
   let extra = '';
   if (estado.modo === 'jogador') {
     const h = estado.jogador.historico.at(-1);
-    extra = `<p class="fb-linha-info" style="margin-top:8px">Você: <b>${plural(h.jogos, 'jogo', 'jogos')}</b> <b>${plural(h.gols, 'gol', 'gols')}</b> <b>${plural(h.ass, 'assistência', 'assistências')}</b> nota média <b>${h.nota || '–'}</b></p>`;
+    extra = `<p class="fb-linha-info" style="margin-top:8px">Você: <b>${plural(h.jogos, 'jogo', 'jogos')}</b> <b>${plural(h.gols, 'gol', 'gols')}</b> <b>${plural(h.ass, 'assistência', 'assistências')}</b> nota média <b>${h.nota || '–'}</b></p>${estado.fim.convocado ? '<p class="fb-linha-info" style="margin-top:8px"><b class="fb-verde">Você foi convocado para a Seleção!</b></p>' : ''}`;
   } else {
     const f = estado.fim;
     extra = `<p class="fb-linha-info" style="margin-top:8px">Objetivo (${esc(estado.treinador.historico.at(-1).objetivo)}): <b>${f.bateu ? 'cumprido' : 'não cumprido'}</b></p>
@@ -510,6 +677,7 @@ function telaFim() {
 }
 
 function telaPropostas() {
+  abas('painel', true);
   const j = estado.jogador;
   const props = estado.fim.propostas;
   const pode = j.idade >= 33;
@@ -529,6 +697,7 @@ function telaPropostas() {
 }
 
 function telaMercado() {
+  abas('painel', true);
   const tr = estado.treinador;
   const f = estado.fim;
   mostrar(`
@@ -547,6 +716,7 @@ function telaMercado() {
 }
 
 function telaOfertas(demitido = false) {
+  abas('painel', true);
   const tr = estado.treinador;
   const ofertas = demitido ? estado.ofertasDemissao : estado.fim.ofertas;
   const fora = demitido || estado.fim.demitido;
@@ -625,6 +795,13 @@ app.addEventListener('click', (ev) => {
     telaPosJogo({ k: d.treino, ganho });
     return;
   }
+  if (d.evento !== undefined) {
+    const r = M.escolherEvento(estado.jogador, estado.posJogo.evento, Number(d.evento), rng);
+    estado.posJogo.eventoFeito = true;
+    guardar();
+    telaEvento(r);
+    return;
+  }
   if (d.formacao) { rascunho.formacao = d.formacao; rascunho.titulares = M.escalarMelhores(estado.treinador.elenco, d.formacao); telaEscalacao(); return; }
   if (d.estilo) { rascunho.estilo = d.estilo; telaEscalacao(); return; }
   if (d.assinar !== undefined) {
@@ -664,13 +841,12 @@ app.addEventListener('click', (ev) => {
       telaPainel();
       break;
     }
-    case 'rapido':
-      rapido = !rapido;
-      b.setAttribute('aria-pressed', String(rapido));
-      b.textContent = rapido ? 'Velocidade normal' : 'Mais rápido';
-      break;
+    case 'rapido': mudarVelocidade(!rapido); break;
     case 'pular': pularAte = true; break;
-    case 'seguir': estado.etapa = 'painel'; estado.posJogo = null; telaPainel(); break;
+    case 'seguir':
+      if (estado.modo === 'jogador' && estado.posJogo?.evento && !estado.posJogo.eventoFeito) { telaEvento(); break; }
+      estado.etapa = 'painel'; estado.posJogo = null; telaPainel(); break;
+    case 'simular': simularJogo(); break;
     case 'demitido':
       estado.etapa = 'demitido';
       estado.ofertasDemissao = M.propostasTreinador(estado, rng, true);
@@ -690,4 +866,18 @@ app.addEventListener('click', (ev) => {
   }
 });
 
+// Abas da barra e itens do menu lateral ficam fora do #fb-app: escutam o documento.
+const TELAS_DA_ABA = {
+  painel: () => telaPainel(), jogador: () => telaJogador(), elenco: () => telaElenco(),
+  tabela: () => telaTabela(), calendario: () => telaCalendario(), carreira: () => telaCarreira(),
+};
+document.addEventListener('click', (ev) => {
+  const aba = ev.target.closest('[data-aba]');
+  if (aba && !aba.disabled && estado && TELAS_DA_ABA[aba.dataset.aba]) { rascunho = null; TELAS_DA_ABA[aba.dataset.aba](); return; }
+  const item = ev.target.closest('[data-fb]');
+  if (!item) return;
+  if (item.dataset.fb === 'velocidade') mudarVelocidade(!rapido);
+  if (item.dataset.fb === 'inicio') { partida = null; telaInicio(); }
+});
+mudarVelocidade(rapido);
 telaInicio();

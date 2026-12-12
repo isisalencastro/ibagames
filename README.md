@@ -39,6 +39,13 @@ A arquitetura atual segue o padrão **multi-page app (MPA) estática**:
 2. A pessoa abre `jogos/truco.html` ou `jogos/futebol.html`.
 3. A interação é processada no navegador (sem API externa obrigatória).
 
+### Páginas de jogo em tela inteira
+
+As páginas em `jogos/` usam a casca de app (`body.pagina-app`): o jogo ocupa a aba inteira, sem o cabeçalho e o
+rodapé do site. A barra do topo volta para a página inicial, liga a tela cheia e abre o menu lateral; as abas de seção
+ficam ao lado da barra no computador e embaixo no celular. O comportamento está em `js/common/app.js` (carregado pelo
+`main.js`); itens do menu marcados com `data-fica` não fecham o menu ao serem tocados.
+
 ### Princípios arquiteturais
 
 - **Progressive enhancement**: conteúdo principal deve funcionar mesmo com JS mínimo.
@@ -53,7 +60,7 @@ A arquitetura atual segue o padrão **multi-page app (MPA) estática**:
 | Jogo | Página | Módulo JS | Dados |
 | --- | --- | --- | --- |
 | Truco gaúcho | `jogos/truco.html` | `js/truco.js` e `js/truco/` | regras em `docs/truco.md` |
-| Camisa 10 (futebol) | `jogos/futebol.html` | `js/futebol.js` e `js/futebol/` | clubes e lances em `js/futebol/dados.js` |
+| Camisa 10 (futebol) | `jogos/futebol.html` | `js/futebol.js` e `js/futebol/` | clubes reais de 2027, lances e eventos em `js/futebol/dados.js`; escudos em `assets/escudos/` (`node scripts/escudos.mjs`) |
 
 ## Identidade visual
 

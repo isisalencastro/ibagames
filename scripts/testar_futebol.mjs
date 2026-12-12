@@ -2,7 +2,10 @@
 // Uso: node scripts/testar_futebol.mjs [carreiras]
 import assert from 'node:assert/strict';
 import * as M from '../js/futebol/motor.js';
-import { criarPartida, passo, responder, resultado } from '../js/futebol/partida.js';
+import {
+  criarPartida, melhorOpcao, passo, responder, resultado,
+} from '../js/futebol/partida.js';
+import { EVENTOS } from '../js/futebol/dados.js';
 
 const N = Number(process.argv[2] ?? 20);
 function semente(s) {
@@ -20,13 +23,13 @@ function jogarAte(p, rng) {
     if (e.tipo === 'aguardando') { assert.ok(p.pendente); continue; }
     if (e.tipo === 'decisao') {
       assert.ok(e.opcoes.length >= 1 && e.opcoes.length <= 5, 'decisão sem opções');
-      responder(p, Math.floor(rng() * e.opcoes.length));
+      responder(p, rng() < 0.5 ? melhorOpcao(p) : Math.floor(rng() * e.opcoes.length));
     }
   }
   return resultado(p);
 }
 
-const est = { gols: 0, jogos: 0, empates: 0, notas: [], nivelFinal: [], ligasFinais: {}, demissoes: 0, titulosT: 0 };
+const est = { lesoes: 0, eventos: 0, convocacoes: 0, gols: 0, jogos: 0, empates: 0, notas: [], nivelFinal: [], ligasFinais: {}, demissoes: 0, titulosT: 0 };
 
 for (let c = 0; c < N; c += 1) {
   const rng = semente(1000 + c);
@@ -40,18 +43,27 @@ for (let c = 0; c < N; c += 1) {
       if (jogo) {
         const { clubes } = e.mundo;
         const meu = clubes[e.jogador.clube];
-        const titular = rng() < M.chanceDeTitular(e.jogador, meu);
-        const entra = titular ? 0 : (rng() < 0.65 ? 60 : null);
+        const titular = !e.jogador.lesao && rng() < M.chanceDeTitular(e.jogador, meu);
+        const entra = e.jogador.lesao ? null : titular ? 0 : (rng() < 0.65 ? 60 : null);
         const p = criarPartida({
           casa: clubes[jogo.casa], fora: clubes[jogo.fora], lado: jogo.casa === meu.id ? 'casa' : 'fora', modo: 'jogador',
-          mataMata: jogo.mataMata, liga: meu.liga, jogador: { nome: 'Teste', pos, attrs: e.jogador.attrs }, entra,
+          mataMata: jogo.mataMata, liga: meu.liga, jogador: { nome: 'Teste', pos, attrs: e.jogador.attrs, moral: e.jogador.moral, formaExtra: e.jogador.formaExtra }, entra,
         }, rng);
         res = jogarAte(p, rng);
         assert.ok(Number.isInteger(res.casa) && Number.isInteger(res.fora));
         if (jogo.mataMata && res.casa === res.fora) assert.notEqual(res.penaltisCasa, null);
         est.gols += res.casa + res.fora; est.jogos += 1; if (res.casa === res.fora) est.empates += 1;
         M.anotarJogo(e.jogador, res);
+        if (e.jogador.lesao > 0) e.jogador.lesao -= 1; else if (res.jogou && M.rolarLesao(e.jogador, rng)) est.lesoes += 1;
         if (res.jogou) est.notas.push(res.nota);
+        const ev = M.sortearEvento(res, rng);
+        if (ev) {
+          const n = EVENTOS.find((x) => x.id === ev).opcoes.length;
+          const r = M.escolherEvento(e.jogador, ev, Math.floor(rng() * n), rng);
+          assert.ok(r.texto);
+          est.eventos += 1;
+        }
+        assert.ok(e.jogador.moral >= 0 && e.jogador.moral <= 100);
         M.treinar(e.jogador, M.atributosDe(pos)[Math.floor(rng() * 4)], rng);
       }
       M.fecharData(e, res, rng);
@@ -60,7 +72,7 @@ for (let c = 0; c < N; c += 1) {
     assert.equal(resumo.tabela.length, 10);
     assert.equal(e.mundo.ligas['br-a'].length, 10);
     assert.equal(e.mundo.ligas['br-b'].length, 10);
-    M.fecharAnoJogador(e, resumo, rng);
+    if (M.fecharAnoJogador(e, resumo, rng).convocado) est.convocacoes += 1;
     const props = M.propostasJogador(e, rng);
     assert.ok(props.length >= 1);
     M.assinar(e.jogador, props[Math.floor(rng() * props.length)], e.mundo.clubes);
@@ -88,7 +100,7 @@ for (let c = 0; c < N; c += 1) {
         const p = criarPartida({
           casa: clubes[jogo.casa], fora: clubes[jogo.fora], lado, modo: 'treinador', mataMata: jogo.mataMata,
           liga: clubes[tr.clube].liga, elenco: tr.elenco, titulares: tr.titulares, estilo: tr.estilo,
-          forca: M.forcaDoTime(tr.elenco, tr.titulares, tr.formacao),
+          forca: M.forcaDoTime(tr.elenco, tr.titulares, tr.formacao) + M.bonusMoral(tr.moral),
         }, rng);
         res = jogarAte(p, rng);
         const adv = clubes[lado === 'casa' ? jogo.fora : jogo.casa];
@@ -118,4 +130,5 @@ console.log(`${N} carreiras de jogador (14 anos) e ${N} de treinador (8 anos): o
 console.log(`gols por jogo ${(est.gols / est.jogos).toFixed(2)}, empates ${Math.round((est.empates / est.jogos) * 100)}%`);
 console.log(`nota média ${media(est.notas).toFixed(2)}, nível final médio ${media(est.nivelFinal).toFixed(1)}`);
 console.log('liga no fim da carreira:', est.ligasFinais);
+console.log(`lesões ${est.lesoes}, eventos ${est.eventos}, convocações ${est.convocacoes}`);
 console.log(`demissões ${est.demissoes}, títulos de treinador ${est.titulosT}`);

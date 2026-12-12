@@ -2,7 +2,7 @@
 // e para quando é a vez de quem joga decidir. Lógica pura, sem tela.
 import { ESTILOS, LANCES, NARRACAO, POSICOES } from './dados.js';
 import {
-  entre, limitar, nomeAleatorio, sortear, venceNosPenaltis,
+  entre, limitar, MANDO, nomeAleatorio, sortear, venceNosPenaltis,
 } from './motor.js';
 
 const PASSO = 3;
@@ -15,6 +15,7 @@ export function criarPartida(cfg, rng = Math.random) {
   const u = cfg.lado === 'casa' ? 0 : 1;
   const forca = [cfg.casa.forca, cfg.fora.forca];
   if (cfg.modo === 'treinador') forca[u] = cfg.forca;
+  forca[0] += MANDO; // mando de campo
   const p = {
     cfg, rng, u, o: 1 - u, forca, min: 0, gols: [0, 0], fila: [], pendente: null, fim: false,
     estilo: cfg.estilo ?? 'equilibrado', nomes: [cfg.casa.nome, cfg.fora.nome], siglas: [cfg.casa.sigla, cfg.fora.sigla],
@@ -109,7 +110,9 @@ function resolverLance(p, i) {
   const { jogador } = p.cfg;
   const media = op.attrs.reduce((s, k) => s + (jogador.attrs[k] ?? 40), 0) / op.attrs.length;
   // Atributo 68 é a média: abaixo disso a jogada fica mais difícil, acima, mais fácil.
-  const chance = limitar(op.base + (media - 68) * 0.014 + (p.forca[p.u] - p.forca[p.o]) * 0.004, 0.05, 0.93);
+  // Moral e forma do dia também pesam um pouco.
+  const animo = ((jogador.moral ?? 60) - 60) * 0.002 + (jogador.formaExtra ?? 0) * 0.004;
+  const chance = limitar(op.base + (media - 68) * 0.014 + (p.forca[p.u] - p.forca[p.o]) * 0.004 + animo, 0.05, 0.93);
   const ok = p.rng() < chance;
   const vars = { nome: jogador.nome, comp: nomeAleatorio(p.cfg.liga, p.rng).split(' ')[0] };
   p.pendente = null;
@@ -320,4 +323,20 @@ export function resultado(p) {
     jogou, nota: p.j?.nota ?? null, gols: p.j?.gols ?? 0, ass: p.j?.ass ?? 0, autores: p.autores,
     venceu: p.gols[p.u] > p.gols[p.o] || (p.penaltisCasa !== null && (p.penaltisCasa ? 0 : 1) === p.u),
   };
+}
+
+// Para o "Simular jogo": escolhe sozinho a opção que o próprio jogador faria melhor.
+export function melhorOpcao(p) {
+  const pend = p.pendente;
+  if (!pend) return 0;
+  if (pend.tipo === 'lance') {
+    const { jogador } = p.cfg;
+    const notas = LANCES[pend.id].opcoes.map((op) => op.base + (op.attrs.reduce((s, k) => s + (jogador.attrs[k] ?? 40), 0) / op.attrs.length - 68) * 0.014 + (op.efeito === 'gol' ? 0.05 : 0));
+    return notas.indexOf(Math.max(...notas));
+  }
+  if (pend.tipo === 'tatica') {
+    const i = pend.opcoes.findIndex((o) => o.acao.sai);
+    return i >= 0 ? i : 0;
+  }
+  return 0;
 }

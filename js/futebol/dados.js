@@ -1,5 +1,5 @@
 // Dados do Camisa 10: ligas, clubes, nomes e os lances em que quem joga decide.
-// Todos os clubes são inventados. Nenhum nome, escudo ou cor de clube real.
+// Clubes reais da temporada 2027. Os jogadores dos elencos são inventados.
 
 export const LIGAS = {
   'br-b': { nome: 'Série B', pais: 'Brasil', continente: 'am', nivel: 1 },
@@ -18,92 +18,95 @@ export const COPAS = {
 };
 
 // [nome, sigla, cor principal, cor secundária, força]
-const C = (liga, lista) => lista.map(([nome, sigla, cor1, cor2, forca]) => ({ id: `${liga}-${sigla.toLowerCase()}`, liga, nome, sigla, cor1, cor2, forca }));
+// O id é o nome sem acento: não muda quando o clube sobe ou cai, e é o nome do arquivo do escudo.
+const slug = (nome) => nome.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const C = (liga, lista) => lista.map(([nome, sigla, cor1, cor2, forca]) => ({ id: slug(nome), liga, nome, sigla, cor1, cor2, forca }));
 
+// Composição de 2027: Série A e Série B conforme a CBF fechou em 2/12/2026 (dez clubes de cada).
 export const CLUBES = [
   ...C('br-b', [
-    ['Capivara FC', 'CAP', '#2F7D4F', '#F6B73C', 47],
-    ['Atlético Ventania', 'VEN', '#6A4FB3', '#FFFFFF', 49],
-    ['União do Vale', 'UNI', '#185CB6', '#FFFFFF', 51],
-    ['Ferroviário Central', 'FER', '#B8371F', '#1D1B2C', 52],
-    ['Real Mangue', 'MAN', '#0F8A8A', '#FFFFFF', 53],
-    ['Pampa FC', 'PAM', '#1D1B2C', '#F6B73C', 54],
-    ['Sertão AC', 'SER', '#C46A1A', '#FFFFFF', 55],
-    ['Ipê EC', 'IPE', '#E0B21A', '#1D1B2C', 57],
-    ['Maré Alta FC', 'MAR', '#1E6FB8', '#9CC3F5', 58],
-    ['Mineiros da Serra', 'MIN', '#3A3A3A', '#FFFFFF', 60],
+    ['Náutico', 'NAU', '#E30613', '#FFFFFF', 48],
+    ['Cuiabá', 'CUI', '#006B3F', '#FFD100', 50],
+    ['Criciúma', 'CRI', '#FFD100', '#111111', 51],
+    ['Remo', 'REM', '#002E6D', '#FFFFFF', 52],
+    ['Chapecoense', 'CHA', '#00843D', '#FFFFFF', 53],
+    ['Goiás', 'GOI', '#00873E', '#FFFFFF', 55],
+    ['Ceará', 'CEA', '#111111', '#FFFFFF', 57],
+    ['Sport', 'SPT', '#D10A11', '#111111', 57],
+    ['Internacional', 'INT', '#E5050F', '#FFFFFF', 63],
+    ['Botafogo', 'BOT', '#111111', '#FFFFFF', 64],
   ]),
   ...C('br-a', [
-    ['Bandeirante EC', 'BAN', '#7A1F2B', '#FFFFFF', 61],
-    ['Tropical AC', 'TRP', '#16A34A', '#FDE047', 63],
-    ['Nacional Ribeirinho', 'RIB', '#0E7490', '#FFFFFF', 64],
-    ['Corsários FC', 'CRS', '#111827', '#FFFFFF', 66],
-    ['Esporte Clube Litoral', 'LIT', '#2563EB', '#FACC15', 67],
-    ['Atlético Cerrado', 'CER', '#B45309', '#1D1B2C', 69],
-    ['Imperial do Sul', 'IMP', '#1E3A8A', '#FFFFFF', 70],
-    ['Sport Aurora', 'AUR', '#DC2626', '#111827', 72],
-    ['Leões do Planalto', 'LEO', '#15803D', '#FFFFFF', 74],
-    ['Trovão FC', 'TRO', '#B91C1C', '#FFFFFF', 76],
+    ['Vasco', 'VAS', '#111111', '#FFFFFF', 67],
+    ['Bahia', 'BAH', '#0057A8', '#E30613', 68],
+    ['Grêmio', 'GRE', '#0D80BF', '#111111', 68],
+    ['Corinthians', 'COR', '#F4F4F4', '#111111', 69],
+    ['São Paulo', 'SAO', '#F4F4F4', '#D2122E', 70],
+    ['Atlético-MG', 'CAM', '#111111', '#FFFFFF', 71],
+    ['Fluminense', 'FLU', '#7A0026', '#00613C', 72],
+    ['Cruzeiro', 'CRU', '#0033A0', '#FFFFFF', 74],
+    ['Palmeiras', 'PAL', '#006437', '#FFFFFF', 77],
+    ['Flamengo', 'FLA', '#C8102E', '#111111', 78],
   ]),
   ...C('ar', [
-    ['Rosales FC', 'ROS', '#BE185D', '#FFFFFF', 60],
-    ['Club Atlético Pingüino', 'PIN', '#0F172A', '#E2E8F0', 62],
-    ['Juventud Riojana', 'RIO', '#65A30D', '#FFFFFF', 63],
-    ['Ferro Patagonia', 'PAT', '#0369A1', '#FFFFFF', 65],
-    ['Defensores del Plata', 'PLA', '#94A3B8', '#1E3A8A', 66],
-    ['Sportivo Tango', 'TAN', '#9F1239', '#FDE68A', 68],
-    ['Unión Andina', 'AND', '#1D4ED8', '#FACC15', 70],
-    ['Estrella Austral', 'AUS', '#38BDF8', '#FFFFFF', 71],
-    ['Club Atlético Malbec', 'MAL', '#581C87', '#FFFFFF', 73],
-    ['Deportivo Pampero', 'PMP', '#1D1B2C', '#38BDF8', 75],
+    ['San Lorenzo', 'SLO', '#002B5C', '#C8102E', 66],
+    ['Lanús', 'LAN', '#7A0026', '#FFFFFF', 67],
+    ['Talleres', 'TAL', '#0B2341', '#FFFFFF', 68],
+    ['Rosario Central', 'ROS', '#002F6C', '#FDD000', 68],
+    ['Independiente', 'IND', '#D50032', '#FFFFFF', 69],
+    ['Vélez Sarsfield', 'VEL', '#F4F4F4', '#0033A0', 70],
+    ['Estudiantes', 'EST', '#E30613', '#FFFFFF', 71],
+    ['Racing', 'RAC', '#6CACE4', '#FFFFFF', 73],
+    ['Boca Juniors', 'BOC', '#003C82', '#FDB913', 75],
+    ['River Plate', 'RIV', '#F4F4F4', '#E30613', 76],
   ]),
   ...C('pt', [
-    ['Atlético Galo', 'GAL', '#1D1B2C', '#DC2626', 64],
-    ['Gaivotas FC', 'GAI', '#E2E8F0', '#0369A1', 66],
-    ['Desportivo Minho', 'MNH', '#15803D', '#FFFFFF', 67],
-    ['Clube Naval', 'NAV', '#1E3A8A', '#E2E8F0', 69],
-    ['União Algarvia', 'ALG', '#EA580C', '#FFFFFF', 70],
-    ['Estrela Lusitana', 'LUS', '#B91C1C', '#16A34A', 72],
-    ['Vitória do Tejo', 'TEJ', '#7C3AED', '#FFFFFF', 74],
-    ['FC Caravela', 'CAR', '#0F766E', '#FDE047', 76],
-    ['Académica do Douro', 'DOU', '#111827', '#FFFFFF', 78],
-    ['Sporting Atlântico', 'ATL', '#2563EB', '#FFFFFF', 80],
+    ['Estoril', 'EST', '#FFD100', '#003A8C', 65],
+    ['Moreirense', 'MOR', '#00843D', '#FFFFFF', 65],
+    ['Santa Clara', 'SCL', '#E30613', '#FFFFFF', 66],
+    ['Gil Vicente', 'GIL', '#E30613', '#002D72', 67],
+    ['Famalicão', 'FAM', '#002D72', '#FFFFFF', 68],
+    ['Vitória SC', 'VSC', '#F4F4F4', '#111111', 70],
+    ['Braga', 'BRA', '#E30613', '#FFFFFF', 75],
+    ['Porto', 'POR', '#003A8C', '#FFFFFF', 80],
+    ['Benfica', 'BEN', '#E20613', '#FFFFFF', 80],
+    ['Sporting', 'SCP', '#00843D', '#FFFFFF', 81],
   ]),
   ...C('it', [
-    ['Stella Alpina', 'ALP', '#E2E8F0', '#15803D', 69],
-    ['Calcio Etna', 'ETN', '#B91C1C', '#1D1B2C', 71],
-    ['Pro Adriatico', 'ADR', '#0EA5E9', '#FFFFFF', 72],
-    ['Real Sicilia', 'SIC', '#F59E0B', '#B91C1C', 74],
-    ['FC Dolomiti', 'DOL', '#475569', '#FFFFFF', 75],
-    ['Unione Toscana', 'TOS', '#7E22CE', '#FFFFFF', 77],
-    ['Sporting Tirreno', 'TIR', '#1D4ED8', '#1D1B2C', 79],
-    ['Virtus Aurelia', 'AUE', '#991B1B', '#FACC15', 81],
-    ['AC Laguna', 'LAG', '#111827', '#3B82F6', 83],
-    ['Atletico Vesuvio', 'VES', '#38BDF8', '#FFFFFF', 86],
+    ['Fiorentina', 'FIO', '#482E92', '#FFFFFF', 76],
+    ['Lazio', 'LAZ', '#87D8F7', '#0B2341', 78],
+    ['Bologna', 'BOL', '#A21C26', '#1A2F48', 78],
+    ['Como', 'COM', '#1C4B9C', '#FFFFFF', 79],
+    ['Roma', 'ROM', '#8E1F2F', '#F0BC42', 81],
+    ['Atalanta', 'ATA', '#1E71B8', '#111111', 81],
+    ['Juventus', 'JUV', '#111111', '#FFFFFF', 83],
+    ['Milan', 'MIL', '#FB090B', '#111111', 83],
+    ['Napoli', 'NAP', '#12A0D7', '#FFFFFF', 85],
+    ['Inter', 'INT', '#0068A8', '#111111', 86],
   ]),
   ...C('es', [
-    ['Galicia Atlántica', 'GLC', '#38BDF8', '#FFFFFF', 70],
-    ['Racing Aragón', 'ARA', '#FDE047', '#B91C1C', 72],
-    ['Sporting Meseta', 'MES', '#A16207', '#FFFFFF', 73],
-    ['CF Mediterráneo', 'MED', '#1D4ED8', '#FFFFFF', 75],
-    ['Club Toro Bravo', 'TOR', '#7F1D1D', '#FFFFFF', 77],
-    ['Unión Andaluz', 'ADZ', '#15803D', '#FFFFFF', 79],
-    ['Deportivo Faro', 'FAR', '#1E3A8A', '#F59E0B', 81],
-    ['Ciudad Dorada CF', 'DOR', '#CA8A04', '#111827', 83],
-    ['Atlético Sierra', 'SIE', '#DC2626', '#FFFFFF', 85],
-    ['Real Armada', 'ARM', '#F8FAFC', '#6D28D9', 88],
+    ['Valencia', 'VAL', '#F4F4F4', '#F18E00', 75],
+    ['Sevilla', 'SEV', '#F4F4F4', '#D71920', 76],
+    ['Celta', 'CEL', '#8AC3EE', '#E30613', 76],
+    ['Real Sociedad', 'RSO', '#0067B1', '#FFFFFF', 78],
+    ['Real Betis', 'BET', '#00954C', '#FFFFFF', 79],
+    ['Villarreal', 'VIL', '#FFE667', '#005187', 81],
+    ['Athletic Club', 'ATH', '#EE2523', '#FFFFFF', 81],
+    ['Atlético de Madrid', 'ATM', '#CB3524', '#FFFFFF', 85],
+    ['Barcelona', 'BAR', '#A50044', '#004D98', 89],
+    ['Real Madrid', 'RMA', '#F4F4F4', '#00529F', 89],
   ]),
   ...C('en', [
-    ['Thornbury Forest', 'THO', '#166534', '#FFFFFF', 71],
-    ['Ironside Town', 'IRO', '#334155', '#F59E0B', 72],
-    ['Westvale Albion', 'WES', '#1D4ED8', '#FFFFFF', 74],
-    ['Ashford Rovers', 'ASH', '#0F172A', '#FFFFFF', 76],
-    ['Blackmoor Wanderers', 'BLA', '#F97316', '#111827', 78],
-    ['Riverside FC', 'RIV', '#0EA5E9', '#1E3A8A', 80],
-    ['Harborough Athletic', 'HAR', '#7C2D12', '#38BDF8', 82],
-    ['Northgate FC', 'NOR', '#DC2626', '#FFFFFF', 84],
-    ['Redcliffe City', 'RED', '#7DD3FC', '#FFFFFF', 86],
-    ['Kingsbridge United', 'KIN', '#B91C1C', '#FDE047', 89],
+    ['Nottingham Forest', 'NFO', '#DD0000', '#FFFFFF', 79],
+    ['Brighton', 'BHA', '#0057B8', '#FFFFFF', 80],
+    ['Aston Villa', 'AVL', '#670E36', '#95BFE5', 82],
+    ['Tottenham', 'TOT', '#F4F4F4', '#132257', 82],
+    ['Manchester United', 'MUN', '#DA291C', '#FBE122', 83],
+    ['Newcastle', 'NEW', '#241F20', '#FFFFFF', 83],
+    ['Chelsea', 'CHE', '#034694', '#FFFFFF', 86],
+    ['Liverpool', 'LIV', '#C8102E', '#FFFFFF', 88],
+    ['Manchester City', 'MCI', '#6CABDD', '#FFFFFF', 88],
+    ['Arsenal', 'ARS', '#EF0107', '#FFFFFF', 89],
   ]),
 ];
 
@@ -265,3 +268,60 @@ export const NARRACAO = {
     'Gol do {a}! Chute de fora da área no ângulo.',
   ],
 };
+
+// ---------- fora de campo (modo jogador) ----------
+// Entre um jogo e outro, às vezes acontece alguma coisa. Cada opção mexe em moral, fama, forma, dinheiro ou atributo.
+// quando: 'sempre', 'derrota' ou 'vitoria'. efeito: { moral, fama, forma, dinheiro (mil), treino, lesao, sorte: [chance, efeito] }
+export const EVENTOS = [
+  {
+    id: 'entrevista', quando: 'sempre', texto: 'Na saída do vestiário, os repórteres querem falar com você.',
+    opcoes: [
+      { texto: 'Elogiar o grupo', efeito: { moral: 4, fama: 1 }, fim: 'O vestiário gostou. O grupo está fechado com você.' },
+      { texto: 'Dizer que merece mais minutos', efeito: { fama: 3, sorte: [0.5, { titular: 1 }, { moral: -6 }] }, fim: 'A frase rodou as redes.' },
+      { texto: 'Passar reto', efeito: {}, fim: 'Sem polêmica, sem manchete.' },
+    ],
+  },
+  {
+    id: 'festa', quando: 'sempre', texto: 'Uns amigos chamam pra uma festa na véspera do próximo jogo.',
+    opcoes: [
+      { texto: 'Ir só um pouquinho', efeito: { moral: 6, sorte: [0.45, { forma: -12, fama: -3 }, {}] }, fim: 'A noite foi longa.' },
+      { texto: 'Ficar em casa e dormir cedo', efeito: { forma: 4 }, fim: 'Corpo descansado pro próximo jogo.' },
+    ],
+  },
+  {
+    id: 'empresario', quando: 'sempre', texto: 'Um empresário oferece um contrato de imagem com uma marca de chuteira.',
+    opcoes: [
+      { texto: 'Aceitar', efeito: { dinheiro: 'salario2', fama: 2 }, fim: 'Seu rosto vai estar nas vitrines.' },
+      { texto: 'Recusar e focar no futebol', efeito: { moral: 3 }, fim: 'Cabeça só no campo.' },
+    ],
+  },
+  {
+    id: 'extra', quando: 'sempre', texto: 'Depois do treino, o preparador físico topa ficar mais uma hora com você.',
+    opcoes: [
+      { texto: 'Ficar e treinar mais', efeito: { treino: 1, sorte: [0.15, { lesao: 1 }, {}] }, fim: 'Treino puxado.' },
+      { texto: 'Ir pra casa descansar', efeito: { forma: 2 }, fim: 'Recuperação também é treino.' },
+    ],
+  },
+  {
+    id: 'torcida', quando: 'derrota', texto: 'Depois da derrota, a torcida protesta no portão do CT.',
+    opcoes: [
+      { texto: 'Ir conversar com eles', efeito: { fama: 2, sorte: [0.6, { moral: 4 }, { moral: -5 }] }, fim: 'A conversa foi tensa.' },
+      { texto: 'Responder nas redes', efeito: { fama: -4, moral: 3 }, fim: 'Virou polêmica.' },
+      { texto: 'Não dizer nada', efeito: { moral: -2 }, fim: 'O protesto passou.' },
+    ],
+  },
+  {
+    id: 'base', quando: 'vitoria', texto: 'Um garoto da base pede pra treinar finalização com você.',
+    opcoes: [
+      { texto: 'Ajudar o garoto', efeito: { moral: 5, fama: 1 }, fim: 'O garoto não para de falar de você.' },
+      { texto: 'Dizer que hoje não dá', efeito: {}, fim: 'Fica pra próxima.' },
+    ],
+  },
+  {
+    id: 'comemoracao', quando: 'vitoria', texto: 'O time quer que você puxe a comemoração no vestiário.',
+    opcoes: [
+      { texto: 'Puxar o samba', efeito: { moral: 6 }, fim: 'Vestiário em festa.' },
+      { texto: 'Comemorar quieto', efeito: { moral: 1 }, fim: 'Cada um do seu jeito.' },
+    ],
+  },
+];
