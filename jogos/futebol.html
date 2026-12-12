@@ -28,7 +28,22 @@
       try { if (localStorage.getItem('gametools:theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) { /* armazenamento bloqueado: fica o claro */ }
     </script>
     <link rel="stylesheet" href="../styles.css?v=20261212b" />
-    <link rel="stylesheet" href="../futebol.css?v=20261212b" />
+    <link rel="stylesheet" href="../futebol.css?v=20261212d" />
+    <!-- Pede todos os módulos do jogo de uma vez: sem isto o navegador só descobre cada arquivo
+         depois de baixar o anterior, e a tela de carregamento fica segundos a mais. -->
+    <link rel="modulepreload" href="../js/futebol.js?v=20261212d" />
+    <link rel="modulepreload" href="../js/futebol/motor.js" />
+    <link rel="modulepreload" href="../js/futebol/dados.js" />
+    <link rel="modulepreload" href="../js/futebol/partida.js" />
+    <link rel="modulepreload" href="../js/futebol/escudos.js" />
+    <link rel="modulepreload" href="../js/futebol/lance.js" />
+    <link rel="modulepreload" href="../js/futebol/lance-tela.js" />
+    <link rel="modulepreload" href="../js/main.js?v=20261212b" />
+    <link rel="modulepreload" href="../js/common/app.js" />
+    <link rel="modulepreload" href="../js/common/theme.js" />
+    <link rel="modulepreload" href="../js/common/mobile-menu.js" />
+    <link rel="modulepreload" href="../js/common/motion.js" />
+    <link rel="preload" href="../assets/fonts/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body class="pagina-app">
     <a class="skip-link" href="#conteudo-principal">Pular para o jogo</a>
@@ -49,7 +64,17 @@
       <main class="app-palco" id="conteudo-principal">
         <section class="jogo-principal" aria-label="Camisa 10">
           <div class="fb-app" id="fb-app" aria-live="polite">
-            <p class="fb-carregando">Abrindo o vestiário…</p>
+            <div class="fb-carregando" role="status" aria-label="Carregando o jogo">
+              <div class="fb-carregando-campo" aria-hidden="true"><i></i></div>
+              <div class="fb-carregando-bola" aria-hidden="true">
+                <svg viewBox="-44 -44 88 88"><circle r="40" fill="#fff" stroke="#1d1b2c" stroke-width="6"/><path d="M0-15 14-5 9 12H-9L-14-5Z" fill="#1d1b2c"/><path d="M0-15V-38M14-5 36-12M9 12 22 32M-9 12-22 32M-14-5-36-12" stroke="#1d1b2c" stroke-width="5"/></svg>
+              </div>
+              <div class="fb-carregando-sombra" aria-hidden="true"></div>
+              <p class="fb-carregando-marca">Camisa 10</p>
+              <p class="fb-carregando-frases" aria-hidden="true"><span>Abrindo o vestiário…</span><span>Calibrando as chuteiras…</span><span>Chamando os titulares…</span></p>
+              <div class="fb-carregando-barra" aria-hidden="true"><i></i></div>
+              <p class="fb-carregando-lento">Está demorando? <a href="">Recarregue a página</a>.</p>
+            </div>
           </div>
         </section>
       </main>
@@ -63,6 +88,7 @@
       </div>
       <section class="app-menu-grupo">
         <h2>Neste jogo</h2>
+            <button type="button" class="app-menu-item" data-fb="lances" data-fica aria-pressed="true">Jogar os lances em campo</button>
             <button type="button" class="app-menu-item" data-fb="velocidade" data-fica aria-pressed="false">Partida mais rápida</button>
             <button type="button" class="app-menu-item" data-fb="inicio">Trocar de carreira</button>
       </section>
@@ -100,7 +126,7 @@
     </aside>
 
     <script type="module" src="../js/main.js?v=20261212b"></script>
-    <script type="module" src="../js/futebol.js?v=20261212b"></script>
+    <script type="module" src="../js/futebol.js?v=20261212d"></script>
     <noscript>
     <p style="max-width:40rem;margin:1rem auto;padding:1rem;border:1px solid #D0D5DD;border-radius:8px">
       Este jogo precisa de JavaScript ligado para rolar a bola. Ligue o JavaScript neste

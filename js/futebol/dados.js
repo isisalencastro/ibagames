@@ -272,6 +272,20 @@ export const NARRACAO = {
 // ---------- fora de campo (modo jogador) ----------
 // Entre um jogo e outro, às vezes acontece alguma coisa. Cada opção mexe em moral, fama, forma, dinheiro ou atributo.
 // quando: 'sempre', 'derrota' ou 'vitoria'. efeito: { moral, fama, forma, dinheiro (mil), treino, lesao, sorte: [chance, efeito] }
+// Bens da vida fora de campo (aba Jogador). Preço em mil reais. Efeitos que duram:
+// moral: puxa a moral de cada semana pra cima; energia: recupera mais por semana; lesao: corta a chance de lesão.
+// Efeitos de uma vez: fama, torcida.
+export const BENS = [
+  { id: 'videogame', nome: 'Videogame novo', preco: 6, moral: 2, texto: 'Pra desligar a cabeça depois do treino.' },
+  { id: 'nutricionista', nome: 'Nutricionista', preco: 45, energia: 4, texto: 'Comida certa, perna inteira no fim do jogo.' },
+  { id: 'carro', nome: 'Carro esportivo', preco: 260, moral: 4, fama: 3, texto: 'Chega no treino e todo mundo olha.' },
+  { id: 'fisio', nome: 'Fisioterapeuta particular', preco: 420, energia: 5, lesao: 0.45, texto: 'Menos lesão e recuperação mais rápida.' },
+  { id: 'apartamento', nome: 'Apartamento perto do CT', preco: 1200, moral: 5, energia: 3, texto: 'Menos trânsito, mais descanso.' },
+  { id: 'instituto', nome: 'Instituto na sua cidade', preco: 1800, torcida: 15, fama: 6, texto: 'Escolinha de futebol para a criançada do bairro.' },
+  { id: 'casa', nome: 'Casa com piscina', preco: 4500, moral: 8, texto: 'A família toda junta.' },
+  { id: 'jatinho', nome: 'Jatinho', preco: 22000, moral: 6, fama: 10, energia: 4, texto: 'Viagem de jogo sem cansaço.' },
+];
+
 export const EVENTOS = [
   {
     id: 'entrevista', quando: 'sempre', texto: 'Na saída do vestiário, os repórteres querem falar com você.',

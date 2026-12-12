@@ -226,4 +226,37 @@ for (const [a, b, fa, fb] of [
   for (let g = 0; g < N; g += 1) v += partida([fa, fb], 12, s, g % 2).vencedor === 0;
   console.log(`medida ${a} vence ${b} em ${Math.round((100 * v) / N)}% de ${N} partidas`);
 }
+
+// ---------- truco em equipe (duplas e trios): a máquina joga partidas inteiras sozinha ----------
+{
+  const T = await import('../js/truco/equipes.js');
+  for (const n of [4, 6]) {
+    let vitorias = [0, 0]; let maos = 0; let flores = 0; let envidos = 0; let truco = 0;
+    for (let p = 0; p < 150; p += 1) {
+      let seed = p * 7919 + n;
+      const sorteio = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+      let e = T.novaPartidaEquipes({ n, alvo: 12, mao: p % n, sorteio });
+      for (let passos = 0; passos < 5000 && e.fase !== 'fim_partida'; passos += 1) {
+        if (e.fase === 'fim_mao') { e = T.proximaMaoEquipes(e, sorteio); maos += 1; continue; }
+        if (e.jogou.every((x) => !x) && e.rodadas.length === 1) for (let s = 1; s < n; s += 1) if (!e.sinais[s]) T.fazerSinal(e, s);
+        const s = T.vezDeEquipes(e);
+        const a = T.decidirEquipes(e, s, ['facil', 'medio', 'dificil'][s % 3], sorteio);
+        const r = T.agirEquipes(e, s, a);
+        for (const ev of r.eventos) {
+          if (ev.tipo === 'pontos' && ev.motivo === 'flor') flores += 1;
+          if (ev.tipo === 'envido_comparado') envidos += 1;
+          if (ev.tipo === 'acao' && ev.acao === 'truco') truco += 1;
+        }
+        e = r.estado;
+        const total = e.cartas.reduce((t, c) => t + c.length, 0) + e.rodadas.reduce((t, rd) => t + rd.cartas.filter(Boolean).length, 0);
+        assert.equal(total, n * 3, 'carta sumiu ou apareceu');
+      }
+      assert.equal(e.fase, 'fim_partida', `partida de ${n} não terminou`);
+      assert.ok(e.pontos[e.vencedor] >= 12);
+      vitorias[e.vencedor] += 1;
+    }
+    console.log(`equipes de ${n}: 150 partidas, ${maos} mãos, vitórias ${vitorias.join(' x ')}, flores ${flores}, envidos ${envidos}, trucos ${truco}`);
+  }
+}
+
 process.exit(falhas ? 1 : 0);

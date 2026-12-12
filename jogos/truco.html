@@ -28,7 +28,7 @@
       try { if (localStorage.getItem('gametools:theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) { /* armazenamento bloqueado: fica o claro */ }
     </script>
     <link rel="stylesheet" href="../styles.css?v=20261212b" />
-    <link rel="stylesheet" href="../truco.css?v=20261212b" />
+    <link rel="stylesheet" href="../truco.css?v=20261212d" />
   </head>
   <body class="pagina-app">
     <a class="skip-link" href="#conteudo-principal">Pular para o jogo</a>
@@ -50,8 +50,24 @@
         <section class="jogo-principal" aria-label="Truco gaúcho">
           <div class="tr-mesa" id="tr-mesa">
             <div class="tr-inicio" id="tr-inicio">
-              <h2 id="tr-quem">Contra quem você joga?</h2>
-              <fieldset class="tr-escolha" id="tr-escolha" aria-labelledby="tr-quem"></fieldset>
+              <fieldset class="tr-modos" id="tr-modos">
+                <legend>Modo de jogo</legend>
+                <label><input type="radio" name="tr-modo" value="2" checked /><strong>Um contra um</strong><span>Você e um adversário</span></label>
+                <label><input type="radio" name="tr-modo" value="4" /><strong>Duplas</strong><span>2 contra 2, com parceiro e sinais</span></label>
+                <label><input type="radio" name="tr-modo" value="6" /><strong>Trios</strong><span>3 contra 3, mesa cheia</span></label>
+              </fieldset>
+              <div id="tr-so-um">
+                <h2 id="tr-quem">Contra quem você joga?</h2>
+                <fieldset class="tr-escolha" id="tr-escolha" aria-labelledby="tr-quem"></fieldset>
+              </div>
+              <fieldset id="tr-dificuldade" hidden>
+                <legend>Nível da mesa</legend>
+                <div class="tr-alvos">
+                  <label><input type="radio" name="tr-nivel" value="facil" />Tranquila</label>
+                  <label><input type="radio" name="tr-nivel" value="medio" checked />Firme</label>
+                  <label><input type="radio" name="tr-nivel" value="dificil" />Braba</label>
+                </div>
+              </fieldset>
               <p class="tr-resumo" id="tr-resumo" role="status"></p>
               <fieldset>
                 <legend>Tamanho da partida</legend>
@@ -90,6 +106,8 @@
                 <div class="tr-acoes" id="tr-acoes" role="group" aria-label="Apostas"></div>
               </div>
             </div>
+
+            <div class="tr-equipes" id="tr-equipes" hidden></div>
 
             <div class="tr-fim" id="tr-fim" role="dialog" aria-labelledby="tr-fim-titulo" hidden>
               <div class="tr-fim-cartao">
@@ -190,10 +208,13 @@
           <p>Se o adversário pede truco antes de você jogar, você ainda pode apostar no envido primeiro.</p>
           <h3>Flor</h3>
           <p>Três cartas do mesmo naipe são flor. Cantar é obrigatório, vale 3 pontos e anula o envido. Se os dois têm flor, a disputa vale 6 no contraflor, ou a partida no contraflor ao resto. Quem diz “me achico” entrega 4.</p>
+          <h3>Duplas e trios</h3>
+          <p>Em duplas (2 contra 2) ou trios (3 contra 3), parceiros sentam alternados e jogam juntos. A rodada é da equipe que jogou a carta mais alta; se a mais alta empata entre as equipes, é parda. Quem responde a uma aposta é o adversário seguinte na mesa. No envido vale o melhor de cada equipe, e no empate ganha quem está mais perto do mão. Cada flor cantada vale 3; se as duas equipes cantam, a de flor maior leva mais 3.</p>
+          <p>Antes de jogar a primeira carta, dá para fazer sinal pro parceiro mostrando a sua melhor carta. O parceiro também faz sinal pra você, e às vezes dá para pegar o sinal dos adversários.</p>
         </div>
       </dialog>
     <script type="module" src="../js/main.js?v=20261212b"></script>
-    <script type="module" src="../js/truco.js?v=20261212b"></script>
+    <script type="module" src="../js/truco.js?v=20261212d"></script>
     <noscript>
     <p style="max-width:40rem;margin:1rem auto;padding:1rem;border:1px solid #D0D5DD;border-radius:8px">
       Este jogo precisa de JavaScript ligado para dar as cartas. Ligue o JavaScript neste

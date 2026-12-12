@@ -8,6 +8,30 @@ O formato segue a ideia de *Keep a Changelog* e versionamento semântico como re
 
 ## [Unreleased]
 
+### Added (12/12/2026, truco em duplas e trios)
+
+- Truco ganhou modos Duplas (2 contra 2) e Trios (3 contra 3), além do um contra um. Regras de equipe em
+  `js/truco/equipes.js` (parda, aposta respondida pelo adversário seguinte, envido e flor por equipe, sinais entre
+  parceiros) e mesa em `js/truco/mesa-equipes.js`: mesa de madeira sob a luz do lampião, com vinheta.
+- Dois personagens novos para completar a mesa: Seu Juca e Lia.
+- Nível da mesa (Tranquila, Firme, Braba) e placar de vitórias por modo. `npm test` joga 300 partidas de equipe.
+
+### Added (12/12/2026, Camisa 10: lances jogáveis e vida fora de campo)
+
+- Lances jogados em campo, num minijogo visto de cima: toque num companheiro para passar, toque no campo para
+  conduzir, arraste para chutar (comprimento é a força, curva no arraste dá efeito), com prévia da trajetória.
+  Na defesa, corra e dê o bote. Faltas com barreira e pênaltis (no modo treinador, você bate o pênalti).
+  Motor em `js/futebol/lance.js`, tela em `js/futebol/lance-tela.js`. Dá para voltar aos botões no menu.
+- Energia, relação com técnico, elenco e torcida, salário pago por semana, opção de descansar no lugar do treino
+  e uma loja de bens (videogame, nutricionista, carro, fisioterapeuta, apartamento, instituto, casa, jatinho).
+
+### Changed (12/12/2026, carregamento do Camisa 10)
+
+- Tela de carregamento nova, só em CSS (bola quicando no círculo central, frases que se alternam, barra animada e
+  aviso para recarregar depois de 10 s); respeita "menos movimento".
+- Carrega mais rápido: `modulepreload` de todos os módulos na página e os módulos de `js/futebol/` importados sem
+  `?v=`, o que evitava baixar e rodar `motor.js` e `dados.js` duas vezes.
+
 ### Changed (12/12/2026, jogos em tela inteira)
 
 - Truco e Camisa 10 ocupam a aba inteira: barra no topo com volta para a página inicial, nome do jogo, botão de tela

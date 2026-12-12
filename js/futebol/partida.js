@@ -89,6 +89,13 @@ function lanceDoJogador(p) {
   return sortear(ids, p.rng);
 }
 
+// Que minijogo cada lance vira, quando jogado na tela (js/futebol/lance.js).
+export function cenarioDoLance(id, pos) {
+  if (id === 'falta') return { cenario: 'falta' };
+  if (LANCES[id].opcoes.every((op) => op.efeito === 'corte')) return { cenario: 'defesa' };
+  return { cenario: 'ataque', variante: pos === 'ata' ? '' : 'meia' };
+}
+
 function abrirLance(p, id) {
   const l = LANCES[id];
   const { jogador } = p.cfg;
@@ -96,7 +103,7 @@ function abrirLance(p, id) {
   p.pendente = { tipo: 'lance', id };
   p.j.lances += 1;
   p.fila.push({
-    tipo: 'decisao', min: p.min, texto: preencher(l.texto, vars),
+    tipo: 'decisao', min: p.min, texto: preencher(l.texto, vars), jogavel: cenarioDoLance(id, jogador.pos),
     opcoes: l.opcoes.map((op) => ({
       texto: op.texto,
       dica: op.attrs.map((k) => `${({ vel: 'Velocidade', fin: 'Finalização', tec: 'Técnica', fis: 'Físico', pas: 'Passe', mar: 'Marcação' })[k]} ${jogador.attrs[k] ?? 40}`).join(' · '),
@@ -111,7 +118,7 @@ function resolverLance(p, i) {
   const media = op.attrs.reduce((s, k) => s + (jogador.attrs[k] ?? 40), 0) / op.attrs.length;
   // Atributo 68 é a média: abaixo disso a jogada fica mais difícil, acima, mais fácil.
   // Moral e forma do dia também pesam um pouco.
-  const animo = ((jogador.moral ?? 60) - 60) * 0.002 + (jogador.formaExtra ?? 0) * 0.004;
+  const animo = ((jogador.moral ?? 60) - 60) * 0.002 + (jogador.formaExtra ?? 0) * 0.004 + Math.min(0, ((jogador.energia ?? 100) - 45) * 0.003);
   const chance = limitar(op.base + (media - 68) * 0.014 + (p.forca[p.u] - p.forca[p.o]) * 0.004 + animo, 0.05, 0.93);
   const ok = p.rng() < chance;
   const vars = { nome: jogador.nome, comp: nomeAleatorio(p.cfg.liga, p.rng).split(' ')[0] };
@@ -207,7 +214,7 @@ function abrirPenalti(p) {
     .sort((a, b) => (b.pos === 'ata') - (a.pos === 'ata') || b.ovr - a.ovr).slice(0, 3);
   p.pendente = { tipo: 'penalti', batedores: batedores.map((a) => a.id) };
   p.fila.push({
-    tipo: 'decisao', min: p.min, texto: 'Pênalti pra nós! Quem bate?',
+    tipo: 'decisao', min: p.min, texto: 'Pênalti pra nós! Quem bate?', jogavel: { cenario: 'penalti', escolher: true },
     opcoes: batedores.map((a) => ({ texto: a.nome, dica: `${POSICOES[a.pos].nome} · nível ${a.ovr}` })),
   });
 }
@@ -247,6 +254,74 @@ function resolverTreinador(p, i) {
 export function responder(p, i) {
   if (!p.pendente) return;
   if (p.pendente.tipo === 'lance') resolverLance(p, i); else resolverTreinador(p, i);
+}
+
+// ---------- lance jogado na tela ----------
+// fim: o que o minijogo devolveu ({ resultado, golaco }). Mesmo efeito na partida que um lance escolhido.
+const JOGADO = {
+  gol: { nota: 1.3, bom: true },
+  assist: { nota: 0.8, bom: true },
+  golCompanheiro: { nota: 0.3, bom: true },
+  corte: { nota: 0.45, bom: true },
+  segurou: { nota: 0.2, bom: true },
+  defesa: { nota: -0.05, txt: ['{nome} finaliza e o goleiro defende.', 'Chute de {nome}, o goleiro espalma.'] },
+  fora: { nota: -0.05, txt: ['{nome} chuta e a bola sai rente à trave.', '{nome} arrisca, mas manda pra fora.'] },
+  bloqueado: { nota: -0.05, txt: ['O chute de {nome} explode na zaga.'] },
+  barreira: { nota: -0.1, txt: ['{nome} cobra a falta na barreira.'] },
+  perdeu: { nota: -0.3, perigo: 0.22, txt: ['{nome} perde a bola.', 'A zaga desarma {nome}.'] },
+  tempo: { nota: -0.15, txt: ['{nome} não acha espaço e a jogada morre.'] },
+  salvo: { nota: -0.1, txt: ['O atacante passa por {nome} e chuta. O nosso goleiro salva!'] },
+  golSofrido: { nota: -0.5, txt: ['O atacante deixa {nome} pra trás e marca.'] },
+  penaltiContra: { nota: -0.7, txt: ['{nome} chega atrasado na área. Pênalti!'] },
+};
+const TXT_BOM = {
+  gol: ['{nome} faz o gol!', 'É dele! {nome} balança a rede!'],
+  golaco: ['Que golaço de {nome}!', 'Pintura! {nome} acerta um golaço!'],
+  assist: ['Passe de {nome} e o {comp} marca!'],
+  golCompanheiro: ['A jogada passa por {nome} e termina em gol do time!'],
+  corte: ['{nome} desarma o atacante. Bola nossa!', 'Bloqueio de {nome}. Perigo afastado.'],
+  segurou: ['{nome} segura o ataque deles.'],
+};
+
+export function responderJogado(p, fim) {
+  const pend = p.pendente;
+  if (!pend) return;
+  if (pend.tipo === 'penalti') { resolverPenaltiJogado(p, fim); return; }
+  if (pend.tipo !== 'lance') return;
+  p.pendente = null;
+  const { jogador } = p.cfg;
+  const vars = { nome: jogador.nome, comp: nomeAleatorio(p.cfg.liga, p.rng).split(' ')[0] };
+  const r = JOGADO[fim.resultado] ?? JOGADO.tempo;
+  p.j.nota += r.nota;
+  if (r.bom) p.j.acertos += 1;
+  const chave = fim.resultado === 'gol' && fim.golaco ? 'golaco' : fim.resultado;
+  const texto = preencher(sortear(r.bom ? TXT_BOM[chave] : r.txt, p.rng), vars);
+  if (fim.resultado === 'gol') { p.j.gols += 1; marcar(p, p.u, texto, { seu: true, golaco: fim.golaco }); return; }
+  if (fim.resultado === 'assist') { p.j.ass += 1; marcar(p, p.u, texto, { assistencia: true, golaco: fim.golaco }); return; }
+  if (fim.resultado === 'golCompanheiro') { marcar(p, p.u, texto, { golaco: fim.golaco }); return; }
+  if (fim.resultado === 'golSofrido') { marcar(p, p.o, texto); return; }
+  p.fila.push({ tipo: 'linha', min: p.min, texto, classe: r.bom ? 'bom' : 'ruim' });
+  if (fim.resultado === 'penaltiContra') {
+    cartao(p);
+    if (p.rng() < 0.76) marcar(p, p.o, `${p.nomes[p.o]} converte o pênalti.`);
+    else p.fila.push({ tipo: 'linha', min: p.min, texto: 'O nosso goleiro pega o pênalti!', classe: 'bom' });
+  }
+  if (r.perigo && p.rng() < r.perigo) { p.j.nota -= 0.2; golDeFundo(p, p.o); }
+}
+
+// Pênalti do modo treinador: escolhe o batedor (i) e, se jogou, usa o resultado do minijogo.
+export function batedorDoPenalti(p, i) {
+  return p.pendente?.tipo === 'penalti' ? atleta(p, p.pendente.batedores[i]) : null;
+}
+function resolverPenaltiJogado(p, fim) {
+  const a = atleta(p, p.pendente.escolhido);
+  p.pendente = null;
+  if (fim.resultado === 'gol') { a.gols += 1; p.autores.push(a.nome); marcar(p, p.u, `${a.nome} bate e converte. Gol!`); return; }
+  const txt = { defesa: `${a.nome} bate e o goleiro defende!`, fora: `${a.nome} bate pra fora!` }[fim.resultado] ?? `${a.nome} perde o pênalti.`;
+  p.fila.push({ tipo: 'linha', min: p.min, texto: txt, classe: 'ruim' });
+}
+export function escolherBatedor(p, i) {
+  if (p.pendente?.tipo === 'penalti') p.pendente.escolhido = p.pendente.batedores[i];
 }
 
 // ---------- o relógio ----------

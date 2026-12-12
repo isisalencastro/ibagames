@@ -272,3 +272,135 @@
 .tr-jogando .pagina-app .tr-mesa { position: relative; inset: auto; z-index: auto; overflow: hidden; }
 .pagina-app .tr-inicio { min-height: 100%; }
 .pagina-app .tr-inicio > * { max-width: 860px; margin-inline: auto; }
+
+/* ---------- modo de jogo na tela inicial ---------- */
+.tr-modos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px !important; }
+.tr-modos legend { color: #fff; }
+.tr-modos label {
+  position: relative; display: grid; gap: 2px; align-content: center; min-height: 64px; padding: 8px 10px;
+  border: 3px solid var(--tinta); border-radius: 12px; background: #fff; text-align: center; cursor: pointer; line-height: 1.2;
+}
+.tr-modos input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.tr-modos strong { font: 800 1.02rem 'Archivo', sans-serif; }
+.tr-modos span { font-size: 0.8rem; }
+.tr-modos label:has(:checked) { background: #185cb6; color: #fff; }
+.tr-modos label:has(:focus-visible) { outline: 4px solid #fff; outline-offset: 1px; }
+#tr-dificuldade legend { color: inherit; }
+@media (max-width: 520px) { .tr-modos span { display: none; } }
+
+/* ---------- mesa de duplas e trios: galpão à noite, luz quente do lampião em cima da mesa ---------- */
+.tr-equipes {
+  --madeira: #6b3f24;
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
+  height: 100%;
+  min-height: 560px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 70% at 50% 38%, rgba(255, 190, 110, 0.32), rgba(255, 170, 90, 0) 60%),
+    radial-gradient(160% 120% at 50% 40%, #4a2a1a 0%, #2a160e 55%, #140a06 100%);
+  color: #fff4e6;
+}
+.tr-equipes::after {
+  /* vinheta de cinema */
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  box-shadow: inset 0 0 120px 30px rgba(0, 0, 0, 0.55);
+}
+.te-placar {
+  position: relative; z-index: 2; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
+  width: min(100%, 760px); margin-inline: auto; padding: 10px 14px; background: linear-gradient(rgba(10, 5, 3, 0.7), rgba(10, 5, 3, 0));
+}
+.te-time { display: grid; grid-template-columns: auto auto; align-items: center; gap: 0 8px; }
+.te-time b { font: 800 0.8rem 'Inter', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.8; }
+.te-time strong { font: 900 1.8rem/1 'Archivo', sans-serif; }
+.te-time .tr-feijoes { grid-column: 1 / -1; width: 86px; }
+.te-time .tr-feijoes ellipse[fill='none'] { stroke: rgba(255, 220, 170, 0.35); }
+.te-time .tr-feijoes ellipse:not([fill='none']) { fill: #ffd28a; }
+.te-nos strong { color: #8fd0ff; }
+.te-eles { justify-self: end; text-align: right; }
+.te-eles strong { color: #ff9b85; }
+.te-valor { display: grid; text-align: center; font: 800 0.95rem 'Archivo', sans-serif; color: #ffd28a; }
+.te-valor span { font: 600 0.75rem 'Inter', sans-serif; color: rgba(255, 244, 230, 0.65); }
+.te-subiu { animation: te-pulso 0.6s ease-out; }
+@keyframes te-pulso { 40% { transform: scale(1.04); filter: brightness(1.4); } }
+
+.te-mesa { position: relative; margin: 4px clamp(8px, 4vw, 40px); min-height: 300px; }
+.te-luz {
+  position: absolute; left: 50%; top: -30%; width: 70%; height: 90%; transform: translateX(-50%); pointer-events: none;
+  background: radial-gradient(closest-side, rgba(255, 214, 150, 0.35), rgba(255, 214, 150, 0));
+  filter: blur(8px);
+}
+.te-tampo {
+  position: absolute; inset: 13% 11% 14%; border-radius: 48%;
+  background:
+    radial-gradient(70% 60% at 50% 35%, rgba(255, 205, 140, 0.35), rgba(0, 0, 0, 0) 70%),
+    repeating-linear-gradient(92deg, rgba(0, 0, 0, 0.08) 0 3px, rgba(255, 255, 255, 0.03) 3px 9px),
+    linear-gradient(#8a5532, #5a3320);
+  border: 10px solid #3b2014;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), inset 0 0 40px rgba(0, 0, 0, 0.45), inset 0 3px 0 rgba(255, 220, 170, 0.25);
+}
+.te-lugar {
+  position: absolute; left: var(--x); top: var(--y); z-index: 2; transform: translate(-50%, -50%);
+  display: grid; justify-items: center; gap: 2px; width: clamp(74px, 18%, 120px); text-align: center;
+}
+.te-eu { top: auto; bottom: -4px; transform: translateX(-50%); }
+.te-rosto {
+  width: clamp(52px, 11vmin, 84px); aspect-ratio: 1; overflow: hidden; border-radius: 50%;
+  background: radial-gradient(circle at 50% 30%, #ffd9a6, #c98a56);
+  border: 3px solid rgba(255, 230, 190, 0.9);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55), 0 0 0 4px rgba(0, 0, 0, 0.25);
+}
+.te-rosto svg { width: 100%; margin-top: 4%; }
+.te-nos .te-rosto { border-color: #8fd0ff; }
+.te-eles .te-rosto { border-color: #ff9b85; }
+.te-nome { font: 800 0.8rem/1.15 'Inter', sans-serif; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8); }
+.te-vez .te-rosto { animation: te-vez 1.2s ease-in-out infinite; }
+.te-vez.te-eu .te-nome { color: #ffd28a; }
+@keyframes te-vez { 50% { box-shadow: 0 8px 18px rgba(0, 0, 0, 0.55), 0 0 0 6px rgba(255, 210, 138, 0.7); } }
+.te-e-mao .te-nome::after { content: ' · mão'; color: #ffd28a; }
+.te-versos { display: flex; justify-content: center; height: 30px; }
+.te-mini { width: 20px; margin: 0 -3px; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.5)); }
+.te-mini svg { width: 100%; display: block; }
+.te-balao {
+  position: absolute; bottom: 100%; left: 50%; z-index: 3; transform: translateX(-50%); width: max-content; max-width: 160px; margin: 0 0 4px;
+  padding: 6px 10px; border: 3px solid var(--tinta); border-radius: 12px; background: #fff; color: var(--tinta);
+  font: 800 0.85rem/1.2 'Archivo', sans-serif; animation: te-balao 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.te-eu .te-balao { bottom: 110%; }
+@keyframes te-balao { from { transform: translateX(-50%) scale(0.5); opacity: 0; } }
+.te-jogada { position: absolute; left: var(--x); top: var(--y); z-index: 1; width: clamp(44px, 10vmin, 74px); transform: translate(-50%, -50%); }
+.te-carta-jogada { filter: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.55)); transform: rotate(var(--giro, -4deg)); }
+.te-jogada:nth-child(4n) .te-carta-jogada { --giro: 5deg; }
+.te-voando { animation: te-voar 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes te-voar { from { transform: translateY(40px) scale(1.25) rotate(-12deg); opacity: 0; } }
+.te-centro { position: absolute; left: 50%; top: 50%; z-index: 1; display: flex; gap: 6px; transform: translate(-50%, -50%); pointer-events: none; }
+.te-4 .te-centro { top: 50%; }
+.te-rodada {
+  display: grid; place-items: center; width: 34px; height: 24px; border-radius: 12px;
+  background: rgba(0, 0, 0, 0.35); color: rgba(255, 244, 230, 0.6); font: 800 0.72rem 'Inter', sans-serif;
+}
+.te-r-nos { background: #2f7fd0; color: #fff; }
+.te-r-eles { background: #c8503a; color: #fff; }
+.te-r-parda { background: #8a7a6a; color: #fff; }
+.te-aviso {
+  position: relative; z-index: 2; min-height: 2.6em; margin: 0; padding: 4px 16px; text-align: center;
+  font-weight: 700; font-size: 0.92rem; line-height: 1.3; color: #ffe7c4;
+}
+.te-mao { position: relative; z-index: 2; display: flex; justify-content: center; gap: 8px; --mao: clamp(64px, 19vw, 104px); }
+.te-mao .tr-carta { width: var(--mao); filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.6)); }
+.te-mao .tr-carta:disabled { filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.6)) brightness(0.8); }
+.te-acoes { position: relative; z-index: 2; padding: 8px 12px max(12px, env(safe-area-inset-bottom, 0px)); }
+.te-botoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.te-botoes .tr-botao { flex: 1 1 120px; max-width: 220px; }
+.te-sinal { background: #2b1a10; color: #ffd28a; border-color: #ffd28a; }
+.te-dica { margin: 0 0 8px; text-align: center; font-size: 0.88rem; color: #ffe7c4; }
+.te-fim { position: absolute; inset: 0; z-index: 6; display: grid; padding: 16px; background: rgba(10, 5, 3, 0.7); backdrop-filter: blur(3px); }
+.te-fim .tr-fim-cartao { color: var(--tinta); padding-top: 14px; }
+.te-fim h2 { margin: 0 0 6px; font-size: 1.6rem; }
+.te-fim-rostos { display: flex; justify-content: center; gap: 6px; margin: -14px -18px 14px; padding-top: 12px; height: 140px; overflow: hidden; background: #ffc27a; border-bottom: 4px solid var(--tinta); }
+.te-fim-rostos svg { width: 140px; }
+.te-fim .tr-botao { width: 100%; margin-top: 8px; }
+.tr-equipes button:focus-visible { outline: 4px solid #fff; outline-offset: 2px; }
+.pagina-app .tr-equipes { min-height: 100%; }
+@media (prefers-reduced-motion: reduce) { .te-vez .te-rosto, .te-voando, .te-balao, .te-subiu { animation: none; } }

@@ -1,12 +1,13 @@
 // Tela do truco: desenha a partida, recebe os toques e chama as regras e a máquina.
 import {
   acoesDe, agir, falta, novaPartida, pontosEnvido, pontosFlor, proximaMao, temFlor, valoresEnvido, vezDe, visaoDe, forca, baralho,
-} from './truco/regras.js?v=20261211d';
-import { decidir, PERFIS } from './truco/maquina.js?v=20261211d';
+} from './truco/regras.js';
+import { decidir, PERFIS } from './truco/maquina.js';
 import {
   ADVERSARIOS, nomeCarta, svgAdversario, svgCarta, svgCuia, svgFeijoes, svgJanela, svgVerso,
-} from './truco/arte.js?v=20261211d';
-import { anotar, fichaDe, porcento } from './truco/placar.js?v=20261211d';
+} from './truco/arte.js';
+import { anotar, fichaDe, porcento } from './truco/placar.js';
+import { abrirEquipes, fecharEquipes, fichaEquipes } from './truco/mesa-equipes.js';
 
 const CHAVE = 'iba:truco:v1';
 const $ = (id) => document.getElementById(id);
@@ -32,7 +33,7 @@ const MOTIVO = {
 
 // ---------- o que fica guardado neste navegador ----------
 function ler() {
-  const base = { adversario: 'bento', alvo: 12, placar: {}, partida: null };
+  const base = { adversario: 'bento', alvo: 12, placar: {}, partida: null, modo: 2, nivel: 'medio' };
   try {
     const g = JSON.parse(localStorage.getItem(CHAVE)) ?? {};
     if (!ADVERSARIOS[g.adversario]) g.adversario = base.adversario;
@@ -288,6 +289,7 @@ function continuar() {
 
 function mostrarInicio() {
   sessao += 1;
+  fecharEquipes();
   document.documentElement.classList.remove('tr-jogando');
   $('tr-jogo').hidden = true;
   $('tr-fim').hidden = true;
@@ -297,10 +299,37 @@ function mostrarInicio() {
   if (s) $('tr-continuar-placar').textContent = `${s.pontos[0]} a ${s.pontos[1]} contra ${ele().nome}`;
   $('tr-jogar').textContent = s ? 'Começar outra' : 'Jogar';
   $('tr-jogar').classList.toggle('tr-principal', !s);
-  atualizarEscolha();
+  atualizarModo();
+}
+
+const modoEscolhido = () => Number(document.querySelector('input[name="tr-modo"]:checked').value);
+
+function atualizarModo() {
+  const n = modoEscolhido();
+  $('tr-so-um').hidden = n !== 2;
+  $('tr-dificuldade').hidden = n === 2;
+  $('tr-continuar').hidden = n !== 2 || !guardado.partida;
+  if (n === 2) { atualizarEscolha(); return; }
+  const f = fichaEquipes(n);
+  $('tr-resumo').textContent = `${n === 4 ? 'Você e Dona Zilá contra Seu Bento e Seu Juca.' : 'Você, Nico e Dona Zilá contra Seu Bento, Seu Juca e Lia.'} O parceiro faz sinal da carta boa que tem.${f.jogou ? ` Você venceu ${f.venceu} de ${f.jogou}.` : ''}`;
+}
+
+function comecarEquipes() {
+  const n = modoEscolhido();
+  guardado.modo = n;
+  guardado.nivel = document.querySelector('input[name="tr-nivel"]:checked').value;
+  guardado.alvo = Number(document.querySelector('input[name="tr-alvo"]:checked').value);
+  guardar();
+  sessao += 1;
+  $('tr-inicio').hidden = true;
+  $('tr-fim').hidden = true;
+  $('tr-jogo').hidden = true;
+  document.documentElement.classList.add('tr-jogando');
+  abrirEquipes($('tr-equipes'), { n, alvo: guardado.alvo, perfil: guardado.nivel, aoSair: mostrarInicio });
 }
 
 function atualizarEscolha() {
+  if (modoEscolhido() !== 2) return;
   const id = document.querySelector('input[name="tr-adversario"]:checked').value;
   const p = fichaDe(guardado.placar[id]);
   $('tr-resumo').textContent = ADVERSARIOS[id].resumo + (p.jogou ? ` Você venceu ${p.venceu} de ${p.jogou} (${porcento(p.venceu, p.jogou)}%).` : '');
@@ -350,7 +379,11 @@ function iniciar() {
     .map(([, cs]) => `<li>${svgCarta(cs[0])}<span>${cs.length === 1 ? nomeCarta(cs[0]) : cs.length === 2 ? `${cs[0].n === 1 ? 'Ás' : cs[0].n} de ${cs.map((c) => nomeCarta(c).split(' de ')[1]).join(' e ')}` : `Todo ${nomeCarta(cs[0]).split(' de ')[0]}`}</span></li>`).join('');
 
   $('tr-escolha').addEventListener('change', atualizarEscolha);
+  document.querySelector(`input[name="tr-modo"][value="${guardado.modo}"]`)?.click();
+  document.querySelector(`input[name="tr-nivel"][value="${guardado.nivel}"]`)?.click();
+  $('tr-modos').addEventListener('change', atualizarModo);
   $('tr-jogar').addEventListener('click', () => {
+    if (modoEscolhido() !== 2) { comecarEquipes(); return; }
     guardado.adversario = document.querySelector('input[name="tr-adversario"]:checked').value;
     guardado.alvo = Number(document.querySelector('input[name="tr-alvo"]:checked').value);
     comecar();
@@ -358,7 +391,10 @@ function iniciar() {
   $('tr-continuar').addEventListener('click', continuar);
   $('tr-sair').addEventListener('click', () => { mostrarInicio(); $('tr-continuar').focus({ preventScroll: true }); });
   // "Sair da mesa" do menu lateral faz o mesmo que o botão da cena, se houver partida na tela.
-  document.querySelectorAll('[data-sair-mesa]').forEach((b) => b.addEventListener('click', () => { if (!$('tr-jogo').hidden) $('tr-sair').click(); }));
+  document.querySelectorAll('[data-sair-mesa]').forEach((b) => b.addEventListener('click', () => {
+    if (!$('tr-jogo').hidden) $('tr-sair').click();
+    else if (!$('tr-equipes').hidden) mostrarInicio();
+  }));
   $('tr-de-novo').addEventListener('click', comecar);
   $('tr-trocar').addEventListener('click', mostrarInicio);
   document.querySelectorAll('[data-regras]').forEach((b) => b.addEventListener('click', () => $('tr-regras').showModal()));

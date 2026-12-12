@@ -1,6 +1,7 @@
 // Motor do Camisa 10: mundo, calendário, tabelas, copas, evolução, propostas e elenco.
 // Lógica pura, sem tela: o mesmo código roda no navegador e no teste em Node.
 import {
+  BENS,
   CLUBES, COPAS, EVENTOS, FORMACOES, LIGAS, NOMES, PAIS_NOMES, POSICOES,
 } from './dados.js';
 
@@ -286,7 +287,45 @@ export function criarJogador({ nome, pos }, rng) {
     total: { jogos: 0, gols: 0, ass: 0 }, temp: { jogos: 0, gols: 0, ass: 0, notas: 0 },
     clubes: [], titulos: [], historico: [], amarelo: 0,
     moral: 60, lesao: 0, formaExtra: 0, titularGarantido: false, selecao: 0,
+    energia: 100, rel: { tecnico: 50, elenco: 50, torcida: 50 }, bens: [],
   };
+}
+
+// Carreira salva antes da energia e das relações: completa o que falta.
+export function completarJogador(j) {
+  j.energia ??= 100;
+  j.rel ??= { tecnico: 50, elenco: 50, torcida: 50 };
+  j.bens ??= [];
+  return j;
+}
+
+const somaBens = (j, k) => (j.bens ?? []).reduce((s, id) => s + (BENS.find((b) => b.id === id)?.[k] ?? 0), 0);
+
+// Semana: salário cai na conta, a energia volta um pouco e a moral puxa para o nível de vida.
+export function fecharSemana(estado) {
+  const j = estado.jogador;
+  const semanas = estado.temporada.datas.length;
+  j.dinheiro += Math.round((j.salario * 12) / semanas);
+  j.energia = limitar(j.energia + 18 + somaBens(j, 'energia'), 0, 100);
+  const alvo = 55 + somaBens(j, 'moral');
+  if (j.moral < alvo) j.moral += 1; else if (j.moral > alvo + 15) j.moral -= 1;
+}
+
+export function descansar(j) {
+  const antes = j.energia;
+  j.energia = limitar(j.energia + 22, 0, 100);
+  return j.energia - antes;
+}
+
+export function comprar(j, id) {
+  const b = BENS.find((x) => x.id === id);
+  if (!b || j.bens.includes(id) || j.dinheiro < b.preco) return false;
+  j.dinheiro -= b.preco;
+  j.bens.push(id);
+  if (b.fama) j.reputacao = limitar(j.reputacao + b.fama, 0, 100);
+  if (b.torcida) j.rel.torcida = limitar(j.rel.torcida + b.torcida, 0, 100);
+  if (b.moral) j.moral = limitar(j.moral + b.moral, 0, 100);
+  return true;
 }
 
 // Forma: média das últimas cinco notas, em 0 a 100.
@@ -294,11 +333,14 @@ export const formaDe = (j) => limitar((j.notas.length ? Math.round((j.notas.redu
 
 export function chanceDeTitular(j, clube) {
   if (j.titularGarantido) return 1;
-  return limitar(0.5 + (nivelDe(j) - (clube.forca - 2)) * 0.09 + (formaDe(j) - 62) * 0.012 + (j.moral - 60) * 0.004, 0.04, 0.97);
+  const cansado = (j.energia ?? 100) < 35 ? 0.12 : 0;
+  return limitar(0.5 + (nivelDe(j) - (clube.forca - 2)) * 0.09 + (formaDe(j) - 62) * 0.012 + (j.moral - 60) * 0.004 + ((j.rel?.tecnico ?? 50) - 50) * 0.005 - cansado, 0.04, 0.97);
 }
 
-// Treino da semana: quanto mais novo, mais cresce. Nada passa do potencial.
+// Treino da semana: quanto mais novo, mais cresce. Nada passa do potencial. Cansa um pouco e o técnico gosta.
 export function treinar(j, attr, rng) {
+  if (j.energia !== undefined) j.energia = limitar(j.energia - 8, 0, 100);
+  if (j.rel) j.rel.tecnico = limitar(j.rel.tecnico + 1, 0, 100);
   const ganho = j.idade <= 20 ? entre(2, 3, rng) : j.idade <= 24 ? entre(1, 2, rng) : j.idade <= 29 ? entre(0, 1, rng) : (rng() < 0.3 ? 1 : 0);
   const antes = j.attrs[attr];
   j.attrs[attr] = Math.min(j.pot[attr], antes + ganho);
@@ -310,18 +352,29 @@ export function anotarJogo(j, { gols, ass, nota, jogou, venceu, gf, gc }) {
   j.formaExtra = 0;
   // A moral sobe e desce com o resultado do time, jogando ou não.
   j.moral = limitar(j.moral + (venceu ? 3 : gf === gc ? 0 : -3), 0, 100);
+  if (j.rel) j.rel.elenco = limitar(j.rel.elenco + (venceu ? 1 : 0), 0, 100);
+  if (j.energia !== undefined) j.energia = limitar(j.energia - (jogou ? 26 : 4), 0, 100);
   if (!jogou) return;
+  if (j.rel) {
+    j.rel.tecnico = limitar(j.rel.tecnico + (nota >= 7 ? 2 : nota <= 5.6 ? -2 : 0), 0, 100);
+    j.rel.torcida = limitar(j.rel.torcida + gols * 2 + Math.round(nota - 6.5), 0, 100);
+    j.rel.elenco = limitar(j.rel.elenco + ass, 0, 100);
+  }
   j.moral = limitar(j.moral + Math.round((nota - 6.3) * 3), 0, 100);
   j.temp.jogos += 1; j.temp.gols += gols; j.temp.ass += ass; j.temp.notas += nota;
   j.total.jogos += 1; j.total.gols += gols; j.total.ass += ass;
   j.notas = [...j.notas, nota].slice(-5);
-  j.reputacao = limitar(j.reputacao + (nota - 6.2) * 0.9 + gols * 0.6 + ass * 0.3, 0, 100);
+  // A torcida do seu lado faz a fama andar mais rápido.
+  const torcida = 0.8 + (j.rel?.torcida ?? 50) / 250;
+  j.reputacao = limitar(j.reputacao + ((nota - 6.2) * 0.9 + gols * 0.6 + ass * 0.3) * torcida, 0, 100);
 }
 
 // Lesão depois do jogo: rara, um pouco mais comum para quem tem pouco físico. Devolve quantos jogos fica fora.
 export function rolarLesao(j, rng) {
   const fis = j.attrs.fis ?? 60;
-  if (rng() >= 0.035 + (70 - fis) * 0.0008) return 0;
+  const cansaco = (j.energia ?? 100) < 30 ? 0.03 : 0;
+  const fisio = 1 - somaBens(j, 'lesao');
+  if (rng() >= (0.035 + (70 - fis) * 0.0008 + cansaco) * fisio) return 0;
   j.lesao = entre(1, 4, rng);
   j.moral = limitar(j.moral - 6, 0, 100);
   return j.lesao;
@@ -434,7 +487,7 @@ export function fecharAnoJogador(estado, resumo, rng) {
   });
   j.titulos.push(...resumo.titulos.map((t) => `${t} ${resumo.ano}`));
   j.reputacao = limitar(j.reputacao + resumo.titulos.length * 4 + (LIGAS[resumo.liga].nivel - 1) * 2, 0, 100);
-  j.dinheiro += j.salario * 12;
+  // O salário já foi pago semana a semana (fecharSemana).
   // Convocação: nível alto, fama alta e uma boa temporada.
   const convocado = nivelDe(j) >= 79 && j.reputacao >= 60 && media >= 6.8 && rng() < 0.3 + (nivelDe(j) - 79) * 0.07;
   if (convocado) { j.selecao += 1; j.reputacao = limitar(j.reputacao + 6, 0, 100); j.historico.at(-1).selecao = true; }

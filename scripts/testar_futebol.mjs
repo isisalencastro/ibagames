@@ -5,7 +5,7 @@ import * as M from '../js/futebol/motor.js';
 import {
   criarPartida, melhorOpcao, passo, responder, resultado,
 } from '../js/futebol/partida.js';
-import { EVENTOS } from '../js/futebol/dados.js';
+import { BENS, EVENTOS } from '../js/futebol/dados.js';
 
 const N = Number(process.argv[2] ?? 20);
 function semente(s) {
@@ -54,6 +54,8 @@ for (let c = 0; c < N; c += 1) {
         if (jogo.mataMata && res.casa === res.fora) assert.notEqual(res.penaltisCasa, null);
         est.gols += res.casa + res.fora; est.jogos += 1; if (res.casa === res.fora) est.empates += 1;
         M.anotarJogo(e.jogador, res);
+        M.fecharSemana(e);
+        for (const b of BENS) M.comprar(e.jogador, b.id);
         if (e.jogador.lesao > 0) e.jogador.lesao -= 1; else if (res.jogou && M.rolarLesao(e.jogador, rng)) est.lesoes += 1;
         if (res.jogou) est.notas.push(res.nota);
         const ev = M.sortearEvento(res, rng);
@@ -64,7 +66,8 @@ for (let c = 0; c < N; c += 1) {
           est.eventos += 1;
         }
         assert.ok(e.jogador.moral >= 0 && e.jogador.moral <= 100);
-        M.treinar(e.jogador, M.atributosDe(pos)[Math.floor(rng() * 4)], rng);
+        if (e.jogador.energia < 40) M.descansar(e.jogador);
+        else M.treinar(e.jogador, M.atributosDe(pos)[Math.floor(rng() * 4)], rng);
       }
       M.fecharData(e, res, rng);
     }
@@ -132,3 +135,21 @@ console.log(`nota média ${media(est.notas).toFixed(2)}, nível final médio ${m
 console.log('liga no fim da carreira:', est.ligasFinais);
 console.log(`lesões ${est.lesoes}, eventos ${est.eventos}, convocações ${est.convocacoes}`);
 console.log(`demissões ${est.demissoes}, títulos de treinador ${est.titulosT}`);
+
+// Lances jogáveis: um robô joga cada tipo de lance e nada pode travar.
+{
+  const { criarLance, atualizar, roboJoga } = await import('../js/futebol/lance.js');
+  const contagem = {};
+  for (const cenario of ['ataque', 'defesa', 'falta', 'penalti']) {
+    for (let i = 0; i < 150; i += 1) {
+      const n = 50 + (i % 4) * 10;
+      const L = criarLance({ cenario, eu: { nome: 'Robô', attrs: { vel: n, fin: n, tec: n, pas: n, mar: n, fis: n } }, nivelNos: n, nivelEles: 50 + (i % 3) * 12 });
+      let k = 0;
+      while (!L.fim && k < 60 * 40) { roboJoga(L); atualizar(L, 1 / 60); k += 1; }
+      assert.ok(L.fim, `lance de ${cenario} travou`);
+      contagem[L.fim.resultado] = (contagem[L.fim.resultado] ?? 0) + 1;
+    }
+  }
+  assert.ok(contagem.gol > 30, 'quase nenhum gol nos lances');
+  console.log('lances jogáveis (600):', JSON.stringify(contagem));
+}
