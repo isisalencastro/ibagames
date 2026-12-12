@@ -944,6 +944,8 @@ nav.trilha a:hover {
 
 .selo { padding: 4px 12px; border-radius: 999px; background: var(--color-brand-soft-alt); color: var(--color-brand-dark); font-size: 0.875rem; font-weight: 700; line-height: 1.4; }
 .selo-claro { background: #fff; color: #4a2c1e; }
+.destaque-futebol { background: #0f3d26; }
+.destaque-futebol .selo-claro { color: #0f3d26; }
 
 @media (max-width: 860px) {
   .destaque { grid-template-columns: minmax(0, 1fr); }

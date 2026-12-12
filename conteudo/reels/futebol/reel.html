@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Reel: Camisa 10</title>
+<link rel="stylesheet" href="../../../futebol.css" />
+<style>
+  @font-face { font-family: Archivo; font-weight: 100 900; src: url(../../../assets/fonts/archivo-latin-wght-normal.woff2); }
+  @font-face { font-family: Inter; font-weight: 100 900; src: url(../../../assets/fonts/inter-latin-wght-normal.woff2); }
+  :root { --dur-1: 0s; --dur-2: 0s; --dur-3: 0s; --ease-out: linear; --color-accent: #ffbd59; --color-accent-dark: #f0a62a; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: Inter, sans-serif; color: #fff;
+    background: linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,0) 520px), repeating-linear-gradient(180deg, #145a32 0 160px, #186a3b 160px 320px);
+  }
+  body *, body *::before, body *::after { animation: none !important; transition: none !important; }
+  .marca { position: absolute; left: 72px; top: 200px; display: flex; align-items: center; gap: 16px; font: 800 38px Archivo; }
+  .marca img { width: 60px; height: 60px; }
+  .cena { position: absolute; inset: 0; visibility: hidden; }
+  h1 { position: absolute; left: 72px; right: 72px; top: 300px; margin: 0; font: 800 118px/0.98 Archivo; letter-spacing: -0.03em; }
+  h1 em { font-style: normal; color: #7ed957; }
+  .pos { position: absolute; left: 60px; }
+  .ui { position: relative; width: 413px; zoom: 2.33; min-height: 0; padding: 0; overflow: visible; background: none; border-radius: 0; }
+  .ui.menor { zoom: 2.0; }
+  .troca { position: relative; }
+  .troca .fb-decisao { position: absolute; left: 0; right: 0; top: 0; margin-top: 0; }
+  .toque { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; background: rgba(255,255,255,.45); border: 6px solid #fff; opacity: 0; }
+  .fb-gol { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: rgba(10,30,18,.6); }
+  .fb-gol span { font: 900 188px/1 Archivo; letter-spacing: -0.03em; color: #7ed957; text-shadow: 0 14px 0 #0b1a10; }
+  .fim { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .fim .camisa { width: 520px; margin-top: 330px; }
+  .fim h2 { margin: 30px 0 0; font: 900 150px/1 Archivo; letter-spacing: -0.03em; }
+  .fim p { margin: 22px 0 0; font: 600 52px/1.25 Inter; color: #dff3e5; }
+  .fim .cta { margin-top: 56px; padding: 30px 54px; border-radius: 20px; background: #ffbd59; color: #1d1b2c; font: 800 54px Archivo; }
+  .fim .rodape { position: absolute; left: 0; right: 0; top: 1500px; display: flex; justify-content: center; align-items: center; gap: 18px; font: 800 44px Archivo; }
+  .fim .rodape img { width: 70px; height: 70px; }
+</style>
+</head>
+<body>
+  <div class="marca" id="marca"><img src="../../../assets/img/marca-jogos.svg" alt="" />Jogos IBA</div>
+
+  <!-- 1. o cartão do jogador -->
+  <section class="cena" id="c1">
+    <h1>De promessa<br><em>a craque.</em></h1>
+    <div class="pos" style="top:640px"><div class="fb-app ui"><div id="ficha1"></div></div></div>
+  </section>
+
+  <!-- 2. a partida e o lance -->
+  <section class="cena" id="c2">
+    <h1>Você decide<br><em>o lance.</em></h1>
+    <div class="pos" style="top:600px"><div class="fb-app ui">
+      <div class="fb-placar"><div class="fb-placar-time"><i style="background:#2F7D4F"></i>CAP</div><div class="fb-placar-gols" id="gols">0 – 0</div><div class="fb-placar-time">FER<i style="background:#B8371F"></i></div></div>
+      <div class="fb-relogio"><span>Série B · Rodada 4</span><b id="min">0'</b></div>
+      <div class="fb-tempo"><i id="tempo" style="width:0"></i></div>
+      <div class="fb-em-jogo"><span>Kauã Rocha · Em campo</span><span><b id="g">0</b> <span id="gl">gols</span> · <b>0</b> ass. · nota <b class="fb-nota" id="nota">6.0</b></span></div>
+      <div class="troca">
+      <ol class="fb-narracao" id="narr" style="height:230px"></ol>
+      <div class="fb-decisao" id="dec" style="opacity:0">
+        <p><span>58'</span>Lançamento em profundidade. Kauã Rocha sai na frente da zaga.</p>
+        <div class="fb-decisao-opcoes">
+          <button class="fb-escolha" id="op1"><strong>Bater cruzado</strong><span>Finalização 74</span></button>
+          <button class="fb-escolha"><strong>Driblar o goleiro</strong><span>Técnica 66 · Velocidade 71</span></button>
+          <button class="fb-escolha"><strong>Rolar pro companheiro</strong><span>Passe 40</span></button>
+        </div>
+      </div>
+      </div>
+    </div></div>
+    <div class="toque" id="toque1"></div>
+    <div class="fb-gol" id="golaco" style="opacity:0"><span id="golaco-t">GOLAÇO!</span></div>
+  </section>
+
+  <!-- 3. evolução -->
+  <section class="cena" id="c3">
+    <h1>Treine e<br><em>evolua.</em></h1>
+    <div class="pos" style="top:640px"><div class="fb-app ui"><div id="ficha3"></div></div></div>
+  </section>
+
+  <!-- 4. propostas -->
+  <section class="cena" id="c4">
+    <h1>Do Brasil<br><em>à Europa.</em></h1>
+    <div class="pos" style="top:600px;left:127px"><div class="fb-app ui menor" id="props"></div></div>
+    <div class="toque" id="toque2"></div>
+  </section>
+
+  <!-- 5. treinador -->
+  <section class="cena" id="c5">
+    <h1>Ou seja<br><em>o treinador.</em></h1>
+    <div class="pos" style="top:620px"><div class="fb-app ui">
+      <div class="fb-decisao" id="dec2">
+        <p><span>45'</span>Intervalo. Estamos atrás: CAP 0 x 1 TRO. O que muda pro segundo tempo?</p>
+        <div class="fb-decisao-opcoes">
+          <button class="fb-escolha" id="op2"><strong>Partir pro ataque</strong><span>Mais gols pra nós e pra eles</span></button>
+          <button class="fb-escolha"><strong>Fechar a defesa</strong><span>Menos gols pra nós e pra eles</span></button>
+          <button class="fb-escolha"><strong>Sai Breno Lima, entra Caio Nunes</strong><span>ATA 58 por 63, com perna descansada</span></button>
+        </div>
+      </div>
+      <div class="fb-cartao" style="margin-top:12px">
+        <p class="fb-linha-info" style="margin-bottom:6px">Confiança da diretoria: <b id="conf">48%</b></p>
+        <div class="fb-medidor"><i id="conf-b" style="width:48%"></i></div>
+      </div>
+    </div></div>
+    <div class="toque" id="toque3"></div>
+  </section>
+
+  <!-- 6. chamada -->
+  <section class="cena fim" id="c6">
+    <svg class="camisa" viewBox="40 60 320 360" aria-hidden="true"><g stroke="#1d1b2c" stroke-width="9" stroke-linejoin="round"><path d="M60 124 150 78Q200 100 250 78L340 124 306 198 280 186V400H120V186L94 198Z" fill="#185cb6"/><path d="M150 78Q200 116 250 78" fill="none"/></g><text x="200" y="300" text-anchor="middle" font-family="Archivo" font-weight="900" font-size="118" fill="#fff" stroke="#1d1b2c" stroke-width="7" paint-order="stroke">10</text></svg>
+    <h2 id="f-t">Camisa 10</h2>
+    <p id="f-p">Carreira no futebol.<br>De graça, sem cadastro.</p>
+    <div class="cta" id="f-c">jogos.ibaestudio.com</div>
+    <div class="rodape" id="f-r"><img src="../../../assets/img/marca-jogos.svg" alt="" />Jogos IBA</div>
+  </section>
+
+<script type="module">
+import { $, janela, mostrarCena, pular, entrarDeBaixo, contar, prog, suave } from '../anim.js';
+
+window.DURACAO = 25;
+window.CAPA = 9.2;
+
+const ATR = [['Finalização', 'fin'], ['Velocidade', 'vel'], ['Técnica', 'tec'], ['Físico', 'fis']];
+function ficha(id, { idade, nivel, pot, forma, fama, v, cap }) {
+  $(id).innerHTML = `<div class="fb-cartao">
+    <div class="fb-ficha-topo"><div><h2>Kauã Rocha</h2><p>Atacante · ${idade} anos</p></div><div class="fb-camisa"><small>CAMISA</small><b>9</b></div></div>
+    <div class="fb-numeros"><div><small>Nível</small><b class="fb-grande">${nivel}</b><span>de ${pot}</span></div><div><small>Em campo</small><b class="fb-verde">${forma}</b></div><div><small>Fama</small><b>${fama}</b></div><div class="fb-progresso"><i style="width:${(nivel / pot) * 100}%"></i></div></div>
+    <ul class="fb-atributos">${ATR.map(([n], i) => `<li><strong>${n}</strong><span class="fb-barra"><i style="width:${v[i]}%"></i><b style="left:${cap[i]}%"></b></span><em>${Math.round(v[i])} <small>/ ${cap[i]}</small></em></li>`).join('')}</ul></div>`;
+}
+
+const escudo = (c1, c2, s) => `<svg class="fb-escudo" style="width:30px;height:35px" viewBox="0 0 34 40"><path d="M17 1 32 6V19Q32 32 17 39 2 32 2 19V6Z" fill="${c1}" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M2 17H32V22H2Z" fill="${c2}" opacity=".9"/><text x="17" y="15" text-anchor="middle" font-family="Archivo" font-weight="800" font-size="8.5" fill="${c2}">${s}</text></svg>`;
+const PROPS = [
+  ['Sporting Atlântico', 'ATL', '#2563EB', '#FFFFFF', 'Liga Portuguesa', 80, 'R$ 260 mil', 'R$ 1,1 mi', '3 temp.', 'Titular'],
+  ['Real Armada', 'ARM', '#6D28D9', '#FFFFFF', 'Liga Espanhola', 88, 'R$ 540 mil', 'R$ 2,4 mi', '4 temp.', 'Rotação'],
+  ['Kingsbridge United', 'KIN', '#B91C1C', '#FDE047', 'Liga Inglesa', 89, 'R$ 610 mil', 'R$ 2,9 mi', '4 temp.', 'Rotação'],
+];
+$('#props').innerHTML = PROPS.map(([n, s, c1, c2, liga, f, sal, luv, anos, papel], i) => `<div class="fb-proposta" id="p${i}" style="border-color:${c1}">
+  <div class="fb-proposta-topo" style="background:${c1};color:${c2}">${escudo(c1, c2, s)}<div><b>${n}</b><div class="fb-selos"><span class="fb-selo">${liga}</span><span class="fb-selo">Nível ${f}</span></div></div></div>
+  <div class="fb-proposta-numeros"><div><small>Salário/mês</small><b>${sal}</b></div><div><small>Luvas</small><b>${luv}</b></div><div><small>Contrato</small><b>${anos}</b></div><div><small>Papel</small><b>${papel}</b></div></div>
+  <button class="fb-botao ${i === 1 ? 'fb-principal' : ''}" id="pb${i}">Assinar</button></div>`).join('');
+
+const NARR = [
+  [4.9, "3'", 'Rola a bola: Capivara FC x Ferroviário Central.', ''],
+  [5.5, "21'", 'Ferroviário Central troca passes no meio, sem pressa.', ''],
+  [6.1, "40'", 'Kauã Rocha arrisca de fora da área. Por cima.', ''],
+  [6.7, "50'", 'Escanteio para o Ferroviário. A zaga afasta.', ''],
+  [9.0, "58'", 'Kauã Rocha bate cruzado, no canto. Sem chance pro goleiro.', 'fb-gol-nosso'],
+];
+
+function toque(el, t, t0, x, y) {
+  const p = prog(t, t0, t0 + 0.5);
+  el.style.left = `${x}px`; el.style.top = `${y}px`;
+  el.style.opacity = p > 0 && p < 1 ? String(1 - p) : '0';
+  el.style.transform = `scale(${0.5 + p * 0.9})`;
+}
+
+window.cena = (t) => {
+  // 1
+  const j1 = janela(t, 0, 4.3, 0.01);
+  mostrarCena($('#c1'), j1);
+  const b = (i) => suave(prog(t, 0.5 + i * 0.18, 1.6 + i * 0.18));
+  ficha('#ficha1', { idade: 17, nivel: contar(t, 0.3, 1.8, 0, 54), pot: 88, forma: 60, fama: 5, v: [56, 58, 52, 50].map((x, i) => x * b(i)), cap: [90, 88, 84, 80] });
+  entrarDeBaixo($('#c1 h1'), t, 0, 0.5, 40);
+
+  // 2
+  mostrarCena($('#c2'), janela(t, 4.3, 10.6));
+  const minuto = t < 7.2 ? contar(t, 4.6, 7.2, 0, 58) : 58;
+  $('#min').textContent = `${minuto}'`;
+  $('#tempo').style.width = `${(minuto / 90) * 100}%`;
+  $('#narr').innerHTML = NARR.filter(([t0]) => t >= t0).map(([, m, txt, cls]) => `<li><span>${m}</span><span class="${cls}">${txt}</span></li>`).join('');
+  entrarDeBaixo($('#dec'), t, 7.2, 0.45, 60);
+  if (t >= 9.0) { $('#dec').style.opacity = String(1 - prog(t, 9.0, 9.2)); }
+  const vNarr = t < 7.2 ? 1 : t < 9.0 ? 1 - prog(t, 7.2, 7.4) : prog(t, 9.0, 9.2);
+  $('#narr').style.opacity = String(vNarr);
+  const tocou = t >= 8.5;
+  $('#op1').style.borderColor = tocou ? '#7ed957' : '';
+  $('#op1').style.background = tocou ? '#13251a' : '';
+  toque($('#toque1'), t, 8.4, 290, 1225);
+  const gol = t >= 9.0;
+  $('#gols').textContent = gol ? '1 – 0' : '0 – 0';
+  $('#g').textContent = gol ? '1' : '0';
+  $('#gl').textContent = gol ? 'gol' : 'gols';
+  $('#nota').textContent = gol ? '7.3' : '6.0';
+  const pg = prog(t, 9.0, 10.4);
+  $('#golaco').style.opacity = pg > 0 && pg < 1 ? String(Math.min(1, pg * 8, (1 - pg) * 5)) : '0';
+  $('#golaco-t').style.transform = `rotate(-4deg) scale(${0.4 + 0.6 * Math.min(1.08, suave(prog(t, 9.0, 9.3)) * 1.08)})`;
+
+  // 3
+  mostrarCena($('#c3'), janela(t, 10.6, 14.6));
+  const k = suave(prog(t, 11.1, 13.4));
+  ficha('#ficha3', { idade: contar(t, 11.1, 13.4, 17, 22), nivel: contar(t, 11.1, 13.4, 54, 81), pot: 88, forma: contar(t, 11.1, 13.4, 60, 79), fama: contar(t, 11.1, 13.4, 5, 64), v: [56 + 30 * k, 58 + 26 * k, 52 + 28 * k, 50 + 24 * k], cap: [90, 88, 84, 80] });
+
+  // 4
+  mostrarCena($('#c4'), janela(t, 14.6, 18.8));
+  [0, 1, 2].forEach((i) => entrarDeBaixo($(`#p${i}`), t, 15.0 + i * 0.35, 0.45, 90));
+  const assinou = t >= 17.4;
+  $('#pb1').textContent = assinou ? 'Assinado!' : 'Assinar';
+  $('#p1').style.boxShadow = assinou ? '0 0 0 4px #7ed957' : '';
+  toque($('#toque2'), t, 17.3, 530, 1290);
+
+  // 5
+  mostrarCena($('#c5'), janela(t, 18.8, 22.4));
+  const t5 = t >= 20.2;
+  $('#op2').style.borderColor = t5 ? '#7ed957' : '';
+  $('#op2').style.background = t5 ? '#13251a' : '';
+  toque($('#toque3'), t, 20.1, 300, 620 + 2.33 * 120);
+  const conf = contar(t, 20.6, 22.0, 48, 71);
+  $('#conf').textContent = `${conf}%`;
+  $('#conf-b').style.width = `${conf}%`;
+
+  // 6
+  const j6 = janela(t, 22.4, 99, 0.5);
+  mostrarCena($('#c6'), j6, 0);
+  pular($('#c6 .camisa'), t, 22.5, 0.6);
+  entrarDeBaixo($('#f-t'), t, 22.8, 0.45, 50);
+  entrarDeBaixo($('#f-p'), t, 23.1, 0.45, 50);
+  pular($('#f-c'), t, 23.5, 0.5, 0.7);
+  entrarDeBaixo($('#f-r'), t, 23.8, 0.4, 30);
+  $('#marca').style.opacity = String(1 - prog(t, 22.2, 22.5));
+};
+window.cena(0);
+window.pronto = true;
+</script>
+</body>
+</html>

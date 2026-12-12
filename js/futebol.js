@@ -1,0 +1,693 @@
+// Tela do Camisa 10: carreira de jogador e de treinador. Desenha as telas, recebe os toques
+// e chama o motor (js/futebol/motor.js) e a partida (js/futebol/partida.js).
+import * as M from './futebol/motor.js?v=20261212a';
+import {
+  ATRIBUTOS, ESTILOS, FORMACOES, LIGAS, POSICOES,
+} from './futebol/dados.js?v=20261212a';
+import { criarPartida, passo, responder, resultado } from './futebol/partida.js?v=20261212a';
+
+const CHAVE = 'iba:futebol:v1';
+const app = document.getElementById('fb-app');
+const rng = Math.random;
+const esperar = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
+const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+const CAMISA = { ata: 9, mei: 10, zag: 4 };
+
+// ---------- o que fica guardado ----------
+function carregar() {
+  try {
+    const e = JSON.parse(localStorage.getItem(CHAVE));
+    return e?.versao === M.VERSAO ? e : null;
+  } catch { return null; }
+}
+let estado = carregar();
+function guardar() {
+  try {
+    if (estado) localStorage.setItem(CHAVE, JSON.stringify(estado)); else localStorage.removeItem(CHAVE);
+  } catch { /* sem armazenamento: a carreira vale só nesta visita */ }
+}
+
+// Muda a cada tela: uma partida que estava rodando para sozinha quando a pessoa sai dela.
+let sessao = 0;
+function mostrar(html, foco = true) {
+  sessao += 1;
+  app.innerHTML = html;
+  if (foco) {
+    const alvo = app.querySelector('[data-foco]') ?? app.querySelector('h2');
+    if (alvo) { alvo.setAttribute('tabindex', '-1'); alvo.focus({ preventScroll: true }); }
+  }
+  const topo = app.getBoundingClientRect().top;
+  if (topo < 0) app.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'start' });
+}
+
+// ---------- peças ----------
+const clube = (id) => estado.mundo.clubes[id];
+function escudo(c, tam = 34) {
+  return `<svg class="fb-escudo" style="width:${tam}px;height:${Math.round(tam * 1.18)}px" viewBox="0 0 34 40" aria-hidden="true"><path d="M17 1 32 6V19Q32 32 17 39 2 32 2 19V6Z" fill="${c.cor1}" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/><path d="M2 17H32V22H2Z" fill="${c.cor2}" opacity=".9"/><text x="17" y="${c.sigla.length > 2 ? 15 : 16}" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="800" font-size="8.5" fill="${c.cor2}">${c.sigla}</text></svg>`;
+}
+function rotuloClube(id, sub = '') {
+  const c = clube(id);
+  return `<div class="fb-clube">${escudo(c)}<div><b>${esc(c.nome)}</b><small>${sub || `${LIGAS[c.liga].nome} · nível ${c.forca}`}</small></div></div>`;
+}
+const barra = (v, max = 100, cap = null) => `<span class="fb-barra"><i style="width:${Math.max(0, Math.min(100, (v / max) * 100))}%"></i>${cap ? `<b style="left:${Math.min(100, (cap / max) * 100)}%"></b>` : ''}</span>`;
+
+// ---------- início ----------
+function telaInicio() {
+  let continuar = '';
+  if (estado) {
+    const quem = estado.modo === 'jogador' ? estado.jogador : estado.treinador;
+    const sub = estado.modo === 'jogador'
+      ? `${POSICOES[quem.pos].nome}, ${quem.idade} anos, no ${clube(quem.clube).nome}`
+      : `Treinador do ${clube(quem.clube).nome}`;
+    continuar = `<button type="button" class="fb-escolha" data-acao="continuar" data-foco><strong>Continuar a carreira de ${esc(quem.nome)}</strong><span>${esc(sub)} · temporada ${estado.ano}</span></button>`;
+  }
+  mostrar(`
+    <p class="fb-sobre">Camisa 10</p>
+    <h2 class="fb-manchete">De promessa<br><em>a craque.</em></h2>
+    ${continuar ? `<div class="fb-cartao" style="padding:0;border:0;background:none;box-shadow:none">${continuar}</div>` : ''}
+    <div class="fb-grade">
+      <button type="button" class="fb-escolha" data-acao="novo-jogador"><strong>Jogador</strong><span>Comece aos 17 anos na Série B. Nos lances, você escolhe a jogada. Sete ligas e três copas pela frente.</span></button>
+      <button type="button" class="fb-escolha" data-acao="novo-treinador"><strong>Treinador</strong><span>Assuma um time pequeno, escale, escolha o estilo e mexa no intervalo. A diretoria cobra o objetivo.</span></button>
+    </div>
+    ${estado ? '<p style="margin-top:12px;color:var(--apagado);font-size:.85rem">Começar outra carreira apaga a que está salva.</p>' : ''}
+  `);
+}
+
+function telaNovoJogador() {
+  const sugestao = M.nomeAleatorio('br-b', rng);
+  mostrar(`
+    <p class="fb-sobre">Nova carreira · Jogador</p>
+    <h2 class="fb-manchete">Quem é o <em>novo craque?</em></h2>
+    <form class="fb-cartao" id="fb-form-jogador">
+      <label class="fb-rotulo" for="fb-nome">Nome na camisa</label>
+      <input class="fb-campo-texto" id="fb-nome" name="nome" maxlength="22" value="${esc(sugestao)}" autocomplete="off" data-foco />
+      <fieldset>
+        <legend>Posição</legend>
+        <div class="fb-opcoes-pos">
+          ${['ata', 'mei', 'zag'].map((p, i) => `<button type="button" class="fb-escolha" data-pos="${p}" aria-pressed="${i === 0}"><strong>${POSICOES[p].nome}</strong><span>${M.atributosDe(p).slice(0, 2).map((k) => ATRIBUTOS[k]).join(', ')}</span></button>`).join('')}
+        </div>
+      </fieldset>
+      <div class="fb-acoes"><button type="submit" class="fb-botao fb-principal">Começar a carreira</button><button type="button" class="fb-botao" data-acao="inicio">Voltar</button></div>
+    </form>
+  `, false);
+  app.querySelector('#fb-nome').focus();
+}
+
+function telaNovoTreinador() {
+  const mundo = M.criarMundo();
+  const ids = M.clubesIniciais(mundo);
+  mostrar(`
+    <p class="fb-sobre">Nova carreira · Treinador</p>
+    <h2 class="fb-manchete">Qual time <em>aposta em você?</em></h2>
+    <form class="fb-cartao" id="fb-form-treinador">
+      <label class="fb-rotulo" for="fb-nome">Seu nome</label>
+      <input class="fb-campo-texto" id="fb-nome" name="nome" maxlength="22" value="Professor ${esc(M.nomeAleatorio('br-b', rng).split(' ')[1])}" autocomplete="off" />
+      <fieldset>
+        <legend>Os clubes da Série B que procuram técnico</legend>
+        <div class="fb-grade">
+          ${ids.map((id, i) => { const c = mundo.clubes[id]; return `<button type="button" class="fb-escolha" data-clube="${id}" aria-pressed="${i === 0}"><div class="fb-clube">${escudo(c)}<div><b>${esc(c.nome)}</b><small>Série B · nível ${c.forca}</small></div></div></button>`; }).join('')}
+        </div>
+      </fieldset>
+      <div class="fb-acoes"><button type="submit" class="fb-botao fb-principal">Assinar contrato</button><button type="button" class="fb-botao" data-acao="inicio">Voltar</button></div>
+    </form>
+  `, false);
+  app.querySelector('#fb-nome').focus();
+}
+
+// ---------- painel ----------
+// Acha o próximo jogo do usuário, fechando as datas em que ele não joga (eliminado de copa).
+function proximoJogo() {
+  for (;;) {
+    if (M.temporadaAcabou(estado)) return null;
+    const jogo = M.jogoDaData(estado, rng);
+    if (jogo) return jogo;
+    M.fecharData(estado, null, rng);
+  }
+}
+
+function cartaoJogador(j, subiu = null) {
+  const nivel = M.nivelDe(j);
+  const pot = M.potencialDe(j);
+  return `
+    <div class="fb-cartao">
+      <div class="fb-ficha-topo">
+        <div><h2>${esc(j.nome)}</h2><p>${POSICOES[j.pos].nome} · ${j.idade} anos</p></div>
+        <div class="fb-camisa"><small>CAMISA</small><b>${CAMISA[j.pos]}</b></div>
+      </div>
+      <div class="fb-numeros">
+        <div><small>Nível</small><b class="fb-grande">${nivel}</b><span>de ${pot}</span></div>
+        <div><small>Em campo</small><b class="fb-verde">${M.formaDe(j)}</b></div>
+        <div><small>Fama</small><b>${Math.round(j.reputacao)}</b></div>
+        <div class="fb-progresso"><i style="width:${(nivel / pot) * 100}%"></i></div>
+      </div>
+      <ul class="fb-atributos">
+        ${M.atributosDe(j.pos).map((k) => `<li><strong>${ATRIBUTOS[k]}</strong>${barra(j.attrs[k], 100, j.pot[k])}<em class="${subiu === k ? 'fb-subiu' : ''}">${j.attrs[k]} <small>/ ${j.pot[k]}</small></em></li>`).join('')}
+      </ul>
+    </div>`;
+}
+
+function cartaoProximo(jogo) {
+  if (!jogo) return '';
+  return `
+    <div class="fb-cartao fb-proximo">
+      <p class="fb-sobre" style="margin:0">Próximo jogo · ${esc(jogo.rotulo)}</p>
+      <div class="fb-confronto">${rotuloClube(jogo.casa)}<span class="fb-x">x</span>${rotuloClube(jogo.fora)}</div>
+      <button type="button" class="fb-botao fb-principal fb-largo" data-acao="jogar">Entrar em campo</button>
+    </div>`;
+}
+
+function telaPainel() {
+  estado.etapa = 'painel';
+  const jogo = proximoJogo();
+  if (!jogo) { fimDeTemporada(); return; }
+  guardar();
+  const t = estado.temporada;
+  if (estado.modo === 'jogador') {
+    const j = estado.jogador;
+    const media = j.temp.jogos ? (j.temp.notas / j.temp.jogos).toFixed(1) : '–';
+    mostrar(`
+      ${cartaoJogador(j)}
+      <div class="fb-cartao fb-cartao-2">
+        ${rotuloClube(j.clube, `${LIGAS[clube(j.clube).liga].nome} · ${j.papel} · ${M.dinheiro(j.salario)} por mês`)}
+        <p class="fb-linha-info" style="margin-top:10px">Temporada ${estado.ano}: <b>${plural(j.temp.jogos, 'jogo', 'jogos')}</b> <b>${plural(j.temp.gols, 'gol', 'gols')}</b> <b>${plural(j.temp.ass, 'assistência', 'assistências')}</b> <span>nota média <b>${media}</b></span></p>
+      </div>
+      ${cartaoProximo(jogo)}
+      <div class="fb-acoes"><button type="button" class="fb-botao" data-acao="tabela">Tabela</button><button type="button" class="fb-botao" data-acao="carreira">Carreira</button><button type="button" class="fb-botao" data-acao="inicio">Menu</button></div>
+    `);
+  } else {
+    const tr = estado.treinador;
+    const c = clube(tr.clube);
+    const pos = M.classificacao(t.tabelas[c.liga], estado.mundo.clubes).findIndex((l) => l.id === c.id) + 1;
+    mostrar(`
+      <p class="fb-sobre">Temporada ${estado.ano} · ${esc(tr.nome)}</p>
+      <div class="fb-cartao">
+        ${rotuloClube(tr.clube, `${LIGAS[c.liga].nome} · ${pos}º lugar · força do time ${c.forca}`)}
+        <div class="fb-numeros" style="grid-template-columns:repeat(3,1fr)">
+          <div><small>Jogos</small><b>${tr.temp.jogos}</b></div>
+          <div><small>V · E · D</small><b>${tr.temp.v} · ${tr.temp.e} · ${tr.temp.d}</b></div>
+          <div><small>Caixa</small><b>${M.dinheiro(tr.caixa)}</b></div>
+        </div>
+        <p class="fb-linha-info" style="margin:12px 0 6px">Objetivo da diretoria: <b>${esc(tr.objetivo.texto)}</b></p>
+        <p class="fb-linha-info" style="margin-bottom:6px">Confiança da diretoria: <b>${tr.confianca}%</b></p>
+        <div class="fb-medidor ${tr.confianca < 30 ? 'fb-baixo' : ''}"><i style="width:${tr.confianca}%"></i></div>
+        <p class="fb-linha-info" style="margin-top:12px">Esquema <b>${tr.formacao}</b> · estilo <b>${ESTILOS[tr.estilo].nome}</b></p>
+      </div>
+      ${cartaoProximo(jogo)}
+      <div class="fb-acoes"><button type="button" class="fb-botao" data-acao="escalacao">Escalação</button><button type="button" class="fb-botao" data-acao="tabela">Tabela</button><button type="button" class="fb-botao" data-acao="carreira">Carreira</button><button type="button" class="fb-botao" data-acao="inicio">Menu</button></div>
+    `);
+  }
+}
+
+// ---------- escalação (treinador) ----------
+let rascunho = null;
+function telaEscalacao() {
+  const tr = estado.treinador;
+  if (!rascunho) rascunho = { formacao: tr.formacao, estilo: tr.estilo, titulares: [...tr.titulares] };
+  const r = rascunho;
+  const erro = M.validarEscalacao(tr.elenco, r.titulares);
+  const forca = M.forcaDoTime(tr.elenco, r.titulares, r.formacao);
+  const ordem = ['gol', 'zag', 'mei', 'ata'];
+  const elenco = [...tr.elenco].sort((a, b) => ordem.indexOf(a.pos) - ordem.indexOf(b.pos) || b.ovr - a.ovr);
+  mostrar(`
+    <p class="fb-sobre">${esc(clube(tr.clube).nome)}</p>
+    <h2 class="fb-manchete" data-foco>Escalação</h2>
+    <div class="fb-cartao">
+      <p class="fb-rotulo">Esquema</p>
+      <div class="fb-segmento">${Object.keys(FORMACOES).map((f) => `<button type="button" class="fb-botao" data-formacao="${f}" aria-pressed="${r.formacao === f}">${f}</button>`).join('')}</div>
+      <p class="fb-rotulo" style="margin-top:12px">Estilo</p>
+      <div class="fb-segmento">${Object.entries(ESTILOS).map(([k, e]) => `<button type="button" class="fb-botao" data-estilo="${k}" aria-pressed="${r.estilo === k}">${e.nome}</button>`).join('')}</div>
+      <p class="fb-linha-info" style="margin-top:12px">Força com esta escalação: <b>${forca}</b> · ${r.titulares.length} de 11</p>
+      <p class="fb-aviso-escalacao" role="status">${erro}</p>
+    </div>
+    <div class="fb-cartao">
+      <ul class="fb-elenco">
+        ${elenco.map((a) => `<li><label><input type="checkbox" data-titular="${a.id}" ${r.titulares.includes(a.id) ? 'checked' : ''} /><span class="fb-pos">${POSICOES[a.pos].curto}</span><span>${esc(a.nome)}</span><span class="fb-ovr">${a.ovr}</span><span class="fb-idade">${a.idade}a</span></label></li>`).join('')}
+      </ul>
+    </div>
+    <div class="fb-acoes">
+      <button type="button" class="fb-botao fb-principal" data-acao="salvar-escalacao" ${erro ? 'disabled' : ''}>Confirmar</button>
+      <button type="button" class="fb-botao" data-acao="melhores">Escalar os melhores</button>
+      <button type="button" class="fb-botao" data-acao="cancelar-escalacao">Voltar</button>
+    </div>
+  `, false);
+}
+
+// ---------- partida ----------
+let partida = null;
+let rapido = false;
+
+function jogar() {
+  const jogo = proximoJogo();
+  const meuId = M.clubeDoUsuario(estado);
+  const meu = clube(meuId);
+  const lado = jogo.casa === meuId ? 'casa' : 'fora';
+  const base = { casa: clube(jogo.casa), fora: clube(jogo.fora), lado, mataMata: jogo.mataMata, liga: meu.liga };
+  if (estado.modo === 'jogador') {
+    const j = estado.jogador;
+    const titular = rng() < M.chanceDeTitular(j, meu);
+    const entra = titular ? 0 : (rng() < 0.7 ? M.entre(18, 24, rng) * 3 : null);
+    partida = criarPartida({ ...base, modo: 'jogador', jogador: { nome: j.nome, pos: j.pos, attrs: j.attrs }, entra }, rng);
+  } else {
+    const tr = estado.treinador;
+    partida = criarPartida({
+      ...base, modo: 'treinador', elenco: tr.elenco, titulares: tr.titulares, estilo: tr.estilo, forca: M.forcaDoTime(tr.elenco, tr.titulares, tr.formacao),
+    }, rng);
+  }
+  partida.jogo = jogo;
+  const [a, b] = [base.casa, base.fora];
+  mostrar(`
+    <div class="fb-placar" aria-label="Placar">
+      <div class="fb-placar-time"><i style="background:${a.cor1}"></i>${a.sigla}</div>
+      <div class="fb-placar-gols" id="fb-gols">0 – 0</div>
+      <div class="fb-placar-time">${b.sigla}<i style="background:${b.cor1}"></i></div>
+    </div>
+    <div class="fb-relogio"><span>${esc(jogo.rotulo)}</span><b id="fb-minuto">0'</b></div>
+    <div class="fb-tempo"><i id="fb-tempo" style="width:0"></i></div>
+    ${estado.modo === 'jogador' ? `<div class="fb-em-jogo" id="fb-em-jogo"></div>` : '<div style="height:10px"></div>'}
+    <ol class="fb-narracao" id="fb-narracao" aria-label="Narração"></ol>
+    <div id="fb-decisao"></div>
+    <div class="fb-controles">
+      <button type="button" class="fb-botao" data-acao="rapido" aria-pressed="${rapido}">${rapido ? 'Velocidade normal' : 'Mais rápido'}</button>
+      <button type="button" class="fb-botao" data-acao="pular">Pular até o próximo lance</button>
+    </div>
+  `, false);
+  atualizarEmJogo();
+  rodar();
+}
+
+function atualizarEmJogo() {
+  const caixa = document.getElementById('fb-em-jogo');
+  if (!caixa || !partida.j) return;
+  const { j } = partida;
+  const estado2 = j.saiu ? 'Expulso' : j.emCampo ? 'Em campo' : (j.entra === null ? 'No banco' : 'No banco, aquecendo');
+  caixa.innerHTML = `<span>${esc(estado.jogador.nome)} · ${estado2}</span><span><b>${j.gols}</b> gols · <b>${j.ass}</b> ass. · nota <b class="fb-nota">${(Math.round(Math.max(3, Math.min(10, j.nota)) * 10) / 10).toFixed(1)}</b></span>`;
+}
+
+let pularAte = false;
+async function rodar() {
+  const minha = sessao;
+  const lista = document.getElementById('fb-narracao');
+  for (;;) {
+    if (minha !== sessao) return;
+    const e = passo(partida);
+    if (!e) return;
+    if (e.tipo === 'aguardando') return;
+    if (e.min !== undefined) {
+      document.getElementById('fb-minuto').textContent = `${e.min}'`;
+      document.getElementById('fb-tempo').style.width = `${(e.min / 90) * 100}%`;
+    }
+    if (e.tipo === 'decisao') {
+      pularAte = false;
+      mostrarDecisao(e);
+      return;
+    }
+    const li = document.createElement('li');
+    let classe = e.classe ? `fb-${e.classe}` : '';
+    if (e.tipo === 'gol') classe = e.nosso ? 'fb-gol-nosso' : 'fb-gol-deles';
+    if (e.tipo === 'apito' || e.tipo === 'fim') classe = 'fb-apito';
+    li.innerHTML = `<span>${e.min}'</span><span class="${classe}">${esc(e.texto)}</span>`;
+    lista.append(li);
+    lista.scrollTop = lista.scrollHeight;
+    if (e.tipo === 'gol') {
+      document.getElementById('fb-gols').textContent = `${e.placar[0]} – ${e.placar[1]}`;
+      atualizarEmJogo();
+      if (!pularAte || e.seu) await festa(e);
+    } else if (e.classe) atualizarEmJogo();
+    if (e.tipo === 'fim') { await esperar(pularAte ? 300 : 1200); if (minha === sessao) fimDaPartida(); return; }
+    await esperar(pularAte ? 40 : rapido ? 300 : 900);
+  }
+}
+
+async function festa(e) {
+  const div = document.createElement('div');
+  div.className = `fb-gol ${e.nosso ? '' : 'fb-gol-deles'}`;
+  div.setAttribute('aria-hidden', 'true');
+  div.innerHTML = `<span>${e.nosso ? (e.golaco ? 'GOLAÇO!' : 'GOL!') : `Gol do ${esc(partida.siglas[e.lado])}`}</span>`;
+  app.append(div);
+  await esperar(reduzir ? 700 : 1500);
+  div.remove();
+}
+
+function mostrarDecisao(e) {
+  const caixa = document.getElementById('fb-decisao');
+  caixa.innerHTML = `
+    <div class="fb-decisao" role="group" aria-labelledby="fb-pergunta">
+      <p id="fb-pergunta"><span>${e.min}'</span>${esc(e.texto)}</p>
+      <div class="fb-decisao-opcoes">
+        ${e.opcoes.map((op, i) => `<button type="button" class="fb-escolha" data-opcao="${i}"><strong>${esc(op.texto)}</strong>${op.dica ? `<span>${esc(op.dica)}</span>` : ''}</button>`).join('')}
+      </div>
+    </div>`;
+  caixa.querySelector('button').focus({ preventScroll: true });
+  caixa.scrollIntoView({ behavior: reduzir ? 'auto' : 'smooth', block: 'nearest' });
+}
+
+function escolherOpcao(i) {
+  document.getElementById('fb-decisao').innerHTML = '';
+  responder(partida, i);
+  atualizarEmJogo();
+  rodar();
+}
+
+let posJogo = null;
+function fimDaPartida() {
+  const res = resultado(partida);
+  const { jogo } = partida;
+  const meuId = M.clubeDoUsuario(estado);
+  const adv = clube(jogo.casa === meuId ? jogo.fora : jogo.casa);
+  M.fecharData(estado, res, rng);
+  posJogo = { res, jogo, adv: adv.id };
+  if (estado.modo === 'jogador') {
+    M.anotarJogo(estado.jogador, res);
+  } else {
+    const antes = estado.treinador.confianca;
+    posJogo.demitido = M.anotarTreinador(estado, res, adv.forca);
+    posJogo.confianca = [antes, estado.treinador.confianca];
+  }
+  estado.etapa = 'pos-jogo';
+  estado.posJogo = posJogo;
+  guardar();
+  partida = null;
+  telaPosJogo();
+}
+
+function linhaResultado(res, jogo) {
+  const a = clube(jogo.casa);
+  const b = clube(jogo.fora);
+  let pen = '';
+  if (res.penaltisCasa !== null && res.penaltisCasa !== undefined) pen = ` · ${res.penaltisCasa ? a.sigla : b.sigla} nos pênaltis`;
+  return `${esc(a.nome)} ${res.casa} x ${res.fora} ${esc(b.nome)}${pen}`;
+}
+
+function telaPosJogo(treinou = null) {
+  const { res, jogo } = estado.posJogo;
+  const titulo = res.venceu ? 'Vitória!' : res.gf === res.gc ? 'Empate.' : 'Derrota.';
+  if (estado.modo === 'jogador') {
+    const j = estado.jogador;
+    const resumo = res.jogou
+      ? `<p class="fb-linha-info">Sua nota: <b class="fb-nota">${res.nota.toFixed(1)}</b> · <b>${plural(res.gols, 'gol', 'gols')}</b> · <b>${plural(res.ass, 'assistência', 'assistências')}</b></p>`
+      : `<p class="fb-linha-info">Você ficou no banco o jogo inteiro. Treine para ganhar a vaga.</p>`;
+    const treino = treinou
+      ? `<p class="fb-linha-info" style="margin-bottom:10px">${treinou.ganho ? `Treino bom: <b>${ATRIBUTOS[treinou.k]} +${treinou.ganho}</b>.` : `${ATRIBUTOS[treinou.k]} não subiu desta vez${j.attrs[treinou.k] >= j.pot[treinou.k] ? ': chegou no seu limite' : ''}.`}</p>
+         <button type="button" class="fb-botao fb-principal fb-largo" data-acao="seguir" data-foco>Seguir</button>`
+      : `<p class="fb-rotulo">Treino da semana: no que você foca?</p>
+         <div class="fb-grade" style="grid-template-columns:repeat(2,minmax(0,1fr))">${M.atributosDe(j.pos).map((k) => `<button type="button" class="fb-escolha" data-treino="${k}"><strong>${ATRIBUTOS[k]}</strong><span>${j.attrs[k]} de ${j.pot[k]}</span></button>`).join('')}</div>`;
+    mostrar(`
+      <p class="fb-sobre">${esc(jogo.rotulo)}</p>
+      <h2 class="fb-manchete">${titulo}</h2>
+      <div class="fb-cartao"><p style="font-weight:800;margin-bottom:8px">${linhaResultado(res, jogo)}</p>${resumo}</div>
+      ${treinou ? cartaoJogador(j, treinou.k) : ''}
+      <div class="fb-cartao">${treino}</div>
+    `, !treinou);
+    if (treinou) app.querySelector('[data-acao="seguir"]').focus({ preventScroll: true });
+  } else {
+    const { confianca, demitido } = estado.posJogo;
+    const autores = res.autores.length ? `<p class="fb-linha-info" style="margin-top:6px">Gols: <b>${res.autores.map(esc).join(', ')}</b></p>` : '';
+    const delta = confianca[1] - confianca[0];
+    mostrar(`
+      <p class="fb-sobre">${esc(jogo.rotulo)}</p>
+      <h2 class="fb-manchete">${titulo}</h2>
+      <div class="fb-cartao"><p style="font-weight:800">${linhaResultado(res, jogo)}</p>${autores}
+        <p class="fb-linha-info" style="margin:12px 0 6px">Confiança da diretoria: <b>${confianca[1]}%</b> (${delta >= 0 ? '+' : ''}${delta})</p>
+        <div class="fb-medidor ${confianca[1] < 30 ? 'fb-baixo' : ''}"><i style="width:${confianca[1]}%"></i></div>
+      </div>
+      ${demitido ? '<div class="fb-cartao"><p style="font-weight:800">A diretoria perdeu a paciência. Você foi demitido.</p></div>' : ''}
+      <button type="button" class="fb-botao fb-principal fb-largo" data-acao="${demitido ? 'demitido' : 'seguir'}">${demitido ? 'Ver propostas' : 'Seguir'}</button>
+    `);
+  }
+}
+
+// ---------- tabela e carreira ----------
+function telaTabela() {
+  const meuId = M.clubeDoUsuario(estado);
+  const liga = clube(meuId).liga;
+  const t = estado.temporada;
+  const linhas = M.classificacao(t.tabelas[liga], estado.mundo.clubes);
+  const copas = Object.values(t.copas).map((c) => {
+    const status = c.campeao ? (c.campeao === meuId ? 'Campeão!' : `Campeão: ${clube(c.campeao).nome}`) : c.vivos.includes(meuId) ? `Vivo · próxima fase: ${['quartas', 'semifinal', 'final'][c.fase]}` : 'Eliminado';
+    return `<li><b>${esc(c.nome)}</b>: ${esc(status)}</li>`;
+  }).join('');
+  mostrar(`
+    <p class="fb-sobre">Temporada ${estado.ano}</p>
+    <h2 class="fb-manchete" data-foco>${LIGAS[liga].nome}</h2>
+    <div class="fb-cartao fb-rolar">${tabelaHtml(linhas, liga, meuId)}</div>
+    <div class="fb-cartao"><p class="fb-rotulo">Copas</p><ul class="fb-lista">${copas}</ul></div>
+    <button type="button" class="fb-botao" data-acao="painel">Voltar</button>
+  `, false);
+}
+
+function tabelaHtml(linhas, liga, meuId) {
+  return `<table class="fb-tabela"><thead><tr><th>#</th><th>Clube</th><th>P</th><th>J</th><th>V</th><th>E</th><th>D</th><th>SG</th></tr></thead><tbody>
+    ${linhas.map((l, i) => {
+    const cls = [l.id === meuId ? 'fb-meu' : '', liga === 'br-b' && i < 2 ? 'fb-sobe' : '', liga === 'br-a' && i >= 8 ? 'fb-cai' : ''].join(' ');
+    return `<tr class="${cls}"><td>${i + 1}</td><td>${esc(clube(l.id).nome)}</td><td>${l.pts}</td><td>${l.j}</td><td>${l.v}</td><td>${l.e}</td><td>${l.d}</td><td>${l.sg}</td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+
+function telaCarreira(fim = false) {
+  const jogador = estado.modo === 'jogador';
+  const q = jogador ? estado.jogador : estado.treinador;
+  const linhas = q.historico.map((h) => (jogador
+    ? `<tr><td>${h.ano}</td><td>${esc(clube(h.clube).nome)}</td><td>${h.posicao}º</td><td>${h.jogos}</td><td>${h.gols}</td><td>${h.ass}</td><td>${h.nota || '–'}</td></tr>`
+    : `<tr><td>${h.ano}</td><td>${esc(clube(h.clube).nome)}</td><td>${h.posicao}º</td><td>${h.v}-${h.e}-${h.d}</td><td>${h.bateu ? 'Sim' : 'Não'}</td></tr>`)).join('');
+  const cab = jogador ? '<th>Ano</th><th>Clube</th><th>Liga</th><th>J</th><th>G</th><th>A</th><th>Nota</th>' : '<th>Ano</th><th>Clube</th><th>Liga</th><th>V-E-D</th><th>Meta</th>';
+  const total = jogador
+    ? `${plural(q.total.jogos, 'jogo', 'jogos')}, ${plural(q.total.gols, 'gol', 'gols')} e ${plural(q.total.ass, 'assistência', 'assistências')}. Ganhou ${M.dinheiro(q.dinheiro)}.`
+    : `${plural(q.total.jogos, 'jogo', 'jogos')}: ${q.total.v} vitórias, ${q.total.e} empates e ${q.total.d} derrotas.`;
+  mostrar(`
+    <p class="fb-sobre">${fim ? 'Fim da carreira' : 'Carreira'}</p>
+    <h2 class="fb-manchete" data-foco>${esc(q.nome)}</h2>
+    <div class="fb-cartao"><p class="fb-linha-info">${total}</p>
+      <p class="fb-rotulo" style="margin-top:12px">Títulos</p>
+      ${q.titulos.length ? `<ul class="fb-lista">${q.titulos.map((x) => `<li><b>${esc(x)}</b></li>`).join('')}</ul>` : '<p class="fb-linha-info">Nenhum ainda.</p>'}
+    </div>
+    ${linhas ? `<div class="fb-cartao fb-rolar"><table class="fb-tabela"><thead><tr>${cab}</tr></thead><tbody>${linhas}</tbody></table></div>` : ''}
+    ${fim ? '<button type="button" class="fb-botao fb-principal" data-acao="apagar">Começar outra carreira</button>' : '<button type="button" class="fb-botao" data-acao="painel">Voltar</button>'}
+  `, false);
+}
+
+// ---------- fim de temporada ----------
+function fimDeTemporada() {
+  const resumo = M.fecharTemporada(estado, rng);
+  estado.fim = { resumo: { ...resumo, tabela: resumo.tabela } };
+  if (estado.modo === 'jogador') {
+    const { media } = M.fecharAnoJogador(estado, resumo, rng);
+    estado.fim.media = media;
+    // Com 38 anos não chega mais proposta: só resta pendurar as chuteiras.
+    estado.fim.propostas = estado.jogador.idade >= 38 ? [] : M.propostasJogador(estado, rng);
+  } else {
+    const r = M.fecharAnoTreinador(estado, resumo, rng);
+    estado.fim = { ...estado.fim, ...r, mercado: M.mercado(estado, rng), ofertas: M.propostasTreinador(estado, rng, r.demitido), comprados: [] };
+  }
+  estado.etapa = 'fim';
+  guardar();
+  telaFim();
+}
+
+function telaFim() {
+  const { resumo } = estado.fim;
+  const meuId = resumo.tabela.find((l) => l.id === M.clubeDoUsuario(estado)) ? M.clubeDoUsuario(estado) : null;
+  const titulos = resumo.titulos.length ? `<p class="fb-linha-info" style="margin-top:8px">Títulos: <b>${resumo.titulos.map(esc).join(', ')}</b></p>` : '';
+  const mov = resumo.subiu ? ' Subiu para a Série A!' : resumo.caiu ? ' Caiu para a Série B.' : '';
+  let extra = '';
+  if (estado.modo === 'jogador') {
+    const h = estado.jogador.historico.at(-1);
+    extra = `<p class="fb-linha-info" style="margin-top:8px">Você: <b>${plural(h.jogos, 'jogo', 'jogos')}</b> <b>${plural(h.gols, 'gol', 'gols')}</b> <b>${plural(h.ass, 'assistência', 'assistências')}</b> nota média <b>${h.nota || '–'}</b></p>`;
+  } else {
+    const f = estado.fim;
+    extra = `<p class="fb-linha-info" style="margin-top:8px">Objetivo (${esc(estado.treinador.historico.at(-1).objetivo)}): <b>${f.bateu ? 'cumprido' : 'não cumprido'}</b></p>
+      ${f.saidas.length ? `<p class="fb-linha-info">Pararam de jogar: <b>${f.saidas.map(esc).join(', ')}</b></p>` : ''}
+      <p class="fb-linha-info">Subiram da base: <b>${f.novos.map(esc).join(', ')}</b></p>`;
+  }
+  mostrar(`
+    <p class="fb-sobre">Fim da temporada ${resumo.ano}</p>
+    <h2 class="fb-manchete">${resumo.posicao}º lugar na <em>${LIGAS[resumo.liga].nome}</em>.${mov}</h2>
+    <div class="fb-cartao">${titulos}${extra}</div>
+    <div class="fb-cartao fb-rolar">${tabelaHtml(resumo.tabela, resumo.liga, meuId)}</div>
+    <button type="button" class="fb-botao fb-principal fb-largo" data-acao="${estado.modo === 'jogador' ? 'propostas' : 'mercado'}">${estado.modo === 'jogador' ? 'Ver propostas' : 'Ir ao mercado'}</button>
+  `);
+}
+
+function telaPropostas() {
+  const j = estado.jogador;
+  const props = estado.fim.propostas;
+  const pode = j.idade >= 33;
+  mostrar(`
+    <p class="fb-sobre">${esc(j.nome)}, ${POSICOES[j.pos].nome.toLowerCase()}, ${j.idade} anos, nível ${M.nivelDe(j)}</p>
+    <h2 class="fb-manchete">Escolha uma <em>proposta</em></h2>
+    ${props.map((p, i) => {
+    const c = clube(p.clube);
+    return `<div class="fb-proposta" style="border-color:${c.cor1}">
+        <div class="fb-proposta-topo" style="background:${c.cor1};color:${c.cor2}">${escudo(c, 30)}<div><b>${esc(c.nome)}</b><div class="fb-selos"><span class="fb-selo">${LIGAS[c.liga].nome}</span><span class="fb-selo">Nível ${c.forca}</span><span class="fb-selo">${p.renovar ? 'Renovação' : LIGAS[c.liga].pais}</span></div></div></div>
+        <div class="fb-proposta-numeros"><div><small>Salário/mês</small><b>${M.dinheiro(p.salario)}</b></div><div><small>Luvas</small><b>${p.luvas ? M.dinheiro(p.luvas) : '–'}</b></div><div><small>Contrato</small><b>${p.anos} temp.</b></div><div><small>Papel</small><b>${p.papel}</b></div></div>
+        <button type="button" class="fb-botao ${i === 0 ? 'fb-principal' : ''}" data-assinar="${i}">${p.renovar ? 'Renovar e ficar' : 'Assinar'}</button>
+      </div>`;
+  }).join('')}
+    ${pode ? `<button type="button" class="fb-botao fb-largo" data-acao="aposentar">${j.idade >= 37 ? 'Pendurar as chuteiras' : 'Pendurar as chuteiras agora'}</button>` : ''}
+  `);
+}
+
+function telaMercado() {
+  const tr = estado.treinador;
+  const f = estado.fim;
+  mostrar(`
+    <p class="fb-sobre">Mercado · caixa de ${M.dinheiro(tr.caixa)}</p>
+    <h2 class="fb-manchete">Reforços para <em>${esc(clube(tr.clube).nome)}</em></h2>
+    <div class="fb-cartao">
+      <ul class="fb-elenco">
+        ${f.mercado.map((a, i) => {
+    const comprado = f.comprados.includes(i);
+    return `<li><div style="display:grid;grid-template-columns:2.6rem minmax(0,1fr) 2.4rem auto;align-items:center;gap:8px;padding:8px 4px"><span class="fb-pos">${POSICOES[a.pos].curto}</span><span>${esc(a.nome)} <small style="color:var(--apagado)">${a.idade} anos${a.pot > a.ovr + 3 ? `, pode chegar a ${a.pot}` : ''}</small></span><span class="fb-ovr">${a.ovr}</span><button type="button" class="fb-botao" data-comprar="${i}" ${comprado || tr.caixa < a.preco ? 'disabled' : ''}>${comprado ? 'Contratado' : M.dinheiro(a.preco)}</button></div></li>`;
+  }).join('')}
+      </ul>
+    </div>
+    <button type="button" class="fb-botao fb-principal fb-largo" data-acao="ofertas">${f.ofertas.length ? 'Ver propostas de outros clubes' : 'Começar a próxima temporada'}</button>
+  `);
+}
+
+function telaOfertas(demitido = false) {
+  const tr = estado.treinador;
+  const ofertas = demitido ? estado.ofertasDemissao : estado.fim.ofertas;
+  const fora = demitido || estado.fim.demitido;
+  mostrar(`
+    <p class="fb-sobre">${fora ? 'Sem clube' : `Treinador do ${esc(clube(tr.clube).nome)}`} · fama ${Math.round(tr.reputacao)}</p>
+    <h2 class="fb-manchete">${fora ? 'Quem quer <em>você?</em>' : 'Outros clubes <em>ligaram.</em>'}</h2>
+    ${ofertas.map((id) => { const c = clube(id); return `<div class="fb-proposta" style="border-color:${c.cor1}"><div class="fb-proposta-topo" style="background:${c.cor1};color:${c.cor2}">${escudo(c, 30)}<div><b>${esc(c.nome)}</b><div class="fb-selos"><span class="fb-selo">${LIGAS[c.liga].nome}</span><span class="fb-selo">Nível ${c.forca}</span></div></div></div><button type="button" class="fb-botao" data-assumir="${id}" style="margin-top:14px">Assumir o ${esc(c.nome)}</button></div>`; }).join('')}
+    ${fora ? '' : `<button type="button" class="fb-botao fb-principal fb-largo" data-acao="ficar">Ficar no ${esc(clube(tr.clube).nome)}</button>`}
+    <button type="button" class="fb-botao fb-largo" style="margin-top:10px" data-acao="aposentar">Encerrar a carreira</button>
+  `);
+}
+
+function proximaTemporada() {
+  estado.ano += 1;
+  estado.fim = null;
+  M.novaTemporada(estado, rng);
+  telaPainel();
+}
+
+// ---------- toques ----------
+function iniciarJogador(form) {
+  const nome = form.nome.value.trim().slice(0, 22) || 'Craque';
+  const pos = app.querySelector('[data-pos][aria-pressed="true"]').dataset.pos;
+  estado = M.novaCarreiraJogador({ nome, pos }, rng);
+  telaPainel();
+}
+function iniciarTreinador(form) {
+  const nome = form.nome.value.trim().slice(0, 22) || 'Professor';
+  const id = app.querySelector('[data-clube][aria-pressed="true"]').dataset.clube;
+  estado = M.novaCarreiraTreinador({ nome, clube: id }, rng);
+  telaPainel();
+}
+
+function retomar() {
+  if (!estado) { telaInicio(); return; }
+  if (estado.etapa === 'pos-jogo' && estado.posJogo) {
+    // Voltou depois do jogo: o treino que não foi escolhido se perde, o resto segue.
+    if (estado.modo === 'treinador' && estado.posJogo.demitido) { telaPosJogo(); return; }
+    estado.etapa = 'painel';
+  }
+  if (estado.etapa === 'fim' && estado.fim) { telaFim(); return; }
+  if (estado.etapa === 'demitido') { telaOfertas(true); return; }
+  if (estado.etapa === 'aposentado') { telaCarreira(true); return; }
+  telaPainel();
+}
+
+app.addEventListener('submit', (ev) => {
+  ev.preventDefault();
+  if (ev.target.id === 'fb-form-jogador') iniciarJogador(ev.target);
+  if (ev.target.id === 'fb-form-treinador') iniciarTreinador(ev.target);
+});
+
+app.addEventListener('change', (ev) => {
+  const id = ev.target.dataset.titular;
+  if (!id || !rascunho) return;
+  rascunho.titulares = ev.target.checked ? [...rascunho.titulares, id] : rascunho.titulares.filter((x) => x !== id);
+  const y = window.scrollY;
+  telaEscalacao();
+  window.scrollTo(0, y);
+  app.querySelector(`[data-titular="${id}"]`)?.focus({ preventScroll: true });
+});
+
+app.addEventListener('click', (ev) => {
+  const b = ev.target.closest('button');
+  if (!b || b.disabled) return;
+  const d = b.dataset;
+  if (d.pos || d.clube) {
+    for (const x of b.parentElement.querySelectorAll('[aria-pressed]')) x.setAttribute('aria-pressed', String(x === b));
+    return;
+  }
+  if (d.opcao !== undefined) { escolherOpcao(Number(d.opcao)); return; }
+  if (d.treino) {
+    const ganho = M.treinar(estado.jogador, d.treino, rng);
+    estado.etapa = 'painel';
+    guardar();
+    telaPosJogo({ k: d.treino, ganho });
+    return;
+  }
+  if (d.formacao) { rascunho.formacao = d.formacao; rascunho.titulares = M.escalarMelhores(estado.treinador.elenco, d.formacao); telaEscalacao(); return; }
+  if (d.estilo) { rascunho.estilo = d.estilo; telaEscalacao(); return; }
+  if (d.assinar !== undefined) {
+    M.assinar(estado.jogador, estado.fim.propostas[Number(d.assinar)], estado.mundo.clubes);
+    proximaTemporada();
+    return;
+  }
+  if (d.comprar !== undefined) {
+    const i = Number(d.comprar);
+    if (M.contratar(estado, estado.fim.mercado[i])) estado.fim.comprados.push(i);
+    guardar();
+    telaMercado();
+    return;
+  }
+  if (d.assumir) {
+    const demitido = estado.etapa === 'demitido';
+    M.assumirClube(estado, d.assumir, rng);
+    if (demitido) { estado.etapa = 'painel'; estado.ofertasDemissao = null; telaPainel(); } else proximaTemporada();
+    return;
+  }
+  switch (d.acao) {
+    case 'inicio': telaInicio(); break;
+    case 'continuar': retomar(); break;
+    case 'novo-jogador': telaNovoJogador(); break;
+    case 'novo-treinador': telaNovoTreinador(); break;
+    case 'painel': telaPainel(); break;
+    case 'jogar': jogar(); break;
+    case 'tabela': telaTabela(); break;
+    case 'carreira': telaCarreira(); break;
+    case 'escalacao': rascunho = null; telaEscalacao(); break;
+    case 'melhores': rascunho.titulares = M.escalarMelhores(estado.treinador.elenco, rascunho.formacao); telaEscalacao(); break;
+    case 'cancelar-escalacao': rascunho = null; telaPainel(); break;
+    case 'salvar-escalacao': {
+      const tr = estado.treinador;
+      Object.assign(tr, { formacao: rascunho.formacao, estilo: rascunho.estilo, titulares: rascunho.titulares });
+      rascunho = null;
+      telaPainel();
+      break;
+    }
+    case 'rapido':
+      rapido = !rapido;
+      b.setAttribute('aria-pressed', String(rapido));
+      b.textContent = rapido ? 'Velocidade normal' : 'Mais rápido';
+      break;
+    case 'pular': pularAte = true; break;
+    case 'seguir': estado.etapa = 'painel'; estado.posJogo = null; telaPainel(); break;
+    case 'demitido':
+      estado.etapa = 'demitido';
+      estado.ofertasDemissao = M.propostasTreinador(estado, rng, true);
+      estado.posJogo = null;
+      guardar();
+      telaOfertas(true);
+      break;
+    case 'propostas': telaPropostas(); break;
+    case 'mercado': telaMercado(); break;
+    case 'ofertas':
+      if (estado.fim.ofertas.length || estado.fim.demitido) telaOfertas(); else proximaTemporada();
+      break;
+    case 'ficar': proximaTemporada(); break;
+    case 'aposentar': estado.etapa = 'aposentado'; guardar(); telaCarreira(true); break;
+    case 'apagar': estado = null; guardar(); telaInicio(); break;
+    default: break;
+  }
+});
+
+telaInicio();

@@ -8,6 +8,14 @@ O formato segue a ideia de *Keep a Changelog* e versionamento semântico como re
 
 ## [Unreleased]
 
+### Added (12/12/2026)
+
+- **Camisa 10**, carreira no futebol (`jogos/futebol.html`). Modo jogador: começa aos 17 anos na Série B, decide os
+  lances, treina um atributo por semana e escolhe propostas de sete ligas. Modo treinador: escala, escolhe esquema e
+  estilo, mexe no intervalo, contrata no mercado e responde à diretoria. Copa Nacional, Copa Continental e Copa dos
+  Campeões. Clubes e jogadores inventados. Carreira salva no navegador. Testes em `npm test`.
+- Arte e capa do Camisa 10 em `scripts/gerar_capas.mjs`; o cartão de compartilhamento do site fala dos dois jogos.
+
 ### Added (11/12/2026)
 
 - **Truco gaúcho** contra a máquina (`jogos/truco.html`): baralho espanhol, envido, flor, três adversários, 12 ou 24

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Reel: Truco gaúcho</title>
+<style>
+  @font-face { font-family: Archivo; font-weight: 100 900; src: url(../../../assets/fonts/archivo-latin-wght-normal.woff2); }
+  @font-face { font-family: Inter; font-weight: 100 900; src: url(../../../assets/fonts/inter-latin-wght-normal.woff2); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: Archivo, sans-serif; color: #fff;
+    background: #6b4230 repeating-linear-gradient(90deg, #4a2c1e 0 6px, transparent 6px 150px);
+  }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .abs { position: absolute; }
+  .mesa { position: absolute; left: 0; right: 0; top: 1240px; bottom: 0; background: #b9763f; border-top: 10px solid #1d1b2c; box-shadow: inset 0 30px #de9c5c; }
+  .marca { position: absolute; left: 72px; top: 200px; display: flex; align-items: center; gap: 16px; font: 800 38px Archivo; }
+  .marca img { width: 60px; height: 60px; }
+  h1 { position: absolute; left: 72px; right: 60px; top: 300px; margin: 0; font: 850 124px/0.96 Archivo; letter-spacing: -0.03em; text-shadow: 0 6px 0 rgba(29,27,44,.35); }
+  h1 b { font-weight: 850; color: #ffbd59; }
+  .cena { position: absolute; inset: 0; visibility: hidden; }
+  .balao { position: absolute; padding: 22px 42px 26px; background: #fff; border: 9px solid #1d1b2c; border-radius: 34px; color: #1d1b2c; font: 850 82px/1 Archivo; white-space: nowrap; transform-origin: 20% 100%; }
+  .balao::after { content: ''; position: absolute; left: 70px; bottom: -46px; width: 50px; height: 50px; background: #fff; border-right: 9px solid #1d1b2c; border-bottom: 9px solid #1d1b2c; transform: skewY(40deg) rotate(10deg); }
+  .balao.voce { background: #ffbd59; transform-origin: 80% 100%; }
+  .balao.voce::after { left: auto; right: 70px; background: #ffbd59; transform: skewY(-40deg) rotate(-10deg); border-right: 0; border-left: 9px solid #1d1b2c; }
+  .chip { margin-top: 18px; padding: 12px 22px; border: 6px solid #1d1b2c; border-radius: 999px; background: #fff; color: #1d1b2c; font: 800 40px Archivo; text-align: center; white-space: nowrap; }
+  .chip small { display: block; font: 700 30px Inter; color: #6b4230; }
+  .trio { position: absolute; left: 30px; right: 30px; top: 760px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .trio > div { display: flex; flex-direction: column; align-items: center; }
+  .placar { position: absolute; left: 140px; right: 140px; top: 1330px; display: flex; justify-content: space-between; align-items: center; padding: 26px 40px; border: 8px solid #1d1b2c; border-radius: 28px; background: #fff; color: #1d1b2c; font: 850 64px Archivo; }
+  .placar span { font: 700 34px Inter; color: #6b4230; display: block; }
+  .fim h2 { position: absolute; left: 0; right: 0; top: 380px; margin: 0; text-align: center; font: 900 150px/0.95 Archivo; letter-spacing: -0.03em; text-shadow: 0 8px 0 #1d1b2c; }
+  .fim h2 b { color: #ffbd59; }
+  .fim p { position: absolute; left: 0; right: 0; top: 720px; margin: 0; text-align: center; font: 600 54px/1.3 Inter; }
+  .cta { position: absolute; left: 50%; top: 960px; padding: 32px 56px; border: 8px solid #1d1b2c; border-radius: 24px; background: #ffbd59; color: #1d1b2c; font: 850 58px Archivo; white-space: nowrap; transform-origin: center; }
+  .rodape { position: absolute; left: 0; right: 0; top: 1700px; display: flex; justify-content: center; align-items: center; gap: 18px; font: 800 44px Archivo; color: #1d1b2c; }
+  .rodape img { width: 70px; height: 70px; }
+</style>
+</head>
+<body>
+  <div class="marca" id="marca"><img src="../../../assets/img/marca-jogos.svg" alt="" />Jogos IBA</div>
+  <div class="abs" id="bento" style="left:250px;top:620px;width:580px"></div>
+  <div class="mesa"></div>
+  <div class="abs" id="cuia" style="left:70px;top:1280px;width:190px"></div>
+  <div class="abs" id="cartas" style="left:0;top:0"></div>
+
+  <section class="cena" id="c1">
+    <h1>Aceita o<br><b>truco?</b></h1>
+    <div class="balao" id="b1" style="left:560px;top:600px">Truco!</div>
+  </section>
+
+  <section class="cena" id="c2">
+    <h1>Tem envido.<br><b>Tem flor.</b></h1>
+    <div class="balao voce" id="b2" style="left:600px;top:1330px">Envido!</div>
+    <div class="balao" id="b3" style="left:600px;top:620px">Quero.</div>
+  </section>
+
+  <section class="cena" id="c3">
+    <h1>Três adversários.<br><b>Escolha o seu.</b></h1>
+    <div class="trio">
+      <div id="a1"><div style="width:330px" id="nico"></div><div class="chip">Nico<small>fácil</small></div></div>
+      <div id="a2"><div style="width:330px" id="bento2"></div><div class="chip">Seu Bento<small>médio</small></div></div>
+      <div id="a3"><div style="width:330px" id="zila"></div><div class="chip">Dona Zilá<small>difícil</small></div></div>
+    </div>
+  </section>
+
+  <section class="cena" id="c4">
+    <h1>Truco, retruco,<br><b>vale quatro!</b></h1>
+    <div class="abs" id="zila2" style="left:250px;top:620px;width:580px"></div>
+    <div class="balao voce" id="b4" style="left:640px;top:1330px">Truco!</div>
+    <div class="balao" id="b5" style="left:300px;top:560px">Quero, retruco!</div>
+    <div class="balao voce" id="b6" style="left:460px;top:1330px">Vale quatro!</div>
+  </section>
+
+  <section class="cena fim" id="c5">
+    <h2>Truco<br><b>gaúcho</b></h2>
+    <p>Contra a máquina, com as regras do Sul.<br>De graça, sem cadastro.</p>
+    <div class="cta" id="cta">jogos.ibaestudio.com</div>
+    <div class="rodape" id="rod"><img src="../../../assets/img/marca-jogos.svg" alt="" />Jogos IBA</div>
+  </section>
+
+<script type="module">
+import { svgAdversario, svgCarta, svgCuia } from '../../../js/truco/arte.js';
+import { $, janela, mostrarCena, pular, entrarDeBaixo, prog, suave, limitar } from '../anim.js';
+
+window.DURACAO = 21;
+window.CAPA = 1.6;
+
+$('#cuia').innerHTML = svgCuia;
+$('#nico').innerHTML = svgAdversario('nico', 'feliz');
+$('#bento2').innerHTML = svgAdversario('bento', 'calmo');
+$('#zila').innerHTML = svgAdversario('zila', 'feliz');
+const MAO = [{ n: 1, k: 'e' }, { n: 1, k: 'p' }, { n: 7, k: 'e' }];
+$('#cartas').innerHTML = MAO.map((c, i) => `<div class="abs" id="carta${i}" style="width:250px">${svgCarta(c, false)}</div>`).join('');
+const FIM = [[300, -14], [415, 0], [530, 14]];
+
+let humorBento = null;
+let humorZila = null;
+function bento(h) { if (h !== humorBento) { $('#bento').innerHTML = svgAdversario('bento', h); humorBento = h; } }
+function zila(h) { if (h !== humorZila) { $('#zila2').innerHTML = svgAdversario('zila', h); humorZila = h; } }
+
+// Balão que pula em t0 e some em t1.
+function balao(el, t, t0, t1) {
+  if (t < t0 || t >= t1) { el.style.opacity = '0'; return; }
+  pular(el, t, t0, 0.4, 0.3);
+  el.style.opacity = String(Math.min(1, 1 - prog(t, t1 - 0.2, t1), prog(t, t0, t0 + 0.12)));
+}
+
+window.cena = (t) => {
+  // Seu Bento: sobe atrás da mesa e fica até o fim da cena 2.
+  const sobe = suave(prog(t, 0.1, 0.8));
+  const sai = prog(t, 8.4, 8.8);
+  $('#bento').style.transform = `translateY(${(1 - sobe) * 500 + sai * 500}px)`;
+  $('#bento').style.opacity = t < 8.8 ? '1' : '0';
+  bento(t < 2.4 ? 'serio' : t < 4.2 ? 'feliz' : t < 7.2 ? 'calmo' : 'feliz');
+
+  mostrarCena($('#c1'), janela(t, 0, 4.2, 0.01));
+  balao($('#b1'), t, 1.0, 4.1);
+
+  mostrarCena($('#c2'), janela(t, 4.2, 8.8));
+  // As três cartas: chegam por baixo e abrem em leque sobre a mesa; voltam no fim.
+  MAO.forEach((_, i) => {
+    const el = $(`#carta${i}`);
+    const p = suave(prog(t, 4.5 + i * 0.25, 5.1 + i * 0.25));
+    const vai = suave(prog(t, 20.0, 20.6)) * 0;
+    const [x, g] = FIM[i];
+    const visivel = (t >= 4.5 && t < 8.8) || t >= 17.6;
+    const final = t >= 17.6 ? suave(prog(t, 17.8 + i * 0.15, 18.3 + i * 0.15)) : p;
+    el.style.opacity = visivel ? String(limitar(final * 2)) : '0';
+    const y = t >= 17.6 ? 1230 : 1300;
+    el.style.left = `${x}px`;
+    el.style.top = `${y + (1 - final) * 700 + Math.abs(g) * 2 + vai}px`;
+    el.style.transform = `rotate(${g * final}deg)`;
+  });
+  balao($('#b2'), t, 6.2, 8.7);
+  balao($('#b3'), t, 7.2, 8.7);
+
+  mostrarCena($('#c3'), janela(t, 8.8, 13.2));
+  ['#a1', '#a2', '#a3'].forEach((id, i) => entrarDeBaixo($(id), t, 9.1 + i * 0.3, 0.5, 160));
+
+  mostrarCena($('#c4'), janela(t, 13.2, 17.6));
+  zila(t < 14.6 ? 'calmo' : t < 15.9 ? 'feliz' : 'surpresa');
+  const zs = suave(prog(t, 13.2, 13.8));
+  $('#zila2').style.transform = `translateY(${(1 - zs) * 500}px)`;
+  balao($('#b4'), t, 13.9, 14.9);
+  balao($('#b5'), t, 14.9, 15.9);
+  balao($('#b6'), t, 15.9, 17.5);
+
+  const j5 = janela(t, 17.6, 99, 0.5);
+  mostrarCena($('#c5'), j5, 0);
+  entrarDeBaixo($('#c5 h2'), t, 17.7, 0.5, 60);
+  entrarDeBaixo($('#c5 p'), t, 18.1, 0.5, 40);
+  const pc = prog(t, 18.6, 19.1);
+  $('#cta').style.opacity = String(limitar(pc * 3));
+  $('#cta').style.transform = `translateX(-50%) scale(${0.6 + 0.4 * (pc <= 0 ? 0 : 1 + 2.70158 * (pc - 1) ** 3 + 1.70158 * (pc - 1) ** 2)})`;
+  entrarDeBaixo($('#rod'), t, 18.9, 0.4, 30);
+  $('#marca').style.opacity = String(1 - prog(t, 17.4, 17.7));
+  $('#cuia').style.opacity = t >= 17.6 || t < 8.8 ? '1' : '0';
+};
+window.cena(0);
+window.pronto = true;
+</script>
+</body>
+</html>

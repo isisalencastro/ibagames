@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "test": "node --no-warnings scripts/testar_truco.mjs 40",
+    "test": "node --no-warnings scripts/testar_truco.mjs 40 && node --no-warnings scripts/testar_futebol.mjs 20",
     "lint": "npm run lint:js && npm run lint:css && npm run lint:html",
     "lint:js": "eslint js/**/*.js",
     "lint:css": "node -e \"const fs=require('fs');const css=fs.readFileSync('styles.css','utf8');let d=0;for(const c of css){if(c==='{' )d++;if(c==='}')d--;if(d<0)throw new Error('styles.css com chaves desbalanceadas');}if(d!==0)throw new Error('styles.css com chaves desbalanceadas');if(!css.includes(':root'))throw new Error('styles.css sem bloco :root');console.log('CSS structure OK');\"",

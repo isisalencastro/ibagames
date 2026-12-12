@@ -49,6 +49,14 @@
     {
       "source": "/jogos/truco/",
       "destination": "/jogos/truco.html"
+    },
+    {
+      "source": "/jogos/futebol",
+      "destination": "/jogos/futebol.html"
+    },
+    {
+      "source": "/jogos/futebol/",
+      "destination": "/jogos/futebol.html"
     }
   ],
   "headers": [
@@ -62,7 +70,7 @@
       ]
     },
     {
-      "source": "/(styles|truco).css",
+      "source": "/(styles|truco|futebol).css",
       "headers": [
         {
           "key": "Cache-Control",

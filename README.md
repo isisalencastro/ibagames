@@ -5,7 +5,8 @@ deploy estático.
 
 ## Visão do produto
 
-O **Jogos IBA** é o site de jogos do IBA Estúdio. Hoje tem um jogo, o truco gaúcho contra a máquina. Os três desafios
+O **Jogos IBA** é o site de jogos do IBA Estúdio. Hoje tem dois jogos: o truco gaúcho contra a máquina e o Camisa 10,
+carreira no futebol como jogador ou treinador. Os três desafios
 diários saíram em 11/12/2026 (ver `CHANGELOG.md`).
 
 O produto é somente jogos. O histórico do que saiu do escopo fica no `CHANGELOG.md`.
@@ -34,8 +35,8 @@ A arquitetura atual segue o padrão **multi-page app (MPA) estática**:
 
 ### Fluxo de navegação (alto nível)
 
-1. `index.html` apresenta o truco.
-2. A pessoa abre `jogos/truco.html`.
+1. `index.html` apresenta os jogos.
+2. A pessoa abre `jogos/truco.html` ou `jogos/futebol.html`.
 3. A interação é processada no navegador (sem API externa obrigatória).
 
 ### Princípios arquiteturais
@@ -52,6 +53,7 @@ A arquitetura atual segue o padrão **multi-page app (MPA) estática**:
 | Jogo | Página | Módulo JS | Dados |
 | --- | --- | --- | --- |
 | Truco gaúcho | `jogos/truco.html` | `js/truco.js` e `js/truco/` | regras em `docs/truco.md` |
+| Camisa 10 (futebol) | `jogos/futebol.html` | `js/futebol.js` e `js/futebol/` | clubes e lances em `js/futebol/dados.js` |
 
 ## Identidade visual
 

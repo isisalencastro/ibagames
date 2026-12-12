@@ -1,0 +1,288 @@
+/* Camisa 10: só a página do futebol carrega este arquivo. O campo é o mesmo nos dois temas do site:
+   gramado listrado, cartões escuros, barras verdes e o laranja da IBA só no botão de ação. */
+.fb-app {
+  --grama: #145a32;
+  --grama-2: #186a3b;
+  --cartao: #0f1713;
+  --cartao-2: #18241e;
+  --linha: rgba(255, 255, 255, 0.12);
+  --texto: #f4f7f5;
+  --apagado: #9db3a6;
+  --verde: #7ed957;
+  --vermelho: #ff6b5b;
+  --amarelo: #ffd34d;
+  position: relative;
+  min-height: 560px;
+  overflow: hidden;
+  padding: clamp(14px, 3.5vw, 28px);
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.25), rgba(0, 0, 0, 0) 160px),
+    repeating-linear-gradient(180deg, var(--grama) 0 64px, var(--grama-2) 64px 128px);
+  color: var(--texto);
+  color-scheme: dark;
+  font-variant-numeric: tabular-nums;
+}
+.fb-app h2, .fb-app h3, .fb-app p { margin: 0; color: inherit; }
+.fb-app [tabindex='-1']:focus { outline: none; }
+.fb-carregando { color: var(--apagado); }
+.lateral-nota { margin: 12px 0 0; font-size: 0.85rem; color: var(--color-ink-soft); }
+
+/* ---------- títulos grandes, como pôster ---------- */
+.fb-manchete {
+  margin: 4px 0 18px;
+  font: 800 clamp(1.7rem, 5vw, 2.5rem)/1.02 'Archivo', 'Inter', sans-serif;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.fb-manchete em { font-style: normal; color: var(--verde); }
+.fb-sobre { margin-bottom: 4px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--apagado); }
+
+/* ---------- cartões ---------- */
+.fb-cartao {
+  margin-bottom: 14px;
+  padding: 16px;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: var(--cartao);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+.fb-cartao-2 { background: var(--cartao-2); }
+.fb-grade { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+
+.fb-escolha {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 18px;
+  border: 2px solid var(--linha);
+  border-radius: 12px;
+  background: var(--cartao);
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color var(--dur-1) ease, transform var(--dur-1) ease;
+}
+.fb-escolha strong { font: 800 1.35rem/1.1 'Archivo', 'Inter', sans-serif; }
+.fb-escolha span { color: var(--apagado); font-size: 0.95rem; }
+.fb-escolha:hover { border-color: var(--verde); }
+.fb-escolha:active { transform: scale(0.99); }
+.fb-escolha[aria-pressed='true'] { border-color: var(--verde); background: #13251a; }
+.fb-escolha:focus-visible, .fb-botao:focus-visible, .fb-campo-texto:focus-visible { outline: 3px solid var(--amarelo); outline-offset: 2px; }
+
+/* ---------- botões ---------- */
+.fb-acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.fb-botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: var(--cartao-2);
+  color: var(--texto);
+  font: 700 0.95rem/1.2 'Inter', sans-serif;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fb-botao:hover { border-color: rgba(255, 255, 255, 0.35); }
+.fb-botao.fb-principal { border-color: transparent; background: var(--color-accent); color: #1d1b2c; }
+.fb-botao.fb-principal:hover { background: var(--color-accent-dark); }
+.fb-botao[disabled] { opacity: 0.45; cursor: not-allowed; }
+.fb-largo { width: 100%; }
+
+/* ---------- formulário ---------- */
+.fb-rotulo { display: block; margin: 0 0 6px; font-weight: 700; }
+.fb-campo-texto {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: #0b110e;
+  color: var(--texto);
+  font: 600 1.05rem 'Inter', sans-serif;
+}
+.fb-app fieldset { min-width: 0; margin: 14px 0 0; padding: 0; border: 0; }
+.fb-app legend { padding: 0; margin-bottom: 8px; font-weight: 700; }
+.fb-opcoes-pos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.fb-opcoes-pos .fb-escolha { padding: 12px; }
+.fb-opcoes-pos .fb-escolha strong { font-size: 1.05rem; }
+
+/* ---------- escudo ---------- */
+.fb-escudo { flex: none; width: 34px; height: 40px; }
+.fb-clube { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.fb-clube b { display: block; font: 800 1.05rem/1.15 'Archivo', 'Inter', sans-serif; }
+.fb-clube small { display: block; color: var(--apagado); font-size: 0.8rem; }
+
+/* ---------- cartão do jogador ---------- */
+.fb-ficha-topo { display: flex; justify-content: space-between; gap: 12px; }
+.fb-ficha-topo h2 { font: 800 clamp(1.5rem, 4.4vw, 2rem)/1.05 'Archivo', 'Inter', sans-serif; letter-spacing: -0.01em; }
+.fb-ficha-topo p { margin-top: 4px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--apagado); }
+.fb-camisa { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 52px; padding: 4px 8px; border: 1px solid var(--linha); border-radius: 8px; }
+.fb-camisa small { font-size: 0.6rem; letter-spacing: 0.1em; color: var(--apagado); }
+.fb-camisa b { font: 800 1.4rem/1 'Archivo', sans-serif; }
+.fb-numeros { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 8px; margin: 14px 0 6px; padding: 12px; border-radius: 10px; background: var(--cartao-2); }
+.fb-numeros small { display: block; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--apagado); }
+.fb-numeros b { font: 800 1.5rem/1.1 'Archivo', sans-serif; }
+.fb-numeros b.fb-grande { font-size: 2.3rem; }
+.fb-numeros span { margin-left: 6px; color: var(--apagado); font-size: 0.85rem; }
+.fb-verde { color: var(--verde); }
+.fb-progresso { grid-column: 1 / -1; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.fb-progresso i { display: block; height: 100%; background: var(--verde); }
+
+.fb-atributos { display: grid; gap: 9px; margin: 12px 0 0; padding: 0; list-style: none; }
+.fb-atributos li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) 4.2rem; align-items: center; gap: 10px; }
+.fb-atributos strong { font-weight: 700; }
+.fb-barra { position: relative; height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.1); }
+.fb-barra i { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: var(--verde); transition: width var(--dur-3) var(--ease-out); }
+.fb-barra b { position: absolute; top: -3px; bottom: -3px; width: 2px; background: rgba(255, 255, 255, 0.6); }
+.fb-atributos em { font-style: normal; text-align: right; font-weight: 800; }
+.fb-atributos em small { font-weight: 500; color: var(--apagado); }
+.fb-subiu { animation: fb-pulsar 1.2s var(--ease-out); }
+@keyframes fb-pulsar { 0%, 100% { color: inherit; } 30% { color: var(--verde); } }
+
+/* ---------- próximo jogo ---------- */
+.fb-proximo { display: flex; flex-direction: column; gap: 12px; }
+.fb-confronto { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 10px; }
+.fb-confronto .fb-clube:last-child { flex-direction: row-reverse; text-align: right; }
+.fb-x { color: var(--apagado); font-weight: 800; }
+.fb-linha-info { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--apagado); font-size: 0.9rem; }
+.fb-linha-info b { color: var(--texto); }
+.fb-medidor { height: 8px; border-radius: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden; }
+.fb-medidor i { display: block; height: 100%; background: var(--verde); }
+.fb-medidor.fb-baixo i { background: var(--vermelho); }
+
+/* ---------- partida ---------- */
+.fb-placar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--cartao);
+}
+.fb-placar-time { display: flex; align-items: center; gap: 8px; padding: 12px 14px; font: 800 1.35rem/1 'Archivo', sans-serif; }
+.fb-placar-time:last-child { justify-content: flex-end; }
+.fb-placar-time i { width: 6px; align-self: stretch; border-radius: 3px; }
+.fb-placar-gols { padding: 0 14px; font: 800 2rem/1 'Archivo', sans-serif; white-space: nowrap; }
+.fb-relogio { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 2px 4px; color: var(--apagado); font-size: 0.8rem; }
+.fb-relogio b { color: var(--amarelo); }
+.fb-tempo { height: 4px; border-radius: 2px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.fb-tempo i { display: block; height: 100%; background: var(--verde); transition: width var(--dur-2) linear; }
+.fb-em-jogo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin: 10px 0; padding: 10px 12px; border-radius: 10px; background: var(--cartao); font-size: 0.85rem; }
+.fb-em-jogo span { color: var(--apagado); }
+.fb-em-jogo span:last-child { white-space: nowrap; }
+.fb-em-jogo b { color: var(--texto); font-size: 1.05rem; }
+.fb-nota { padding: 2px 8px; border-radius: 6px; background: var(--verde); color: #0b1a10 !important; }
+
+.fb-narracao {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 260px;
+  margin: 0;
+  padding: 10px 12px;
+  overflow-y: auto;
+  list-style: none;
+  border-radius: 10px;
+  background: rgba(8, 14, 11, 0.72);
+  scroll-behavior: smooth;
+}
+.fb-narracao li { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); gap: 6px; font-size: 0.95rem; line-height: 1.4; animation: fb-entrar var(--dur-3) var(--ease-out); }
+.fb-narracao li > span:first-child { color: var(--apagado); font-weight: 700; }
+.fb-narracao .fb-gol-nosso { font-weight: 800; color: var(--verde); }
+.fb-narracao .fb-gol-deles { font-weight: 800; color: var(--vermelho); }
+.fb-narracao .fb-bom { color: #c9f2b8; }
+.fb-narracao .fb-ruim { color: #ffc2ba; }
+.fb-narracao .fb-aviso { color: var(--amarelo); }
+.fb-narracao .fb-apito { font-weight: 800; }
+@keyframes fb-entrar { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.fb-decisao { margin-top: 10px; padding: 14px; border: 2px solid var(--amarelo); border-radius: 12px; background: var(--cartao); animation: fb-entrar var(--dur-3) var(--ease-out); }
+.fb-decisao p { margin-bottom: 10px; font: 800 1.1rem/1.3 'Archivo', 'Inter', sans-serif; }
+.fb-decisao p span { margin-right: 6px; color: var(--amarelo); }
+.fb-decisao .fb-escolha { padding: 12px 14px; }
+.fb-decisao .fb-escolha strong { font-size: 1.05rem; }
+.fb-decisao .fb-escolha span { font-size: 0.8rem; }
+.fb-decisao-opcoes { display: grid; gap: 8px; }
+.fb-controles { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.fb-controles .fb-botao { min-height: 38px; padding: 6px 12px; font-size: 0.85rem; }
+
+.fb-gol {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: rgba(10, 30, 18, 0.55);
+  animation: fb-gol-fundo 1.6s ease forwards;
+}
+.fb-gol span {
+  font: 900 clamp(3.4rem, 15vw, 6.5rem)/1 'Archivo', sans-serif;
+  letter-spacing: -0.03em;
+  color: var(--verde);
+  text-shadow: 0 6px 0 #0b1a10;
+  animation: fb-gol-texto 1.6s var(--ease-out) forwards;
+}
+.fb-gol.fb-gol-deles span { color: #fff; font-size: clamp(2.4rem, 10vw, 4rem); }
+@keyframes fb-gol-fundo { 0% { opacity: 0; } 12% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes fb-gol-texto { 0% { transform: scale(0.4) rotate(-6deg); } 18% { transform: scale(1.12) rotate(-3deg); } 30% { transform: scale(1) rotate(-3deg); } 100% { transform: scale(1.04) rotate(-3deg); } }
+
+/* ---------- tabelas ---------- */
+.fb-tabela { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.fb-tabela th, .fb-tabela td { padding: 7px 6px; border-bottom: 1px solid var(--linha); text-align: right; }
+.fb-tabela th { font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--apagado); }
+.fb-tabela th:nth-child(2), .fb-tabela td:nth-child(2) { text-align: left; }
+.fb-tabela td:first-child { color: var(--apagado); width: 1.8rem; }
+.fb-tabela tr.fb-meu td { background: rgba(126, 217, 87, 0.14); font-weight: 800; }
+.fb-tabela tr.fb-sobe td:first-child { box-shadow: inset 3px 0 var(--verde); }
+.fb-tabela tr.fb-cai td:first-child { box-shadow: inset 3px 0 var(--vermelho); }
+.fb-rolar { overflow-x: auto; }
+
+/* ---------- propostas ---------- */
+.fb-proposta { overflow: hidden; margin-bottom: 12px; border: 2px solid var(--linha); border-radius: 12px; background: var(--cartao); }
+.fb-proposta-topo { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+.fb-proposta-topo b { font: 800 1.2rem/1.1 'Archivo', sans-serif; text-transform: uppercase; }
+.fb-selos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.fb-selo { padding: 2px 8px; border-radius: 6px; background: rgba(0, 0, 0, 0.3); font-size: 0.72rem; font-weight: 700; }
+.fb-proposta-numeros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 12px 14px; }
+.fb-proposta-numeros small { display: block; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--apagado); }
+.fb-proposta-numeros b { font: 800 1.05rem/1.2 'Archivo', sans-serif; }
+.fb-proposta .fb-botao { margin: 0 14px 14px; width: calc(100% - 28px); }
+
+/* ---------- escalação ---------- */
+.fb-segmento { display: flex; flex-wrap: wrap; gap: 6px; }
+.fb-segmento .fb-botao { min-height: 38px; padding: 6px 12px; }
+.fb-segmento .fb-botao[aria-pressed='true'] { border-color: var(--verde); background: #1d3a26; color: var(--verde); }
+.fb-elenco { margin: 0; padding: 0; list-style: none; }
+.fb-elenco li + li { border-top: 1px solid var(--linha); }
+.fb-elenco label { display: grid; grid-template-columns: 1.4rem 2.6rem minmax(0, 1fr) 2.4rem 2.4rem; align-items: center; gap: 8px; padding: 8px 4px; cursor: pointer; }
+.fb-elenco input { width: 18px; height: 18px; accent-color: var(--verde); }
+.fb-elenco .fb-pos { font-size: 0.72rem; font-weight: 800; color: var(--apagado); }
+.fb-elenco .fb-ovr { font-weight: 800; text-align: right; }
+.fb-elenco .fb-idade { color: var(--apagado); text-align: right; font-size: 0.85rem; }
+.fb-aviso-escalacao { min-height: 1.4em; margin-top: 8px; color: var(--amarelo); font-weight: 700; }
+
+.fb-lista { margin: 8px 0 0; padding-left: 1.2rem; color: var(--apagado); }
+.fb-lista li { margin: 3px 0; }
+.fb-lista b { color: var(--texto); }
+
+@media (max-width: 560px) {
+  .fb-app { min-height: 520px; border-radius: 12px; }
+  .fb-atributos li { grid-template-columns: 6.2rem minmax(0, 1fr) 3.8rem; gap: 8px; font-size: 0.9rem; }
+  .fb-placar-time { padding: 10px; font-size: 1.1rem; }
+  .fb-placar-gols { font-size: 1.6rem; padding: 0 8px; }
+  .fb-proposta-numeros { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fb-narracao { height: 230px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fb-narracao li, .fb-decisao, .fb-gol, .fb-gol span, .fb-subiu { animation: none; }
+  .fb-gol { opacity: 1; }
+}
