@@ -82,84 +82,120 @@
 
 <script type="module">
 import { cinema } from '../cinema.js';
+import { instalarTraco, comTraco } from '../traco.js';
 import { svgAdversario, svgCarta, svgCuia } from '../../../js/truco/arte.js';
-import { $, janela, mostrarCena, pular, entrarDeBaixo, prog, suave, limitar } from '../anim.js';
+import { $, prog, limitar, molaViva, chicote, letreiro, vida, freia, acelera, panoDeFundo } from '../anim.js';
 
 window.DURACAO = 21;
 window.CAPA = 1.6;
+instalarTraco();
+const desenhar = (id, h) => comTraco(svgAdversario(id, h));
 
 $('#cuia').innerHTML = svgCuia;
-$('#nico').innerHTML = svgAdversario('nico', 'feliz');
-$('#bento2').innerHTML = svgAdversario('bento', 'calmo');
-$('#zila').innerHTML = svgAdversario('zila', 'feliz');
+$('#nico').innerHTML = desenhar('nico', 'feliz');
+$('#bento2').innerHTML = desenhar('bento', 'calmo');
+$('#zila').innerHTML = desenhar('zila', 'feliz');
 const MAO = [{ n: 1, k: 'e' }, { n: 1, k: 'p' }, { n: 7, k: 'e' }];
-$('#cartas').innerHTML = MAO.map((c, i) => `<div class="abs" id="carta${i}" style="width:250px">${svgCarta(c, false)}</div>`).join('');
+$('#cartas').innerHTML = MAO.map((c, i) => `<div class="abs" id="carta${i}" style="width:250px;perspective:900px"><div class="giro" style="transform-style:preserve-3d">${comTraco(svgCarta(c, false), 7)}</div></div>`).join('');
 const FIM = [[300, -14], [415, 0], [530, 14]];
 
 let humorBento = null;
 let humorZila = null;
-function bento(h) { if (h !== humorBento) { $('#bento').innerHTML = svgAdversario('bento', h); humorBento = h; } }
-function zila(h) { if (h !== humorZila) { $('#zila2').innerHTML = svgAdversario('zila', h); humorZila = h; } }
+function bento(h) { if (h !== humorBento) { $('#bento').innerHTML = desenhar('bento', h); humorBento = h; } }
+function zila(h) { if (h !== humorZila) { $('#zila2').innerHTML = desenhar('zila', h); humorZila = h; } }
 
-// Balão que pula em t0 e some em t1.
+// Balão: estoura com mola (estica de lado e assenta), treme de leve enquanto está no ar e encolhe ao sair.
 function balao(el, t, t0, t1) {
-  if (t < t0 || t >= t1) { el.style.opacity = '0'; return; }
-  pular(el, t, t0, 0.4, 0.3);
-  el.style.opacity = String(Math.min(1, 1 - prog(t, t1 - 0.2, t1), prog(t, t0, t0 + 0.12)));
+  if (t < t0 || t >= t1) { el.style.opacity = '0'; return 0; }
+  const m = molaViva((t - t0) / 0.5);
+  const sai = acelera(prog(t, t1 - 0.18, t1));
+  const sx = 0.2 + 0.8 * m + (1 - m) * 0.15;
+  const sy = 0.2 + 0.8 * molaViva((t - t0 - 0.04) / 0.5);
+  el.style.opacity = String(Math.min(1, prog(t, t0, t0 + 0.06)) * (1 - sai));
+  el.style.transform = `scale(${sx * (1 - sai * 0.6)}, ${sy * (1 - sai * 0.6)}) rotate(${Math.sin((t - t0) * 9) * 1.2 * (1 - m * 0.6)}deg)`;
+  return t < t1 - 0.2 ? 1 : 0;
 }
+// Quanto o personagem está "falando": o balão dele está no ar.
+const falando = (t, faixas) => faixas.some(([a, b]) => t >= a && t < b - 0.2) ? 1 : 0;
 
 window.cena = (t) => {
-  // Seu Bento: sobe atrás da mesa e fica até o fim da cena 2.
-  const sobe = suave(prog(t, 0.1, 0.8));
-  const sai = prog(t, 8.4, 8.8);
-  $('#bento').style.transform = `translateY(${(1 - sobe) * 500 + sai * 500}px)`;
-  $('#bento').style.opacity = t < 8.8 ? '1' : '0';
+  // A parede corre junto nos chicotes de câmera.
+  document.body.style.backgroundPositionX = `${-panoDeFundo(t, [[8.8], [13.2], [17.6]]) * 0.6}px`;
+  // Seu Bento: sobe de trás da mesa com antecipação (abaixa um pouco antes) e assenta com mola. Sai num chicote junto
+  // com a cena 2.
+  const sobe = molaViva((t - 0.15) / 0.9);
+  const sai = acelera(prog(t, 8.5, 8.8));
+  $('#bento').style.transform = `translateX(${-sai * 1080}px) translateY(${(1 - sobe) * 520}px)`;
+  $('#bento').style.visibility = t < 8.8 ? 'visible' : 'hidden';
   bento(t < 2.4 ? 'serio' : t < 4.2 ? 'feliz' : t < 7.2 ? 'calmo' : 'feliz');
+  vida($('#bento'), t, { semente: 1, fala: falando(t, [[1.0, 4.1], [7.2, 8.7]]) });
 
-  mostrarCena($('#c1'), janela(t, 0, 4.2, 0.01));
+  // Cenas 1 e 2 são o mesmo plano (o Bento continua ali): só o letreiro troca, palavra por palavra.
+  chicote($('#c1'), t, 0, 4.2, { primeira: true, sai: 0.01 });
+  letreiro($('#c1 h1'), t, 0.35, 4.1);
   balao($('#b1'), t, 1.0, 4.1);
 
-  mostrarCena($('#c2'), janela(t, 4.2, 8.8));
-  // As três cartas: chegam por baixo e abrem em leque sobre a mesa; voltam no fim.
+  chicote($('#c2'), t, 4.2, 8.8, { ent: 0.01 });
+  letreiro($('#c2 h1'), t, 4.25, 8.55);
+  // As três cartas: chegam girando (de costas para de frente) e abrem em leque com mola; no fim, voltam assim.
   MAO.forEach((_, i) => {
     const el = $(`#carta${i}`);
-    const p = suave(prog(t, 4.5 + i * 0.25, 5.1 + i * 0.25));
-    const vai = suave(prog(t, 20.0, 20.6)) * 0;
+    const fim = t >= 17.6;
+    const t0 = fim ? 17.85 + i * 0.12 : 4.5 + i * 0.18;
+    const m = molaViva((t - t0) / 0.75);
+    const visivel = (t >= 4.5 && t < 8.8) || fim;
     const [x, g] = FIM[i];
-    const visivel = (t >= 4.5 && t < 8.8) || t >= 17.6;
-    const final = t >= 17.6 ? suave(prog(t, 17.8 + i * 0.15, 18.3 + i * 0.15)) : p;
-    el.style.opacity = visivel ? String(limitar(final * 2)) : '0';
-    const y = t >= 17.6 ? 1230 : 1300;
-    el.style.left = `${x}px`;
-    el.style.top = `${y + (1 - final) * 700 + Math.abs(g) * 2 + vai}px`;
-    el.style.transform = `rotate(${g * final}deg)`;
+    const saiX = !fim ? -acelera(prog(t, 8.5, 8.8)) * 1080 : 0;
+    el.style.opacity = visivel && t >= t0 ? '1' : '0';
+    el.style.left = `${x + saiX}px`;
+    el.style.top = `${(fim ? 1230 : 1300) + (1 - m) * 760 + Math.abs(g) * 2}px`;
+    el.style.transform = `rotate(${g * m + (1 - m) * (i - 1) * 40}deg)`;
+    el.querySelector('.giro').style.transform = `rotateY(${(1 - limitar(m)) * 160}deg) translateZ(0)`;
   });
   balao($('#b2'), t, 6.2, 8.7);
   balao($('#b3'), t, 7.2, 8.7);
 
-  mostrarCena($('#c3'), janela(t, 8.8, 13.2));
-  ['#a1', '#a2', '#a3'].forEach((id, i) => entrarDeBaixo($(id), t, 9.1 + i * 0.3, 0.5, 160));
+  // Cena 3: chicote para a direita; os três entram em cascata, cada um com o seu jeito de respirar.
+  chicote($('#c3'), t, 8.8, 13.2);
+  letreiro($('#c3 h1'), t, 9.0, 12.95);
+  ['#a1', '#a2', '#a3'].forEach((id, i) => {
+    const m = molaViva((t - 8.95 - i * 0.14) / 0.7);
+    $(id).style.transform = `translateY(${(1 - m) * 260}px) rotate(${(1 - m) * (i - 1) * 8}deg)`;
+    $(id).style.opacity = t >= 8.95 + i * 0.14 ? '1' : '0';
+  });
+  vida($('#nico'), t, { semente: 2 });
+  vida($('#bento2'), t, { semente: 3 });
+  vida($('#zila'), t, { semente: 4 });
 
-  mostrarCena($('#c4'), janela(t, 13.2, 17.6));
+  // Cena 4: a Dona Zilá, o duelo de gritos. Cada grito dá um tranco na câmera (batidas no cinema).
+  chicote($('#c4'), t, 13.2, 17.6);
+  letreiro($('#c4 h1'), t, 13.35, 17.35);
   zila(t < 14.6 ? 'calmo' : t < 15.9 ? 'feliz' : 'surpresa');
-  const zs = suave(prog(t, 13.2, 13.8));
-  $('#zila2').style.transform = `translateY(${(1 - zs) * 500}px)`;
+  const zs = molaViva((t - 13.3) / 0.9);
+  $('#zila2').style.transform = `translateY(${(1 - zs) * 520}px)`;
+  vida($('#zila2'), t, { semente: 5, fala: falando(t, [[14.9, 15.9]]) });
   balao($('#b4'), t, 13.9, 14.9);
   balao($('#b5'), t, 14.9, 15.9);
   balao($('#b6'), t, 15.9, 17.5);
 
-  const j5 = janela(t, 17.6, 99, 0.5);
-  mostrarCena($('#c5'), j5, 0);
-  entrarDeBaixo($('#c5 h2'), t, 17.7, 0.5, 60);
-  entrarDeBaixo($('#c5 p'), t, 18.1, 0.5, 40);
-  const pc = prog(t, 18.6, 19.1);
-  $('#cta').style.opacity = String(limitar(pc * 3));
-  $('#cta').style.transform = `translateX(-50%) scale(${0.6 + 0.4 * (pc <= 0 ? 0 : 1 + 2.70158 * (pc - 1) ** 3 + 1.70158 * (pc - 1) ** 2)})`;
-  entrarDeBaixo($('#rod'), t, 18.9, 0.4, 30);
+  // Cena 5: o fecho. O título cai com peso, o resto em cascata, o botão pulsa.
+  chicote($('#c5'), t, 17.6, 99, { ultima: true });
+  letreiro($('#c5 h2'), t, 17.75);
+  const pp = molaViva((t - 18.2) / 0.6);
+  $('#c5 p').style.opacity = String(limitar((t - 18.2) * 4));
+  $('#c5 p').style.transform = `translateY(${(1 - pp) * 50}px)`;
+  const pc = molaViva((t - 18.6) / 0.7);
+  const pulso = t > 19.4 ? 1 + Math.sin((t - 19.4) * 5) * 0.025 : 1;
+  $('#cta').style.opacity = t >= 18.6 ? '1' : '0';
+  $('#cta').style.transform = `translateX(-50%) scale(${(0.3 + 0.7 * pc) * pulso}) rotate(${(1 - pc) * -6}deg)`;
+  const pr = freia(prog(t, 18.9, 19.4));
+  $('#rod').style.opacity = String(pr);
+  $('#rod').style.transform = `translateY(${(1 - pr) * 30}px)`;
   $('#marca').style.opacity = String(1 - prog(t, 17.4, 17.7));
-  $('#cuia').style.opacity = t >= 17.6 || t < 8.8 ? '1' : '0';
+  $('#cuia').style.opacity = t >= 17.6 || t < 8.5 ? '1' : '0';
+  $('#cuia').style.transform = `translateX(${t < 8.8 ? -acelera(prog(t, 8.5, 8.8)) * 1080 : 0}px)`;
 };
-cinema({ luz: [50, 24] });
+cinema({ luz: [50, 24], batidas: [[1.0, 1], [6.2, 0.6], [13.9, 0.7], [14.9, 0.8], [15.9, 1.3]] });
 window.cena(0);
 window.pronto = true;
 </script>

@@ -4,10 +4,21 @@ import {
   BENS,
   CLUBES, COPAS, EVENTOS, FORMACOES, LIGAS, NOMES, PAIS_NOMES, POSICOES,
 } from './dados.js?v=ef62a55a';
+import { avatarAleatorio, completarAvatar } from './avatar.js?v=b726cc6b';
 
 // Versão 2: clubes reais. Carreira salva na versão 1 (clubes inventados) não abre mais.
 export const VERSAO = 2;
-export const MANDO = 3; // quem joga em casa ganha 3 pontos de força
+export const MANDO = 3;
+// Camisas: cada posição prefere os números de sempre; quem sobra pega o próximo livre.
+const NUMEROS = { gol: [1, 12, 23], zag: [2, 3, 4, 6, 13, 14, 15, 24], mei: [5, 8, 10, 16, 17, 18, 20, 25], ata: [7, 9, 11, 19, 21, 22, 26, 27] };
+export function numerar(elenco) {
+  const usados = new Set(elenco.filter((a) => a.num).map((a) => a.num));
+  for (const a of elenco.filter((x) => !x.num).sort((x, y) => y.ovr - x.ovr)) {
+    a.num = NUMEROS[a.pos].find((n) => !usados.has(n)) ?? Array.from({ length: 99 }, (_, i) => i + 1).find((n) => !usados.has(n));
+    usados.add(a.num);
+  }
+  return elenco;
+} // quem joga em casa ganha 3 pontos de força
 export const ANO_INICIAL = 2027;
 
 // ---------- utilidades ----------
@@ -296,24 +307,49 @@ export function completarJogador(j) {
   j.energia ??= 100;
   j.rel ??= { tecnico: 50, elenco: 50, torcida: 50 };
   j.bens ??= [];
+  j.avatar = completarAvatar(j.avatar);
   return j;
+}
+// Carreira de treinador salva antes do plantel e do avatar: completa o que falta.
+export function completarTreinador(t, mundo, rng = Math.random) {
+  t.avatar = completarAvatar(t.avatar, rng);
+  for (const a of t.elenco ?? []) completarAtleta(a, rng);
+  numerar(t.elenco ?? []);
+  const c = mundo?.clubes?.[t.clube];
+  t.base ??= c ? Array.from({ length: 3 }, () => criarAtleta(c.liga, sortear(['zag', 'mei', 'ata', 'gol'], rng), c.forca - 12, rng, entre(16, 17, rng))) : [];
+  t.treino ??= 'equilibrado';
+  return t;
 }
 
 const somaBens = (j, k) => (j.bens ?? []).reduce((s, id) => s + (BENS.find((b) => b.id === id)?.[k] ?? 0), 0);
 
-// Semana: salário cai na conta, a energia volta um pouco e a moral puxa para o nível de vida.
+// Energia (12/12/2026): recupera em proporção ao que falta, como um corpo de verdade. Vazia, volta rápido; quase cheia,
+// devagar. Quem joga 90 minutos e treina toda semana fica por volta de 75; com descanso e bons hábitos (bens), mais.
+// Cada ponto de "energia" dos bens soma 1,2% na taxa de recuperação.
+export const ENERGIA = { taxa: 0.5, base: 6, jogo: 20, banco: 3, treino: 8, descanso: 0.55, rende: 45, limite: 35 };
+export const recuperacao = (j, taxa = ENERGIA.taxa) => Math.round((100 - j.energia) * (taxa + somaBens(j, 'energia') * 0.012)) + ENERGIA.base;
+// Desgaste do jogo: proporcional aos minutos; físico alto cansa menos.
+export const desgaste = (j, minutos) => (minutos > 0 ? Math.round(ENERGIA.jogo * (minutos / 90) * (1.15 - (j.attrs?.fis ?? 60) / 200)) + 2 : ENERGIA.banco);
+export function estadoDaEnergia(e) {
+  if (e >= 70) return { nome: 'Inteiro', cor: 'verde' };
+  if (e >= ENERGIA.rende) return { nome: 'Cansado', cor: 'amarelo' };
+  if (e >= ENERGIA.limite) return { nome: 'Rende menos', cor: 'laranja' };
+  return { nome: 'No limite', cor: 'vermelho' };
+}
+
+// Semana: salário cai na conta, a energia volta e a moral puxa para o nível de vida.
 export function fecharSemana(estado) {
   const j = estado.jogador;
   const semanas = estado.temporada.datas.length;
   j.dinheiro += Math.round((j.salario * 12) / semanas);
-  j.energia = limitar(j.energia + 18 + somaBens(j, 'energia'), 0, 100);
+  j.energia = limitar(j.energia + recuperacao(j), 0, 100);
   const alvo = 55 + somaBens(j, 'moral');
   if (j.moral < alvo) j.moral += 1; else if (j.moral > alvo + 15) j.moral -= 1;
 }
 
 export function descansar(j) {
   const antes = j.energia;
-  j.energia = limitar(j.energia + 22, 0, 100);
+  j.energia = limitar(j.energia + recuperacao(j, ENERGIA.descanso), 0, 100);
   return j.energia - antes;
 }
 
@@ -333,13 +369,13 @@ export const formaDe = (j) => limitar((j.notas.length ? Math.round((j.notas.redu
 
 export function chanceDeTitular(j, clube) {
   if (j.titularGarantido) return 1;
-  const cansado = (j.energia ?? 100) < 35 ? 0.12 : 0;
+  const cansado = (j.energia ?? 100) < ENERGIA.limite ? 0.12 : 0;
   return limitar(0.5 + (nivelDe(j) - (clube.forca - 2)) * 0.09 + (formaDe(j) - 62) * 0.012 + (j.moral - 60) * 0.004 + ((j.rel?.tecnico ?? 50) - 50) * 0.005 - cansado, 0.04, 0.97);
 }
 
 // Treino da semana: quanto mais novo, mais cresce. Nada passa do potencial. Cansa um pouco e o técnico gosta.
 export function treinar(j, attr, rng) {
-  if (j.energia !== undefined) j.energia = limitar(j.energia - 8, 0, 100);
+  if (j.energia !== undefined) j.energia = limitar(j.energia - ENERGIA.treino, 0, 100);
   if (j.rel) j.rel.tecnico = limitar(j.rel.tecnico + 1, 0, 100);
   const ganho = j.idade <= 20 ? entre(2, 3, rng) : j.idade <= 24 ? entre(1, 2, rng) : j.idade <= 29 ? entre(0, 1, rng) : (rng() < 0.3 ? 1 : 0);
   const antes = j.attrs[attr];
@@ -347,13 +383,13 @@ export function treinar(j, attr, rng) {
   return j.attrs[attr] - antes;
 }
 
-export function anotarJogo(j, { gols, ass, nota, jogou, venceu, gf, gc }) {
+export function anotarJogo(j, { gols, ass, nota, jogou, venceu, gf, gc, minutos = jogou ? 90 : 0 }) {
   j.titularGarantido = false;
   j.formaExtra = 0;
   // A moral sobe e desce com o resultado do time, jogando ou não.
   j.moral = limitar(j.moral + (venceu ? 3 : gf === gc ? 0 : -3), 0, 100);
   if (j.rel) j.rel.elenco = limitar(j.rel.elenco + (venceu ? 1 : 0), 0, 100);
-  if (j.energia !== undefined) j.energia = limitar(j.energia - (jogou ? 26 : 4), 0, 100);
+  if (j.energia !== undefined) j.energia = limitar(j.energia - desgaste(j, minutos), 0, 100);
   if (!jogou) return;
   if (j.rel) {
     j.rel.tecnico = limitar(j.rel.tecnico + (nota >= 7 ? 2 : nota <= 5.6 ? -2 : 0), 0, 100);
@@ -469,9 +505,10 @@ export function primeiroClube(estado, rng) {
   return { clube: c.id, salario: Math.round(salarioDe(c.forca) * 0.4), luvas: 0, anos: 3, papel: 'Reserva' };
 }
 
-export function novaCarreiraJogador({ nome, pos }, rng) {
+export function novaCarreiraJogador({ nome, pos, avatar }, rng) {
   const estado = { versao: VERSAO, modo: 'jogador', ano: ANO_INICIAL, mundo: criarMundo(), classificados: null };
   estado.jogador = criarJogador({ nome, pos }, rng);
+  estado.jogador.avatar = completarAvatar(avatar ?? avatarAleatorio(rng), rng);
   assinar(estado.jogador, primeiroClube(estado, rng), estado.mundo.clubes);
   novaTemporada(estado, rng);
   return estado;
@@ -501,8 +538,28 @@ export function fecharAnoJogador(estado, resumo, rng) {
 export function criarAtleta(liga, pos, centro, rng, idade = entre(18, 33, rng)) {
   const ovr = limitar(Math.round(centro + (rng() + rng() + rng() - 1.5) * 9), 35, 92);
   const pot = idade <= 22 ? limitar(ovr + entre(4, 16, rng), ovr, 94) : idade <= 26 ? ovr + entre(0, 5, rng) : ovr;
-  return { id: novoId(rng), nome: nomeAleatorio(liga, rng), pos, ovr, pot, idade, gols: 0 };
+  return completarAtleta({ id: novoId(rng), nome: nomeAleatorio(liga, rng), pos, ovr, pot, idade, gols: 0 }, rng);
 }
+
+// Plantel (12/12/2026): cada atleta tem condição física, moral, lesão, contrato, salário e números da temporada.
+// Salário em mil reais por mês; contrato em temporadas.
+export const salarioAtleta = (a) => Math.max(2, Math.round(salarioDe(a.ovr) * 0.55));
+export function valorDe(a) {
+  const idade = a.idade <= 21 ? 1.6 : a.idade <= 24 ? 1.3 : a.idade <= 29 ? 1 : a.idade <= 32 ? 0.6 : 0.3;
+  return Math.round(salarioDe(a.ovr) * 10 * idade * (1 + Math.max(0, a.pot - a.ovr) * 0.02));
+}
+export function completarAtleta(a, rng = Math.random) {
+  a.energia ??= 100;
+  a.moral ??= 60;
+  a.lesao ??= 0;
+  a.contrato ??= entre(1, 4, rng);
+  a.salario ??= salarioAtleta(a);
+  a.jogos ??= 0; a.ass ??= 0; a.notas ??= []; a.notaSoma ??= 0; a.semJogar ??= 0; a.xp ??= 0;
+  return a;
+}
+// Quanto o atleta rende hoje: o nível, menos o cansaço, mais ou menos a moral.
+export const efetivo = (a) => a.ovr - Math.max(0, 70 - (a.energia ?? 100)) * 0.12 + ((a.moral ?? 60) - 60) * 0.03;
+export const disponivel = (a) => !(a.lesao > 0);
 
 export function criarElenco(clube, rng) {
   const quantos = { gol: 2, zag: 6, mei: 6, ata: 5 };
@@ -517,8 +574,11 @@ export function escalarMelhores(elenco, formacao) {
   const vagas = FORMACOES[formacao];
   const ids = [];
   for (const [pos, n] of Object.entries(vagas)) {
-    elenco.filter((a) => a.pos === pos).sort((a, b) => b.ovr - a.ovr).slice(0, n).forEach((a) => ids.push(a.id));
+    elenco.filter((a) => a.pos === pos && disponivel(a)).sort((a, b) => efetivo(b) - efetivo(a)).slice(0, n).forEach((a) => ids.push(a.id));
   }
+  // Faltou gente numa posição (lesões): completa com o melhor disponível de outra, menos o goleiro.
+  const resto = elenco.filter((a) => disponivel(a) && a.pos !== 'gol' && !ids.includes(a.id)).sort((a, b) => efetivo(b) - efetivo(a));
+  while (ids.length < 11 && resto.length) ids.push(resto.shift().id);
   return ids;
 }
 
@@ -528,7 +588,8 @@ export function forcaDoTime(elenco, titulares, formacao) {
   const escalados = titulares.map((id) => elenco.find((a) => a.id === id)).filter(Boolean);
   let soma = 0;
   for (const a of escalados) {
-    if (vagas[a.pos] > 0) { vagas[a.pos] -= 1; soma += a.ovr; } else soma += a.ovr - (a.pos === 'gol' || vagas.gol > 0 ? 20 : 7);
+    const n = efetivo(a);
+    if (vagas[a.pos] > 0) { vagas[a.pos] -= 1; soma += n; } else soma += n - (a.pos === 'gol' || vagas.gol > 0 ? 20 : 7);
   }
   const faltam = 11 - escalados.length;
   soma += faltam * 25;
@@ -542,8 +603,12 @@ export const bonusMoral = (moral) => Math.round(((moral ?? 60) - 60) / 12);
 export function validarEscalacao(elenco, titulares) {
   const escalados = titulares.map((id) => elenco.find((a) => a.id === id)).filter(Boolean);
   if (escalados.length !== 11) return `Escale 11 jogadores (agora ${escalados.length}).`;
+  const machucado = escalados.find((a) => !disponivel(a));
+  if (machucado) return `${machucado.nome} está machucado (fora de ${machucado.lesao} ${machucado.lesao === 1 ? 'jogo' : 'jogos'}).`;
   const goleiros = escalados.filter((a) => a.pos === 'gol').length;
-  if (goleiros !== 1) return 'Escale um goleiro, e só um.';
+  // Os dois goleiros machucados: um jogador de linha vai para o gol (e o time sofre).
+  const semGoleiro = !elenco.some((a) => a.pos === 'gol' && disponivel(a));
+  if (semGoleiro ? goleiros !== 0 : goleiros !== 1) return 'Escale um goleiro, e só um.';
   return '';
 }
 
@@ -568,7 +633,9 @@ export function assumirClube(estado, clubeId, rng) {
   const t = estado.treinador;
   const c = estado.mundo.clubes[clubeId];
   t.clube = clubeId;
-  t.elenco = criarElenco(c, rng);
+  t.elenco = numerar(criarElenco(c, rng));
+  t.base = Array.from({ length: 3 }, () => criarAtleta(c.liga, sortear(['zag', 'mei', 'ata', 'gol'], rng), c.forca - 12, rng, entre(16, 17, rng)));
+  t.mercadoAberto = null;
   t.titulares = escalarMelhores(t.elenco, t.formacao);
   t.confianca = 60;
   t.moral = 60;
@@ -578,11 +645,11 @@ export function assumirClube(estado, clubeId, rng) {
   t.objetivo = objetivoDo(estado);
 }
 
-export function novaCarreiraTreinador({ nome, clube }, rng) {
+export function novaCarreiraTreinador({ nome, clube, avatar }, rng) {
   const estado = { versao: VERSAO, modo: 'treinador', ano: ANO_INICIAL, mundo: criarMundo(), classificados: null };
   estado.treinador = {
-    nome, clube: null, reputacao: 10, confianca: 60, formacao: '4-3-3', estilo: 'equilibrado',
-    elenco: [], titulares: [], caixa: 0, clubes: [], titulos: [], historico: [], objetivo: null, moral: 60,
+    nome, avatar: completarAvatar(avatar ?? avatarAleatorio(rng), rng), clube: null, reputacao: 10, confianca: 60, formacao: '4-3-3', estilo: 'equilibrado',
+    elenco: [], titulares: [], caixa: 0, clubes: [], titulos: [], historico: [], objetivo: null, moral: 60, base: [], treino: 'equilibrado',
     total: { jogos: 0, v: 0, e: 0, d: 0 }, temp: { jogos: 0, v: 0, e: 0, d: 0 },
   };
   assumirClube(estado, clube, rng);
@@ -620,25 +687,34 @@ export function fecharAnoTreinador(estado, resumo, rng) {
   t.confianca = limitar(t.confianca + (bateu ? 25 : -30), 0, 100);
   t.reputacao = limitar(t.reputacao + (bateu ? 8 : -4) + resumo.titulos.length * 7 + (resumo.subiu ? 6 : 0), 0, 100);
   t.temp = { jogos: 0, v: 0, e: 0, d: 0 };
-  // O elenco envelhece: novos crescem, veteranos caem, quem passa dos 34 para.
+  // O elenco envelhece: novos crescem, veteranos caem, quem passa dos 34 para. Contrato que acaba, sai de graça.
   const saidas = [];
+  const fimDeContrato = [];
   for (const a of t.elenco) {
+    completarAtleta(a, rng);
     a.idade += 1;
     if (a.idade <= 23) a.ovr = Math.min(a.pot, a.ovr + entre(1, 4, rng));
     else if (a.idade >= 31) a.ovr = Math.max(35, a.ovr - entre(0, a.idade >= 33 ? 4 : 2, rng));
-    a.gols = 0;
+    Object.assign(a, { gols: 0, ass: 0, jogos: 0, notas: [], notaSoma: 0, semJogar: 0, energia: 100, lesao: 0, moral: Math.round((a.moral + 60) / 2) });
+    a.contrato -= 1;
   }
-  t.elenco = t.elenco.filter((a) => { if (a.idade > 34) { saidas.push(a.nome); return false; } return true; });
+  t.elenco = t.elenco.filter((a) => {
+    if (a.idade > 34) { saidas.push(a.nome); return false; }
+    if (a.contrato <= 0) { fimDeContrato.push(a.nome); return false; }
+    return true;
+  });
   const c = estado.mundo.clubes[t.clube];
-  const novos = [criarAtleta(c.liga, sortear(['zag', 'mei', 'ata'], rng), c.forca - 8, rng, 18), criarAtleta(c.liga, sortear(['zag', 'mei', 'ata', 'gol'], rng), c.forca - 8, rng, 18)];
-  t.elenco.push(...novos);
+  // A categoria de base revela três garotos por ano; o treinador escolhe quem sobe (tela Base).
+  t.base = Array.from({ length: 3 }, () => criarAtleta(c.liga, sortear(['zag', 'mei', 'ata', 'mei', 'ata', 'gol'], rng), c.forca - 12, rng, entre(16, 17, rng)));
+  const novos = [];
   for (const pos of ['gol', 'zag', 'mei', 'ata']) {
     const min = { gol: 2, zag: 5, mei: 5, ata: 4 }[pos];
-    while (t.elenco.filter((a) => a.pos === pos).length < min) t.elenco.push(criarAtleta(c.liga, pos, c.forca - 6, rng, 19));
+    while (t.elenco.filter((a) => a.pos === pos).length < min) { const a = criarAtleta(c.liga, pos, c.forca - 6, rng, 19); a.contrato = 2; t.elenco.push(a); novos.push(a); }
   }
+  numerar(t.elenco);
   t.caixa += Math.round(salarioDe(c.forca) * (12 + (bateu ? 10 : 0) + resumo.titulos.length * 8));
   t.titulares = escalarMelhores(t.elenco, t.formacao);
-  return { bateu, saidas, novos: novos.map((a) => a.nome), demitido: t.confianca <= 15 };
+  return { bateu, saidas, fimDeContrato, novos: novos.map((a) => a.nome), demitido: t.confianca <= 15 };
 }
 
 // Mercado de fim de ano: seis jogadores à venda, um pouco acima e um pouco abaixo do seu time.
@@ -654,17 +730,17 @@ export function mercado(estado, rng) {
   });
 }
 
+export const MAX_ELENCO = 25;
 export function contratar(estado, atleta) {
   const t = estado.treinador;
-  if (t.caixa < atleta.preco) return false;
+  if (t.caixa < atleta.preco || t.elenco.length >= MAX_ELENCO) return false;
   t.caixa -= atleta.preco;
   const { preco: _preco, ...resto } = atleta; // eslint-disable-line no-unused-vars
+  completarAtleta(resto);
+  resto.contrato = 3;
+  resto.salario = Math.round(salarioAtleta(resto) * 1.1);
   t.elenco.push(resto);
-  // Elenco de no máximo 23: sai o pior da mesma posição.
-  if (t.elenco.length > 23) {
-    const pior = t.elenco.filter((a) => a.pos === atleta.pos && a.id !== atleta.id).sort((a, b) => a.ovr - b.ovr)[0];
-    if (pior) t.elenco = t.elenco.filter((a) => a.id !== pior.id);
-  }
+  numerar(t.elenco);
   t.titulares = escalarMelhores(t.elenco, t.formacao);
   estado.mundo.clubes[t.clube].forca = forcaDoElenco(t);
   return true;

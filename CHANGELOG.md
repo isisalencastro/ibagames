@@ -8,6 +8,28 @@ O formato segue a ideia de *Keep a Changelog* e versionamento semântico como re
 
 ## [Unreleased]
 
+### Camisa 10: plantel no modo treinador e avatar do personagem (12/12/2026)
+- `js/futebol/plantel.js`: o elenco vive entre os jogos. Cada atleta tem número de camisa, energia, moral, lesão, contrato, salário, valor de mercado e números da temporada (jogos, gols, assistências, notas). Quem joga cansa e pode se machucar (mais se jogar cansado); quem fica no banco perde a paciência; jovens crescem jogando e no treino técnico.
+- A força do time usa o nível de cada um corrigido pela energia e pela moral. "Escalar os melhores" pula machucados; a escalação não aceita machucado; titular que se machuca é trocado sozinho pelo departamento médico. Sem goleiro disponível, um jogador de linha vai para o gol.
+- Aba Plantel: lista com filtros (setor, machucados), barras de energia e moral, contrato acabando, artilheiro e garçom. A ficha de cada atleta permite pôr ou tirar do time, conversar, renovar e vender.
+- Mercado aberto durante a temporada (seis nomes, renovados a cada cinco rodadas), categoria de base com três garotos por ano para subir, elenco de até 25.
+- Depois de cada jogo: notas de todos que jogaram e o craque do jogo, receita e salários no caixa, notícias do vestiário (lesões, recuperações, evoluções) e o treino da semana (equilibrado, físico, tático, técnico ou folga). Às vezes, um acontecimento: jogador encostado pedindo chance, coletiva depois de derrota, proposta de clube grande, pedido de aumento. Promessa de vaga não cumprida derruba a moral.
+- Contrato que acaba no fim da temporada sai de graça.
+- Carreira de treinador salva antes disso abre normalmente: o que falta é completado (`completarTreinador`).
+- `js/futebol/avatar.js`: boneco em SVG no traço do truco, homem ou mulher, com tom de pele, 8 cabelos para cada um, cor do cabelo, barba, cor dos olhos, acessório e, para treinador, a roupa à beira do campo. A roupa pega as cores do clube. Editor com prévia e botão Sortear nas duas telas de criação; o boneco aparece no cartão do jogador e no painel do treinador.
+- `npm test` joga as carreiras de treinador mexendo no plantel (treinos, eventos, conversas, renovações, vendas, base, mercado) e confere energia, moral, números de camisa, tamanho do elenco e escalação válida a cada jogo; desenha 400 avatares sorteados.
+
+### Corrigido: chute do adversário aparecia como chance sua (12/12/2026)
+- No lance de defesa, quando o atacante deles finalizava para fora, a placa e a narração tratavam como chute seu perdido. Agora o resultado é `foraDeles`: "Ufa! Pra fora", com a narração do lado deles, sem baixar a sua nota.
+
+### Energia do jogador (12/12/2026)
+- A energia ficava no fundo (média 10 antes dos jogos). Agora a recuperação é proporcional ao que falta, o desgaste depende dos minutos jogados e do físico, e há faixas com nome (Inteiro, Cansado, Rende menos, No limite). O painel e a tela de treino mostram o estado e quanto o descanso devolve. Titular que treina chega aos jogos com 88 de média.
+
+### Reels com traço e movimento de animação (12/12/2026)
+- `conteudo/reels/traco.js`: contorno grosso por fora e fino por dentro, e volume com luz em cima dos personagens e das cartas.
+- `conteudo/reels/anim.js`: mola com sobra, aceleração e freada, chicote de câmera com desfoque de movimento entre as cenas, texto entrando palavra por palavra, personagens que respiram, piscam e falam, tranco de câmera nos impactos e fundo que corre com a câmera. Os dois Reels foram refeitos com isso, sem corte seco entre cenas.
+
+
 ### Corrigido: chute do companheiro parecia ser seu (12/12/2026)
 - No lance jogado do Camisa 10, depois do seu passe você passa a conduzir o companheiro. Antes, nada dizia isso: ele não tinha nome, e a placa e a narração tratavam o chute dele como seu ("Fulano arrisca, mas manda pra fora" com o seu nome), baixando a sua nota.
 - Os companheiros do lance têm nome, o mesmo na partida inteira. Quando a bola chega a um deles, aparece "Bola com Éverton. Agora você joga com ele." e o nome dele fica em laranja em cima do jogador.

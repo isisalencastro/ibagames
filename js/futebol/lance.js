@@ -10,7 +10,7 @@
 // Quando acaba, L.fim = { resultado, golaco, texto, quem: { id, nome, eu }, passeMeu }: quem é o último do nosso time com a
 // bola (quem chutou, perdeu ou segurou demais); passeMeu, se foi seu o passe para ele.
 
-import { limitar } from './motor.js?v=50b82a74';
+import { limitar } from './motor.js?v=2e18423e';
 
 export const CAMPO = { largura: 68, area: { x0: 13.84, x1: 54.16, y: 16.5 }, pequena: { x0: 24.84, x1: 43.16, y: 5.5 }, trave: [30.34, 37.66], marca: 11 };
 const CENTRO_GOL = 34;
@@ -482,7 +482,7 @@ function moverBola(L, dt, acabou) {
     const naTrave = Math.abs(b.x - CAMPO.trave[0]) < 0.3 || Math.abs(b.x - CAMPO.trave[1]) < 0.3;
     if (b.tipo === 'chute') {
       const nosso = porId(L, b.de)?.lado === 'nos';
-      if (!nosso) { terminar(L, 'fora', 'O chute deles vai pra fora.'); return; }
+      if (!nosso) { terminar(L, 'foraDeles', b.alto && dentro ? 'O chute deles vai por cima.' : naTrave ? 'O chute deles bate na trave!' : 'O chute deles vai pra fora.'); return; }
       terminar(L, 'fora', b.alto && dentro ? 'Por cima do travessão!' : naTrave ? 'Na trave!' : 'Pra fora, por pouco.');
       return;
     }
@@ -595,4 +595,4 @@ export function roboJoga(L, rng = Math.random) {
   if (z && dist(z, d) < 3 && z.y < d.y) tocar(L, limitar(d.x + (d.x >= z.x ? 5 : -5), 3, 65), d.y - 3);
 }
 
-export const RESULTADOS_BONS = new Set(['gol', 'assist', 'golCompanheiro', 'corte', 'segurou']);
+export const RESULTADOS_BONS = new Set(['gol', 'assist', 'golCompanheiro', 'corte', 'segurou', 'foraDeles']);

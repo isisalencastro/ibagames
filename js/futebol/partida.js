@@ -3,7 +3,7 @@
 import { ESTILOS, LANCES, NARRACAO, POSICOES } from './dados.js?v=ef62a55a';
 import {
   entre, limitar, MANDO, nomeAleatorio, sortear, venceNosPenaltis,
-} from './motor.js?v=50b82a74';
+} from './motor.js?v=2e18423e';
 
 const PASSO = 3;
 const preencher = (txt, vars) => txt.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
@@ -118,7 +118,7 @@ function resolverLance(p, i) {
   const media = op.attrs.reduce((s, k) => s + (jogador.attrs[k] ?? 40), 0) / op.attrs.length;
   // Atributo 68 é a média: abaixo disso a jogada fica mais difícil, acima, mais fácil.
   // Moral e forma do dia também pesam um pouco.
-  const animo = ((jogador.moral ?? 60) - 60) * 0.002 + (jogador.formaExtra ?? 0) * 0.004 + Math.min(0, ((jogador.energia ?? 100) - 45) * 0.003);
+  const animo = ((jogador.moral ?? 60) - 60) * 0.002 + (jogador.formaExtra ?? 0) * 0.004 + Math.min(0, ((jogador.energia ?? 100) - 45) * 0.003) + Math.max(0, ((jogador.energia ?? 100) - 85) * 0.0015);
   const chance = limitar(op.base + (media - 68) * 0.014 + (p.forca[p.u] - p.forca[p.o]) * 0.004 + animo, 0.05, 0.93);
   const ok = p.rng() < chance;
   const vars = { nome: jogador.nome, comp: nomeAleatorio(p.cfg.liga, p.rng).split(' ')[0] };
@@ -155,7 +155,7 @@ function resolverLance(p, i) {
 
 function cartao(p) {
   if (p.j.amarelo) {
-    p.j.emCampo = false; p.j.saiu = true; p.j.nota -= 1.5; p.forca[p.u] -= 5;
+    p.j.emCampo = false; p.j.saiu = true; p.j.saiuEm = p.min; p.j.nota -= 1.5; p.forca[p.u] -= 5;
     p.fila.push({ tipo: 'linha', min: p.min, texto: `Segundo amarelo. ${p.cfg.jogador.nome} está expulso.`, classe: 'ruim' });
     p.decisoesMin = [];
   } else {
@@ -264,6 +264,7 @@ const JOGADO = {
   golCompanheiro: { nota: 0.3, bom: true },
   corte: { nota: 0.45, bom: true },
   segurou: { nota: 0.2, bom: true },
+  foraDeles: { nota: 0, bom: true },
   defesa: { nota: -0.05, txt: ['{nome} finaliza e o goleiro defende.', 'Chute de {nome}, o goleiro espalma.'] },
   fora: { nota: -0.05, txt: ['{nome} chuta e a bola sai rente à trave.', '{nome} arrisca, mas manda pra fora.'] },
   bloqueado: { nota: -0.05, txt: ['O chute de {nome} explode na zaga.'] },
@@ -290,6 +291,7 @@ const TXT_BOM = {
   golCompanheiro: ['{comp} marca! A jogada passou por {nome}.', 'Gol de {comp}, com participação de {nome}.'],
   corte: ['{nome} desarma o atacante. Bola nossa!', 'Bloqueio de {nome}. Perigo afastado.'],
   segurou: ['{nome} segura o ataque deles.'],
+  foraDeles: ['O atacante deles finaliza e a bola sai. Ufa!', 'Chute deles pra fora. Respira, torcida.'],
 };
 
 export function responderJogado(p, fim) {
@@ -305,14 +307,15 @@ export function responderJogado(p, fim) {
   const deComp = doComp && DO_COMPANHEIRO[fim.resultado];
   // Erro do companheiro não pesa na sua nota; se o passe foi seu, a chance criada conta um pouco.
   p.j.nota += deComp ? (fim.passeMeu ? 0.1 : 0) : r.nota;
-  if (r.bom) p.j.acertos += 1;
+  const deles = fim.resultado === 'foraDeles'; // o chute foi deles: não é acerto seu
+  if (r.bom && !deles) p.j.acertos += 1;
   const chave = fim.resultado === 'gol' && fim.golaco ? 'golaco' : fim.resultado;
   const texto = preencher(sortear(deComp || (r.bom ? TXT_BOM[chave] : r.txt), p.rng), vars);
   if (fim.resultado === 'gol') { p.j.gols += 1; marcar(p, p.u, texto, { seu: true, golaco: fim.golaco }); return; }
   if (fim.resultado === 'assist') { p.j.ass += 1; marcar(p, p.u, texto, { assistencia: true, golaco: fim.golaco }); return; }
   if (fim.resultado === 'golCompanheiro') { marcar(p, p.u, texto, { golaco: fim.golaco }); return; }
   if (fim.resultado === 'golSofrido') { marcar(p, p.o, texto); return; }
-  p.fila.push({ tipo: 'linha', min: p.min, texto, classe: r.bom ? 'bom' : deComp ? 'aviso' : 'ruim' });
+  p.fila.push({ tipo: 'linha', min: p.min, texto, classe: deles || deComp ? 'aviso' : r.bom ? 'bom' : 'ruim' });
   if (fim.resultado === 'penaltiContra') {
     cartao(p);
     if (p.rng() < 0.76) marcar(p, p.o, `${p.nomes[p.o]} converte o pênalti.`);
@@ -405,7 +408,10 @@ export function passo(p) {
 
 export function resultado(p) {
   const jogou = !!p.j && (p.j.emCampo || p.j.saiu);
+  // Minutos em campo: o desgaste do jogo depende disso (quem entra no fim cansa pouco).
+  const minutos = jogou ? Math.max(1, (p.j.saiu ? p.j.saiuEm ?? 90 : 90) - (p.j.entra || 0)) : 0;
   return {
+    minutos,
     casa: p.gols[0], fora: p.gols[1], penaltisCasa: p.penaltisCasa, gf: p.gols[p.u], gc: p.gols[p.o],
     jogou, nota: p.j?.nota ?? null, gols: p.j?.gols ?? 0, ass: p.j?.ass ?? 0, autores: p.autores,
     venceu: p.gols[p.u] > p.gols[p.o] || (p.penaltisCasa !== null && (p.penaltisCasa ? 0 : 1) === p.u),

@@ -2,13 +2,15 @@
 // diferente faria o navegador baixar e rodar o mesmo arquivo duas vezes. A Vercel revalida /js/ a cada visita.
 // Tela do Camisa 10: carreira de jogador e de treinador. Desenha as telas, recebe os toques
 // e chama o motor (js/futebol/motor.js) e a partida (js/futebol/partida.js).
-import * as M from './futebol/motor.js?v=50b82a74';
+import * as M from './futebol/motor.js?v=2e18423e';
 import {
   ATRIBUTOS, ESTILOS, EVENTOS, FORMACOES, LIGAS, POSICOES, BENS } from './futebol/dados.js?v=ef62a55a';
 import {
-  criarPartida, melhorOpcao, passo, responder, resultado, responderJogado, escolherBatedor, batedorDoPenalti } from './futebol/partida.js?v=5b79a9c8';
-import { jogarLance } from './futebol/lance-tela.js?v=0f629084';
+  criarPartida, melhorOpcao, passo, responder, resultado, responderJogado, escolherBatedor, batedorDoPenalti } from './futebol/partida.js?v=df98b4fd';
+import { jogarLance } from './futebol/lance-tela.js?v=f9b210d4';
 import { ESCUDOS } from './futebol/escudos.js?v=6d5dfbf2';
+import { svgAvatar, editorAvatar, mudarAvatar, avatarAleatorio, g as gen } from './futebol/avatar.js?v=b726cc6b';
+import * as P from './futebol/plantel.js?v=d53c210f';
 
 const CHAVE = 'iba:futebol:v1';
 const app = document.getElementById('fb-app');
@@ -18,6 +20,11 @@ const reduzir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 const CAMISA = { ata: 9, mei: 10, zag: 4 };
+// Cores da roupa do avatar: as do clube (a segunda clara o bastante para aparecer).
+function coresDo(id) {
+  const c = id && estado?.mundo?.clubes?.[id];
+  return c ? [c.cor1, c.cor2] : ['#185CB6', '#FFFFFF'];
+}
 
 // ---------- o que fica guardado ----------
 function carregar() {
@@ -25,6 +32,7 @@ function carregar() {
     const e = JSON.parse(localStorage.getItem(CHAVE));
     if (e?.versao !== M.VERSAO) return null;
     if (e.jogador) M.completarJogador(e.jogador);
+    if (e.treinador) M.completarTreinador(e.treinador, e.mundo);
     return e;
   } catch { return null; }
 }
@@ -92,8 +100,17 @@ function telaInicio() {
   `);
 }
 
+// Avatar em edição na tela de criação (jogador ou treinador).
+let avatarNovo = null;
+const CORES_NOVO = ['#185CB6', '#FFFFFF'];
+function desenharEditor(papel) {
+  const caixa = app.querySelector('#fb-avatar');
+  if (caixa) caixa.innerHTML = editorAvatar(avatarNovo, { papel, cores: CORES_NOVO, num: papel === 'jogador' ? CAMISA[app.querySelector('[data-pos][aria-pressed="true"]')?.dataset.pos ?? 'ata'] : '' });
+}
+
 function telaNovoJogador() {
   abas(null);
+  avatarNovo = avatarAleatorio(rng);
   const sugestao = M.nomeAleatorio('br-b', rng);
   mostrar(`
     <p class="fb-sobre">Nova carreira · Jogador</p>
@@ -101,6 +118,7 @@ function telaNovoJogador() {
     <form class="fb-cartao" id="fb-form-jogador">
       <label class="fb-rotulo" for="fb-nome">Nome na camisa</label>
       <input class="fb-campo-texto" id="fb-nome" name="nome" maxlength="22" value="${esc(sugestao)}" autocomplete="off" data-foco />
+      <fieldset><legend>Seu jogador</legend><div id="fb-avatar"></div></fieldset>
       <fieldset>
         <legend>Posição</legend>
         <div class="fb-opcoes-pos">
@@ -110,11 +128,13 @@ function telaNovoJogador() {
       <div class="fb-acoes"><button type="submit" class="fb-botao fb-principal">Começar a carreira</button><button type="button" class="fb-botao" data-acao="inicio">Voltar</button></div>
     </form>
   `, false);
+  desenharEditor('jogador');
   app.querySelector('#fb-nome').focus();
 }
 
 function telaNovoTreinador() {
   abas(null);
+  avatarNovo = { ...avatarAleatorio(rng), roupa: 'agasalho' };
   const mundo = M.criarMundo();
   const ids = M.clubesIniciais(mundo);
   mostrar(`
@@ -122,7 +142,8 @@ function telaNovoTreinador() {
     <h2 class="fb-manchete">Qual time <em>aposta em você?</em></h2>
     <form class="fb-cartao" id="fb-form-treinador">
       <label class="fb-rotulo" for="fb-nome">Seu nome</label>
-      <input class="fb-campo-texto" id="fb-nome" name="nome" maxlength="22" value="Professor ${esc(M.nomeAleatorio('br-b', rng).split(' ')[1])}" autocomplete="off" />
+      <input class="fb-campo-texto" id="fb-nome" name="nome" maxlength="22" value="${gen(avatarNovo, 'Professor', 'Professora')} ${esc(M.nomeAleatorio('br-b', rng).split(' ')[1])}" autocomplete="off" />
+      <fieldset><legend>Você à beira do campo</legend><div id="fb-avatar"></div></fieldset>
       <fieldset>
         <legend>Os clubes da Série B que procuram técnico</legend>
         <div class="fb-grade">
@@ -132,6 +153,7 @@ function telaNovoTreinador() {
       <div class="fb-acoes"><button type="submit" class="fb-botao fb-principal">Assinar contrato</button><button type="button" class="fb-botao" data-acao="inicio">Voltar</button></div>
     </form>
   `, false);
+  desenharEditor('treinador');
   app.querySelector('#fb-nome').focus();
 }
 
@@ -152,7 +174,8 @@ function cartaoJogador(j, subiu = null) {
   return `
     <div class="fb-cartao">
       <div class="fb-ficha-topo">
-        <div><h2>${esc(j.nome)}</h2><p>${POSICOES[j.pos].nome} · ${j.idade} anos</p></div>
+        <div class="fb-avatar-mini">${svgAvatar(j.avatar, { cores: coresDo(j.clube), num: CAMISA[j.pos] })}</div>
+        <div style="flex:1"><h2>${esc(j.nome)}</h2><p>${POSICOES[j.pos].nome} · ${j.idade} anos</p></div>
         <div class="fb-camisa"><small>CAMISA</small><b>${CAMISA[j.pos]}</b></div>
       </div>
       <div class="fb-numeros">
@@ -192,7 +215,7 @@ function telaPainel() {
       <div class="fb-cartao fb-cartao-2">
         ${rotuloClube(j.clube, `${LIGAS[clube(j.clube).liga].nome} · ${j.papel} · ${M.dinheiro(j.salario)} por mês`)}
         <p class="fb-linha-info" style="margin-top:10px">Temporada ${estado.ano}: <b>${plural(j.temp.jogos, 'jogo', 'jogos')}</b> <b>${plural(j.temp.gols, 'gol', 'gols')}</b> <b>${plural(j.temp.ass, 'assistência', 'assistências')}</b> <span>nota média <b>${media}</b></span></p>
-        <p class="fb-linha-info" style="margin-top:6px">Energia <b${j.energia < 35 ? ' style="color:var(--vermelho)"' : ''}>${j.energia}</b> · Moral <b>${j.moral}</b>${j.selecao ? ` · <b>${plural(j.selecao, 'convocação', 'convocações')}</b> pra Seleção` : ''}${j.lesao ? ` · <b style="color:var(--vermelho)">Lesionado, fora de ${plural(j.lesao, 'jogo', 'jogos')}</b>` : ''}</p>
+        <p class="fb-linha-info" style="margin-top:6px">Energia <b style="color:var(--${COR_ENERGIA[M.estadoDaEnergia(j.energia).cor]})">${j.energia} · ${M.estadoDaEnergia(j.energia).nome}</b> · Moral <b>${j.moral}</b>${j.selecao ? ` · <b>${plural(j.selecao, 'convocação', 'convocações')}</b> pra Seleção` : ''}${j.lesao ? ` · <b style="color:var(--vermelho)">Lesionado, fora de ${plural(j.lesao, 'jogo', 'jogos')}</b>` : ''}</p>
       </div>
       ${cartaoProximo(jogo)}
     `);
@@ -200,10 +223,18 @@ function telaPainel() {
     const tr = estado.treinador;
     const c = clube(tr.clube);
     const pos = M.classificacao(t.tabelas[c.liga], estado.mundo.clubes).findIndex((l) => l.id === c.id) + 1;
+    const al = P.alertas(tr);
+    const avisos = [
+      al.lesionados.length && `<li><b style="color:var(--vermelho)">${plural(al.lesionados.length, 'machucado', 'machucados')}</b>: ${al.lesionados.map((a) => `${esc(a.nome)} (${a.lesao})`).join(', ')}</li>`,
+      al.cansados.length && `<li><b style="color:var(--amarelo)">${plural(al.cansados.length, 'titular cansado', 'titulares cansados')}</b>: ${al.cansados.map((a) => `${esc(a.nome)} (${a.energia})`).join(', ')}</li>`,
+      al.contratos.length && `<li><b>${plural(al.contratos.length, 'contrato acaba', 'contratos acabam')}</b> no fim da temporada: ${al.contratos.map((a) => esc(a.nome)).join(', ')}</li>`,
+      al.chateados.length && `<li><b>${plural(al.chateados.length, 'insatisfeito', 'insatisfeitos')}</b>: ${al.chateados.map((a) => esc(a.nome)).join(', ')}</li>`,
+    ].filter(Boolean);
     mostrar(`
       <p class="fb-sobre">Temporada ${estado.ano} · ${esc(tr.nome)}</p>
       <div class="fb-cartao">
-        ${rotuloClube(tr.clube, `${LIGAS[c.liga].nome} · ${pos}º lugar · força do time ${c.forca}`)}
+        <div class="fb-treinador-topo"><div class="fb-avatar-mini">${svgAvatar(tr.avatar, { cores: coresDo(tr.clube), papel: 'treinador' })}</div>
+        <div style="flex:1;min-width:0">${rotuloClube(tr.clube, `${LIGAS[c.liga].nome} · ${pos}º lugar · força do time ${c.forca}`)}</div></div>
         <div class="fb-numeros" style="grid-template-columns:repeat(3,1fr)">
           <div><small>Jogos</small><b>${tr.temp.jogos}</b></div>
           <div><small>V · E · D</small><b>${tr.temp.v} · ${tr.temp.e} · ${tr.temp.d}</b></div>
@@ -212,10 +243,12 @@ function telaPainel() {
         <p class="fb-linha-info" style="margin:12px 0 6px">Objetivo da diretoria: <b>${esc(tr.objetivo.texto)}</b></p>
         <p class="fb-linha-info" style="margin-bottom:6px">Moral do elenco: <b>${tr.moral}</b> · Confiança da diretoria: <b>${tr.confianca}%</b></p>
         <div class="fb-medidor ${tr.confianca < 30 ? 'fb-baixo' : ''}"><i style="width:${tr.confianca}%"></i></div>
-        <p class="fb-linha-info" style="margin-top:12px">Esquema <b>${tr.formacao}</b> · estilo <b>${ESTILOS[tr.estilo].nome}</b></p>
+        <p class="fb-linha-info" style="margin-top:12px">Esquema <b>${tr.formacao}</b> · estilo <b>${ESTILOS[tr.estilo].nome}</b> · treino <b>${P.TREINOS_TIME[tr.treino ?? 'equilibrado'].nome}</b></p>
+        <p class="fb-linha-info" style="margin-top:6px">Folha <b>${M.dinheiro(P.folhaMensal(tr))}</b> por mês · elenco <b>${tr.elenco.length}</b> de ${M.MAX_ELENCO}</p>
       </div>
+      ${avisos.length ? `<div class="fb-cartao"><p class="fb-rotulo">Pede atenção</p><ul class="fb-lista">${avisos.join('')}</ul></div>` : ''}
       ${cartaoProximo(jogo)}
-      <div class="fb-acoes"><button type="button" class="fb-botao" data-acao="escalacao">Escalação</button><button type="button" class="fb-botao" data-aba="elenco">Ver o elenco</button></div>
+      <div class="fb-acoes fb-acoes-4"><button type="button" class="fb-botao" data-acao="escalacao">Escalação</button><button type="button" class="fb-botao" data-aba="elenco">Plantel</button><button type="button" class="fb-botao" data-acao="mercado-aberto">Mercado</button><button type="button" class="fb-botao" data-acao="base">Base${tr.base?.length ? ` (${tr.base.length})` : ''}</button></div>
     `);
   }
 }
@@ -244,7 +277,7 @@ function telaEscalacao() {
     </div>
     <div class="fb-cartao">
       <ul class="fb-elenco">
-        ${elenco.map((a) => `<li><label><input type="checkbox" data-titular="${a.id}" ${r.titulares.includes(a.id) ? 'checked' : ''} /><span class="fb-pos">${POSICOES[a.pos].curto}</span><span>${esc(a.nome)}</span><span class="fb-ovr">${a.ovr}</span><span class="fb-idade">${a.idade}a</span></label></li>`).join('')}
+        ${elenco.map((a) => `<li class="${a.lesao ? 'fb-machucado' : ''}"><label><input type="checkbox" data-titular="${a.id}" ${r.titulares.includes(a.id) ? 'checked' : ''} ${a.lesao && !r.titulares.includes(a.id) ? 'disabled' : ''} /><span class="fb-pos">${POSICOES[a.pos].curto}</span><span>${esc(a.nome)}${a.lesao ? ` <small style="color:var(--vermelho)">machucado (${a.lesao})</small>` : ''}</span><span class="fb-ovr">${a.ovr}</span>${barrinha(a.energia, COR_ENERGIA[M.estadoDaEnergia(a.energia).cor] ?? 'verde')}</label></li>`).join('')}
       </ul>
     </div>
     <div class="fb-acoes">
@@ -257,6 +290,7 @@ function telaEscalacao() {
 
 // ---------- partida ----------
 let partida = null;
+const COR_ENERGIA = { verde: 'verde', amarelo: 'amarelo', laranja: 'amarelo', vermelho: 'vermelho' };
 // Lances jogáveis (minijogo no campo) ou só os botões de escolha. Fica guardado.
 let jogaveis = (() => { try { return localStorage.getItem('iba:futebol:lances') !== '0'; } catch { return true; } })();
 function mudarJogaveis(valor) {
@@ -291,8 +325,10 @@ function montarPartida() {
   } else {
     const tr = estado.treinador;
     partida = criarPartida({
-      ...base, modo: 'treinador', elenco: tr.elenco, titulares: tr.titulares, estilo: tr.estilo, forca: M.forcaDoTime(tr.elenco, tr.titulares, tr.formacao) + M.bonusMoral(tr.moral),
+      ...base, modo: 'treinador', elenco: tr.elenco, titulares: tr.titulares, estilo: tr.estilo, forca: M.forcaDoTime(tr.elenco, tr.titulares, tr.formacao) + M.bonusMoral(tr.moral) + (tr.bonusTatico ?? 0),
     }, rng);
+    partida.titularesInicio = [...tr.titulares];
+    partida.promessasQuebradas = P.cobrarPromessas(tr);
   }
   partida.jogo = jogo;
   return base;
@@ -466,6 +502,11 @@ function fimDaPartida() {
     const antes = estado.treinador.confianca;
     posJogo.demitido = M.anotarTreinador(estado, res, adv.forca);
     posJogo.confianca = [antes, estado.treinador.confianca];
+    posJogo.plantel = P.rodadaDoPlantel(estado, {
+      titularesInicio: partida.titularesInicio ?? estado.treinador.titulares, titularesFim: partida.titulares, saidos: partida.saidos, emCasa: jogo.casa === meuId,
+    }, res, rng);
+    posJogo.promessas = partida.promessasQuebradas ?? [];
+    if (!posJogo.demitido) posJogo.eventoT = P.sortearEventoTreinador(estado, res, rng);
   }
   estado.etapa = 'pos-jogo';
   estado.posJogo = posJogo;
@@ -503,7 +544,8 @@ function telaPosJogo(treinou = null) {
          <button type="button" class="fb-botao fb-principal fb-largo" data-acao="seguir" data-foco>Seguir</button>`
       : `<p class="fb-rotulo">Treino da semana: no que você foca?</p>
          <div class="fb-grade" style="grid-template-columns:repeat(2,minmax(0,1fr))">${M.atributosDe(j.pos).map((k) => `<button type="button" class="fb-escolha" data-treino="${k}"><strong>${ATRIBUTOS[k]}</strong><span>${j.attrs[k]} de ${j.pot[k]}</span></button>`).join('')}</div>
-         <button type="button" class="fb-escolha fb-descanso" data-treino="descanso"><strong>Descansar</strong><span>Energia ${j.energia} · recupera mais, mas não treina</span></button>`;
+         <p class="fb-linha-info" style="margin-top:10px">Energia agora <b style="color:var(--${COR_ENERGIA[M.estadoDaEnergia(j.energia).cor]})">${j.energia}</b> (já recuperou a semana). Treinar: <b>${Math.max(0, j.energia - M.ENERGIA.treino)}</b> · descansar: <b>${Math.min(100, j.energia + M.recuperacao(j, M.ENERGIA.descanso))}</b></p>
+         <button type="button" class="fb-escolha fb-descanso" data-treino="descanso"><strong>Descansar</strong><span>Energia ${j.energia} → ${Math.min(100, j.energia + M.recuperacao(j, M.ENERGIA.descanso))} · não treina nesta semana</span></button>`;
     mostrar(`
       <p class="fb-sobre">${esc(jogo.rotulo)}</p>
       <h2 class="fb-manchete">${titulo}</h2>
@@ -513,23 +555,57 @@ function telaPosJogo(treinou = null) {
     `, !treinou);
     if (treinou) app.querySelector('[data-acao="seguir"]').focus({ preventScroll: true });
   } else {
-    const { confianca, demitido } = estado.posJogo;
+    const { confianca, demitido, plantel: pl, promessas = [] } = estado.posJogo;
+    const tr = estado.treinador;
     const autores = res.autores.length ? `<p class="fb-linha-info" style="margin-top:6px">Gols: <b>${res.autores.map(esc).join(', ')}</b></p>` : '';
     const delta = confianca[1] - confianca[0];
+    const notas = pl?.notas?.length ? `<div class="fb-cartao"><p class="fb-rotulo">Notas do jogo</p><ul class="fb-notas-jogo">${pl.notas.map((n, i) => `<li class="${i === 0 ? 'fb-craque' : ''}"><span>${esc(n.nome)}${n.gols ? ` <small>${'⚽'.repeat(Math.min(n.gols, 3))}</small>` : ''}${i === 0 ? ' <small>Craque do jogo</small>' : ''}</span><b class="fb-nota">${n.nota.toFixed(1)}</b></li>`).join('')}</ul></div>` : '';
+    const noticias = pl ? [
+      ...pl.lesoes.map((l) => `<li><b style="color:var(--vermelho)">${esc(l.nome)}</b> se machucou: fora de ${plural(l.jogos, 'jogo', 'jogos')}.</li>`),
+      ...pl.curados.map((n) => `<li><b>${esc(n)}</b> está recuperado.</li>`),
+      ...pl.cresceram.map((n) => `<li><b>${esc(n)}</b> evoluiu: +1 de nível.</li>`),
+      ...promessas.map((n) => `<li><b>${esc(n)}</b> ficou fora apesar da promessa e está furioso.</li>`),
+      pl.trocasAuto ? `<li>O departamento médico tirou ${plural(pl.trocasAuto, 'titular machucado', 'titulares machucados')} da escalação.</li>` : '',
+    ].filter(Boolean) : [];
+    const caixa = pl ? `<p class="fb-linha-info" style="margin-top:10px">Caixa: <b class="fb-verde">+${M.dinheiro(pl.financas.receita)}</b> de receita, <b style="color:var(--vermelho)">−${M.dinheiro(pl.financas.folha)}</b> de salários. Saldo <b>${M.dinheiro(tr.caixa)}</b></p>` : '';
+    const treino = demitido ? '' : treinou
+      ? `<div class="fb-cartao"><p style="font-weight:800">Treino da semana: ${P.TREINOS_TIME[treinou].nome}.</p><p class="fb-linha-info">${P.TREINOS_TIME[treinou].texto}</p></div>`
+      : `<div class="fb-cartao"><p class="fb-rotulo">Treino da semana</p><div class="fb-decisao-opcoes">${Object.entries(P.TREINOS_TIME).map(([k, t]) => `<button type="button" class="fb-escolha" data-treino-time="${k}"><strong>${t.nome}</strong><span>${t.texto}</span></button>`).join('')}</div></div>`;
+    const ev = estado.posJogo.eventoT;
+    const proximo = demitido ? 'demitido' : ev && !estado.posJogo.eventoFeito ? 'evento-treinador' : 'seguir';
     mostrar(`
       <p class="fb-sobre">${esc(jogo.rotulo)}</p>
       <h2 class="fb-manchete">${titulo}</h2>
       <div class="fb-cartao"><p style="font-weight:800">${linhaResultado(res, jogo)}</p>${autores}
         <p class="fb-linha-info" style="margin:12px 0 6px">Confiança da diretoria: <b>${confianca[1]}%</b> (${delta >= 0 ? '+' : ''}${delta})</p>
         <div class="fb-medidor ${confianca[1] < 30 ? 'fb-baixo' : ''}"><i style="width:${confianca[1]}%"></i></div>
+        ${caixa}
       </div>
+      ${notas}
+      ${noticias.length ? `<div class="fb-cartao"><p class="fb-rotulo">Vestiário</p><ul class="fb-lista">${noticias.join('')}</ul></div>` : ''}
       ${demitido ? '<div class="fb-cartao"><p style="font-weight:800">A diretoria perdeu a paciência. Você foi demitido.</p></div>' : ''}
-      <button type="button" class="fb-botao fb-principal fb-largo" data-acao="${demitido ? 'demitido' : 'seguir'}">${demitido ? 'Ver propostas' : 'Seguir'}</button>
-    `);
+      ${treino}
+      ${demitido || treinou ? `<button type="button" class="fb-botao fb-principal fb-largo" data-acao="${proximo}">${demitido ? 'Ver propostas' : 'Seguir'}</button>` : ''}
+    `, !treinou);
+    if (treinou) app.querySelector('[data-acao]')?.focus({ preventScroll: true });
   }
 }
 
 // ---------- fora de campo ----------
+function telaEventoTreinador(feito = null) {
+  abas('painel', true);
+  const ev = estado.posJogo.eventoT;
+  const def = P.EVENTOS_TREINADOR.find((e) => e.id === ev.id);
+  const corpo = feito
+    ? `<p style="font-weight:800;margin-bottom:14px">${esc(feito)}</p><button type="button" class="fb-botao fb-principal fb-largo" data-acao="seguir">Seguir</button>`
+    : `<div class="fb-decisao-opcoes">${def.opcoes.map((op, i) => `<button type="button" class="fb-escolha" data-evento-t="${i}"><strong>${esc(op.texto)}</strong></button>`).join('')}</div>`;
+  mostrar(`
+    <p class="fb-sobre">Na sala do treinador</p>
+    <h2 class="fb-manchete">${esc(ev.texto)}</h2>
+    <div class="fb-cartao">${corpo}</div>
+  `);
+}
+
 function telaEvento(feito = null) {
   abas('painel', true);
   const ev = EVENTOS.find((e) => e.id === estado.posJogo.evento);
@@ -567,7 +643,7 @@ function telaJogador() {
     </div>
     <div class="fb-cartao">
       <p class="fb-rotulo">Fora de campo</p>
-      ${[['Energia', j.energia, 'Jogar cansa; descansar e bons hábitos recuperam'], ['Técnico', j.rel.tecnico, 'Nota alta e treino puxam pra cima'], ['Elenco', j.rel.elenco, 'Vitórias e assistências'], ['Torcida', j.rel.torcida, 'Gols e boas atuações; faz a fama crescer mais rápido']].map(([n, v, d]) => `
+      ${[['Energia', j.energia, `${M.estadoDaEnergia(j.energia).nome}. Volta sozinha entre os jogos, mais rápido quanto mais vazia. Abaixo de ${M.ENERGIA.rende} você rende menos; abaixo de ${M.ENERGIA.limite}, perde vaga e se machuca mais. Inteiro (85+), rende um pouco mais.`], ['Técnico', j.rel.tecnico, 'Nota alta e treino puxam pra cima'], ['Elenco', j.rel.elenco, 'Vitórias e assistências'], ['Torcida', j.rel.torcida, 'Gols e boas atuações; faz a fama crescer mais rápido']].map(([n, v, d]) => `
         <div class="fb-relacao"><p class="fb-linha-info"><b>${n}</b> ${v}<span>${d}</span></p><div class="fb-medidor ${v < 35 ? 'fb-baixo' : ''}"><i style="width:${v}%"></i></div></div>`).join('')}
     </div>
     <div class="fb-cartao">
@@ -584,25 +660,138 @@ function telaJogador() {
   `, false);
 }
 
+// Plantel do treinador: lista rica (energia, moral, lesão, contrato) e ficha de cada atleta.
+const ORDEM_POS = ['gol', 'zag', 'mei', 'ata'];
+let filtroPlantel = 'todos';
+const media = (a) => (a.jogos ? (a.notaSoma / a.jogos).toFixed(1) : '–');
+const corMoral = (m) => (m >= 65 ? 'verde' : m >= 40 ? 'amarelo' : 'vermelho');
+const rotuloMoral = (m) => (m >= 80 ? 'Empolgado' : m >= 65 ? 'Feliz' : m >= 40 ? 'Normal' : m >= 25 ? 'Chateado' : 'Revoltado');
+function situacao(a, tr) {
+  if (a.lesao) return `<span class="fb-tag fb-tag-vermelho">Machucado · ${a.lesao}</span>`;
+  if (tr.titulares.includes(a.id)) return '<span class="fb-tag fb-tag-verde">Titular</span>';
+  if (a.aVenda) return '<span class="fb-tag">À venda</span>';
+  return '';
+}
+function barrinha(v, cor) { return `<span class="fb-barrinha fb-${cor}"><i style="width:${v}%"></i></span>`; }
+
 function telaElenco() {
   abas('elenco');
   const tr = estado.treinador;
-  const ordem = ['gol', 'zag', 'mei', 'ata'];
-  const lista = [...tr.elenco].sort((a, b) => ordem.indexOf(a.pos) - ordem.indexOf(b.pos) || b.ovr - a.ovr);
+  const c = clube(tr.clube);
+  const filtros = { todos: 'Todos', gol: 'Goleiros', zag: 'Defesa', mei: 'Meio', ata: 'Ataque', lesao: 'Machucados' };
+  const lista = [...tr.elenco]
+    .filter((a) => filtroPlantel === 'todos' || (filtroPlantel === 'lesao' ? a.lesao > 0 : a.pos === filtroPlantel))
+    .sort((a, b) => ORDEM_POS.indexOf(a.pos) - ORDEM_POS.indexOf(b.pos) || b.ovr - a.ovr);
+  const artilheiro = [...tr.elenco].sort((a, b) => b.gols - a.gols)[0];
+  const garcom = [...tr.elenco].sort((a, b) => b.ass - a.ass)[0];
   mostrar(`
-    <p class="fb-sobre">${esc(clube(tr.clube).nome)} · ${plural(tr.elenco.length, 'jogador', 'jogadores')}</p>
-    <h2 class="fb-manchete">Elenco</h2>
+    <p class="fb-sobre">${esc(c.nome)} · ${tr.elenco.length} de ${M.MAX_ELENCO} no elenco</p>
+    <h2 class="fb-manchete">Plantel</h2>
     <div class="fb-cartao">
-      <p class="fb-linha-info">Força do time <b>${clube(tr.clube).forca}</b> · moral <b>${tr.moral}</b> · caixa <b>${M.dinheiro(tr.caixa)}</b></p>
+      <div class="fb-numeros" style="grid-template-columns:repeat(4,1fr)">
+        <div><small>Força</small><b>${M.forcaDoTime(tr.elenco, tr.titulares, tr.formacao)}</b></div>
+        <div><small>Folha/mês</small><b>${M.dinheiro(P.folhaMensal(tr))}</b></div>
+        <div><small>Artilheiro</small><b style="font-size:.95rem">${artilheiro?.gols ? `${esc(artilheiro.nome.split(' ').at(-1))} ${artilheiro.gols}` : '–'}</b></div>
+        <div><small>Garçom</small><b style="font-size:.95rem">${garcom?.ass ? `${esc(garcom.nome.split(' ').at(-1))} ${garcom.ass}` : '–'}</b></div>
+      </div>
     </div>
-    <div class="fb-cartao fb-rolar">
-      <table class="fb-tabela fb-tabela-elenco"><thead><tr><th>Pos</th><th>Jogador</th><th>Idade</th><th>Nível</th><th>Pot.</th><th>Gols</th></tr></thead><tbody>
-        ${lista.map((a) => `<tr class="${tr.titulares.includes(a.id) ? 'fb-meu' : ''}"><td>${POSICOES[a.pos].curto}</td><td>${esc(a.nome)}</td><td>${a.idade}</td><td>${a.ovr}</td><td>${a.pot}</td><td>${a.gols}</td></tr>`).join('')}
-      </tbody></table>
-      <p class="fb-linha-info" style="margin-top:10px">Em destaque, os titulares.</p>
-    </div>
-    <button type="button" class="fb-botao fb-principal" data-acao="escalacao">Mudar a escalação</button>
+    <div class="fb-segmento fb-filtros">${Object.entries(filtros).map(([k, n]) => `<button type="button" class="fb-botao" data-filtro="${k}" aria-pressed="${filtroPlantel === k}">${n}</button>`).join('')}</div>
+    <ul class="fb-plantel">
+      ${lista.map((a) => `<li><button type="button" class="fb-atleta ${a.lesao ? 'fb-machucado' : ''}" data-atleta="${a.id}">
+        <span class="fb-num">${a.num ?? ''}</span>
+        <span class="fb-pos">${POSICOES[a.pos].curto}</span>
+        <span class="fb-atleta-nome"><b>${esc(a.nome)}</b><small>${a.idade} anos · ${a.jogos} j · ${a.gols} g · ${a.ass} a · média ${media(a)}${a.contrato <= 1 ? ' · <em>contrato acaba</em>' : ''}</small>${situacao(a, tr)}</span>
+        <span class="fb-atleta-barras"><small>Energia</small>${barrinha(a.energia, COR_ENERGIA[M.estadoDaEnergia(a.energia).cor] ?? 'verde')}<small>Moral</small>${barrinha(a.moral, corMoral(a.moral))}</span>
+        <span class="fb-ovr">${a.ovr}${a.pot > a.ovr ? `<small>${a.pot}</small>` : ''}</span>
+      </button></li>`).join('') || '<li class="fb-linha-info" style="padding:14px">Ninguém aqui.</li>'}
+    </ul>
+    <div class="fb-acoes"><button type="button" class="fb-botao fb-principal" data-acao="escalacao">Escalação</button><button type="button" class="fb-botao" data-acao="mercado-aberto">Mercado</button><button type="button" class="fb-botao" data-acao="base">Categoria de base</button></div>
   `, false);
+}
+
+function telaAtleta(id, aviso = '') {
+  abas('elenco');
+  const tr = estado.treinador;
+  const a = tr.elenco.find((x) => x.id === id);
+  if (!a) { telaElenco(); return; }
+  const oferta = P.ofertaPor(estado, a);
+  const renovacao = P.custoRenovacao(a);
+  const conversou = a.conversou === estado.temporada?.indice;
+  const titular = tr.titulares.includes(a.id);
+  mostrar(`
+    <p class="fb-sobre">${esc(clube(tr.clube).nome)} · camisa ${a.num ?? '–'}</p>
+    <h2 class="fb-manchete">${esc(a.nome)}</h2>
+    ${aviso ? `<div class="fb-cartao" role="status"><p style="font-weight:800">${esc(aviso)}</p></div>` : ''}
+    <div class="fb-cartao fb-ficha-atleta">
+      <div class="fb-numeros" style="grid-template-columns:repeat(4,1fr)">
+        <div><small>${POSICOES[a.pos].nome}</small><b class="fb-grande">${a.ovr}</b><span>pode chegar a ${a.pot}</span></div>
+        <div><small>Idade</small><b>${a.idade}</b></div>
+        <div><small>Valor</small><b>${M.dinheiro(M.valorDe(a))}</b></div>
+        <div><small>Salário/mês</small><b>${M.dinheiro(a.salario)}</b></div>
+      </div>
+      <ul class="fb-atributos" style="margin-top:14px">
+        <li><strong>Energia</strong>${barra(a.energia, 100, 100)}<em>${a.energia} <small>${M.estadoDaEnergia(a.energia).nome}</small></em></li>
+        <li><strong>Moral</strong>${barra(a.moral, 100, 100)}<em>${a.moral} <small>${rotuloMoral(a.moral)}</small></em></li>
+      </ul>
+      <p class="fb-linha-info" style="margin-top:10px">${a.lesao ? `<b style="color:var(--vermelho)">Machucado: fora de ${plural(a.lesao, 'jogo', 'jogos')}.</b> ` : ''}Contrato: <b>${plural(a.contrato, 'temporada', 'temporadas')}</b>${a.contrato <= 1 ? ' (acaba no fim desta; se não renovar, sai de graça)' : ''}</p>
+    </div>
+    <div class="fb-cartao">
+      <p class="fb-rotulo">Temporada</p>
+      <div class="fb-numeros" style="grid-template-columns:repeat(4,1fr)">
+        <div><small>Jogos</small><b>${a.jogos}</b></div><div><small>Gols</small><b>${a.gols}</b></div>
+        <div><small>Assist.</small><b>${a.ass}</b></div><div><small>Média</small><b>${media(a)}</b></div>
+      </div>
+      <p class="fb-linha-info" style="margin-top:10px">Últimas notas: ${a.notas.length ? a.notas.map((n) => `<span class="fb-nota" style="margin-right:6px">${n.toFixed(1)}</span>`).join('') : '–'}</p>
+    </div>
+    <div class="fb-acoes fb-acoes-ficha">
+      <button type="button" class="fb-botao" data-ficha="titular" data-id="${a.id}" ${a.lesao ? 'disabled' : ''}>${titular ? 'Tirar do time' : 'Pôr no time'}</button>
+      <button type="button" class="fb-botao" data-ficha="conversar" data-id="${a.id}" ${conversou ? 'disabled' : ''}>${conversou ? 'Já conversaram' : 'Conversar'}</button>
+      <button type="button" class="fb-botao" data-ficha="renovar" data-id="${a.id}">Renovar +2 anos (${M.dinheiro(renovacao)}/mês)</button>
+      <button type="button" class="fb-botao" data-ficha="vender" data-id="${a.id}" ${P.podeSair(tr, a) ? '' : 'disabled title="Sem reposição na posição"'}>Vender por ${M.dinheiro(oferta)}</button>
+    </div>
+    <button type="button" class="fb-botao fb-largo" data-aba="elenco">Voltar ao plantel</button>
+  `);
+}
+
+function telaBase(aviso = '') {
+  abas('elenco');
+  const tr = estado.treinador;
+  mostrar(`
+    <p class="fb-sobre">${esc(clube(tr.clube).nome)} · categoria de base</p>
+    <h2 class="fb-manchete">Garotos da base</h2>
+    ${aviso ? `<div class="fb-cartao" role="status"><p style="font-weight:800">${esc(aviso)}</p></div>` : ''}
+    <div class="fb-cartao">
+      <p class="fb-linha-info" style="margin-bottom:10px">Todo ano a base revela três garotos. Subir para o profissional custa pouco de salário, e eles crescem jogando e no treino técnico.</p>
+      <ul class="fb-elenco">
+        ${tr.base.length ? tr.base.map((a) => `<li><div class="fb-linha-mercado"><span class="fb-pos">${POSICOES[a.pos].curto}</span><span>${esc(a.nome)} <small style="color:var(--apagado)">${a.idade} anos, pode chegar a <b>${a.pot}</b></small></span><span class="fb-ovr">${a.ovr}</span><button type="button" class="fb-botao" data-promover="${a.id}" ${tr.elenco.length >= M.MAX_ELENCO ? 'disabled' : ''}>Subir</button></div></li>`).join('') : '<li class="fb-linha-info">Ninguém pronto agora. Novos garotos chegam na próxima temporada.</li>'}
+      </ul>
+      ${tr.elenco.length >= M.MAX_ELENCO ? `<p class="fb-linha-info" style="margin-top:10px">Elenco cheio (${M.MAX_ELENCO}). Venda alguém para abrir vaga.</p>` : ''}
+    </div>
+    <button type="button" class="fb-botao fb-largo" data-aba="elenco">Voltar ao plantel</button>
+  `);
+}
+
+function telaMercadoAberto(aviso = '') {
+  abas('elenco');
+  const tr = estado.treinador;
+  const m = P.mercadoAberto(estado, rng);
+  guardar();
+  const faltam = 5 - ((estado.temporada?.indice ?? 0) - m.rodada);
+  mostrar(`
+    <p class="fb-sobre">Mercado · caixa de ${M.dinheiro(tr.caixa)}</p>
+    <h2 class="fb-manchete">Reforços</h2>
+    ${aviso ? `<div class="fb-cartao" role="status"><p style="font-weight:800">${esc(aviso)}</p></div>` : ''}
+    <div class="fb-cartao">
+      <ul class="fb-elenco">
+        ${m.lista.map((a, i) => {
+    const comprado = m.comprados.includes(i);
+    return `<li><div class="fb-linha-mercado"><span class="fb-pos">${POSICOES[a.pos].curto}</span><span>${esc(a.nome)} <small style="color:var(--apagado)">${a.idade} anos${a.pot > a.ovr + 3 ? `, pode chegar a ${a.pot}` : ''} · ${M.dinheiro(M.salarioAtleta(a))}/mês</small></span><span class="fb-ovr">${a.ovr}</span><button type="button" class="fb-botao" data-comprar-aberto="${i}" ${comprado || tr.caixa < a.preco || tr.elenco.length >= M.MAX_ELENCO ? 'disabled' : ''}>${comprado ? 'Contratado' : M.dinheiro(a.preco)}</button></div></li>`;
+  }).join('')}
+      </ul>
+      <p class="fb-linha-info" style="margin-top:10px">Novos nomes em ${plural(Math.max(1, faltam), 'rodada', 'rodadas')}. Elenco: ${tr.elenco.length} de ${M.MAX_ELENCO}.</p>
+    </div>
+    <button type="button" class="fb-botao fb-largo" data-aba="elenco">Voltar ao plantel</button>
+  `);
 }
 
 const FASES_COPA = ['Quartas de final', 'Semifinal', 'Final'];
@@ -811,13 +1000,13 @@ function proximaTemporada() {
 function iniciarJogador(form) {
   const nome = form.nome.value.trim().slice(0, 22) || 'Craque';
   const pos = app.querySelector('[data-pos][aria-pressed="true"]').dataset.pos;
-  estado = M.novaCarreiraJogador({ nome, pos }, rng);
+  estado = M.novaCarreiraJogador({ nome, pos, avatar: avatarNovo }, rng);
   telaPainel();
 }
 function iniciarTreinador(form) {
-  const nome = form.nome.value.trim().slice(0, 22) || 'Professor';
+  const nome = form.nome.value.trim().slice(0, 22) || gen(avatarNovo, 'Professor', 'Professora');
   const id = app.querySelector('[data-clube][aria-pressed="true"]').dataset.clube;
-  estado = M.novaCarreiraTreinador({ nome, clube: id }, rng);
+  estado = M.novaCarreiraTreinador({ nome, clube: id, avatar: avatarNovo }, rng);
   telaPainel();
 }
 
@@ -854,8 +1043,73 @@ app.addEventListener('click', (ev) => {
   const b = ev.target.closest('button');
   if (!b || b.disabled) return;
   const d = b.dataset;
+  if (d.av) {
+    const papel = app.querySelector('[data-clube]') ? 'treinador' : 'jogador';
+    avatarNovo = mudarAvatar(avatarNovo, d.av, d.valor, rng);
+    desenharEditor(papel);
+    app.querySelector(`[data-av="${d.av}"]${d.valor ? `[data-valor="${d.valor}"]` : ''}`)?.focus({ preventScroll: true });
+    return;
+  }
   if (d.pos || d.clube) {
     for (const x of b.parentElement.querySelectorAll('[aria-pressed]')) x.setAttribute('aria-pressed', String(x === b));
+    if (d.pos) desenharEditor('jogador');
+    return;
+  }
+  if (d.filtro) { filtroPlantel = d.filtro; telaElenco(); return; }
+  if (d.atleta) { telaAtleta(d.atleta); window.scrollTo(0, 0); return; }
+  if (d.ficha) {
+    const tr = estado.treinador;
+    let aviso = '';
+    if (d.ficha === 'titular') {
+      const a = tr.elenco.find((x) => x.id === d.id);
+      if (tr.titulares.includes(d.id)) { tr.titulares = tr.titulares.filter((x) => x !== d.id); aviso = `${a.nome} sai do time. Escale alguém no lugar antes do jogo.`; } else {
+        // Entra no lugar do titular mais fraco da mesma posição (ou do mais fraco do time).
+        const mesmos = tr.titulares.map((x) => tr.elenco.find((y) => y.id === x)).filter(Boolean);
+        const sai = mesmos.filter((x) => x.pos === a.pos).sort((x, y) => M.efetivo(x) - M.efetivo(y))[0] ?? (tr.titulares.length >= 11 ? mesmos.filter((x) => x.pos !== 'gol').sort((x, y) => M.efetivo(x) - M.efetivo(y))[0] : null);
+        tr.titulares = [...tr.titulares.filter((x) => x !== sai?.id), a.id];
+        aviso = sai ? `${a.nome} entra no lugar de ${sai.nome}.` : `${a.nome} entra no time.`;
+      }
+    }
+    if (d.ficha === 'conversar') { const ganho = P.conversar(estado, d.id); aviso = ganho >= 8 ? 'A conversa fez bem: a moral subiu bastante.' : ganho > 1 ? 'Ele ouviu com atenção. A moral subiu um pouco.' : 'Ele já está tranquilo.'; }
+    if (d.ficha === 'renovar') { const v = P.custoRenovacao(tr.elenco.find((x) => x.id === d.id)); P.renovar(tr, d.id); aviso = `Renovado por mais duas temporadas, com salário de ${M.dinheiro(v)} por mês.`; }
+    if (d.ficha === 'vender') {
+      const nome = tr.elenco.find((x) => x.id === d.id)?.nome;
+      const v = P.vender(estado, d.id);
+      guardar();
+      if (v) { filtroPlantel = 'todos'; telaElenco(); app.insertAdjacentHTML('afterbegin', `<div class="fb-cartao" role="status"><p style="font-weight:800">${esc(nome)} foi vendido por ${M.dinheiro(v)}.</p></div>`); }
+      return;
+    }
+    guardar();
+    telaAtleta(d.id, aviso);
+    return;
+  }
+  if (d.promover) {
+    const nome = estado.treinador.base.find((x) => x.id === d.promover)?.nome;
+    const ok = P.promover(estado, d.promover);
+    guardar();
+    telaBase(ok ? `${nome} sobe para o profissional.` : 'Elenco cheio.');
+    return;
+  }
+  if (d.comprarAberto !== undefined) {
+    const m = P.mercadoAberto(estado, rng);
+    const i = Number(d.comprarAberto);
+    const ok = M.contratar(estado, m.lista[i]);
+    if (ok) m.comprados.push(i);
+    guardar();
+    telaMercadoAberto(ok ? `${m.lista[i].nome} assinou por três temporadas.` : 'Não deu: falta caixa ou vaga no elenco.');
+    return;
+  }
+  if (d.treinoTime) {
+    P.aplicarTreino(estado, d.treinoTime);
+    guardar();
+    telaPosJogo(d.treinoTime);
+    return;
+  }
+  if (d.eventoT !== undefined) {
+    const r = P.resolverEventoTreinador(estado, estado.posJogo.eventoT, Number(d.eventoT), rng);
+    estado.posJogo.eventoFeito = true;
+    guardar();
+    telaEventoTreinador(r);
     return;
   }
   if (d.opcao !== undefined) { escolherOpcao(Number(d.opcao)); return; }
@@ -937,6 +1191,9 @@ app.addEventListener('click', (ev) => {
       telaOfertas(true);
       break;
     case 'propostas': telaPropostas(); break;
+    case 'mercado-aberto': telaMercadoAberto(); break;
+    case 'base': telaBase(); break;
+    case 'evento-treinador': telaEventoTreinador(); break;
     case 'mercado': telaMercado(); break;
     case 'ofertas':
       if (estado.fim.ofertas.length || estado.fim.demitido) telaOfertas(); else proximaTemporada();

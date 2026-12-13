@@ -5,7 +5,10 @@
 // Uso, dentro do <script type="module"> do reel, antes de window.cena(0):
 //   import { cinema } from '../cinema.js';
 //   cinema({ luz: [50, 30] });   // posição da luz em % da tela
-export function cinema({ luz = [50, 28], forca = 1, empurrao = 0.035 } = {}) {
+import { tranco } from './anim.js';
+
+// batidas: [[t, força], ...], os momentos fortes (um "Truco!", um gol): a câmera dá um tranco curto e assenta.
+export function cinema({ luz = [50, 28], forca = 1, empurrao = 0.035, batidas = [] } = {}) {
   const corpo = document.body;
   const camera = document.createElement('div');
   camera.className = 'cin-camera';
@@ -48,7 +51,8 @@ export function cinema({ luz = [50, 28], forca = 1, empurrao = 0.035 } = {}) {
     const s = 1 + empurrao * (0.5 + 0.5 * Math.sin(t * 0.33 - 1.2)) + 0.012;
     const dx = Math.sin(t * 0.47) * 6;
     const dy = Math.cos(t * 0.39) * 5;
-    camera.style.transform = `translate(${dx}px, ${dy}px) scale(${s})`;
+    const k = batidas.reduce((acc, [t0, f]) => { const b = tranco(t, t0, f); return { s: acc.s + b.s, x: acc.x + b.x, y: acc.y + b.y }; }, { s: 0, x: 0, y: 0 });
+    camera.style.transform = `translate(${dx + k.x}px, ${dy + k.y}px) scale(${s + k.s})`;
     // Lampião que tremula um pouco.
     const tremor = 0.92 + 0.05 * Math.sin(t * 7.3) + 0.03 * Math.sin(t * 13.1);
     luzEl.style.background = `radial-gradient(ellipse 70% 45% at ${luz[0]}% ${luz[1]}%, rgba(255,196,120,${0.42 * forca * tremor}), rgba(255,170,90,${0.12 * forca}) 45%, rgba(0,0,0,0) 75%)`;

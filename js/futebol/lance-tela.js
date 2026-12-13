@@ -3,7 +3,7 @@
 // preferir decidir pelos botões.
 import {
   CAMPO, VISTA, atualizar, chutar, controlado, criarLance, mirarCorrida, tocar,
-} from './lance.js?v=3055bcc5';
+} from './lance.js?v=7d34d1a9';
 
 const INSTRUCOES = {
   ataque: [
@@ -30,7 +30,7 @@ const INSTRUCOES = {
 
 const RESULTADO_PLACA = {
   gol: ['GOL!', 'bom'], assist: ['GOL! Assistência sua', 'bom'], golCompanheiro: ['GOL!', 'bom'],
-  corte: ['Bola recuperada', 'bom'], segurou: ['Ataque parado', 'bom'],
+  corte: ['Bola recuperada', 'bom'], segurou: ['Ataque parado', 'bom'], foraDeles: ['Ufa! Pra fora', 'bom'],
   defesa: ['Defendeu!', 'ruim'], fora: ['Pra fora', 'ruim'], bloqueado: ['Bloqueado', 'ruim'], barreira: ['Na barreira', 'ruim'],
   perdeu: ['Perdeu a bola', 'ruim'], tempo: ['A jogada morreu', 'ruim'], salvo: ['O goleiro salva', 'ruim'],
   golSofrido: ['Gol deles', 'ruim'], penaltiContra: ['Pênalti contra', 'ruim'],

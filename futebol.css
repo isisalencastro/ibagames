@@ -261,7 +261,7 @@
 .fb-segmento .fb-botao[aria-pressed='true'] { border-color: var(--verde); background: #1d3a26; color: var(--verde); }
 .fb-elenco { margin: 0; padding: 0; list-style: none; }
 .fb-elenco li + li { border-top: 1px solid var(--linha); }
-.fb-elenco label { display: grid; grid-template-columns: 1.4rem 2.6rem minmax(0, 1fr) 2.4rem 2.4rem; align-items: center; gap: 8px; padding: 8px 4px; cursor: pointer; }
+.fb-elenco label { display: grid; grid-template-columns: 1.4rem 2.6rem minmax(0, 1fr) 2.4rem 3rem; align-items: center; gap: 8px; padding: 8px 4px; cursor: pointer; }
 .fb-elenco input { width: 18px; height: 18px; accent-color: var(--verde); }
 .fb-elenco .fb-pos { font-size: 0.72rem; font-weight: 800; color: var(--apagado); }
 .fb-elenco .fb-ovr { font-weight: 800; text-align: right; }
@@ -428,3 +428,71 @@
 .fb-cartao, .fb-placar, .fb-escolha, .fb-proposta { box-shadow: 0 16px 34px rgba(0, 0, 0, 0.32); }
 .fb-carregando-bola { filter: drop-shadow(0 0 18px rgba(255, 210, 140, 0.35)); }
 .fb-lance { background: #145a32; }
+
+/* ---------- avatar (12/12/2026) ---------- */
+.fb-avatar { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35)); }
+.fb-avatar .olhos { transform-box: fill-box; transform-origin: center; animation: fb-piscar 5.5s infinite; }
+@keyframes fb-piscar { 0%, 95%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@media (prefers-reduced-motion: reduce) { .fb-avatar .olhos { animation: none; } }
+.fb-avatar-mini { width: 74px; flex: none; margin: -6px 0 -10px; border-radius: 16px; background: radial-gradient(circle at 50% 35%, rgba(255, 214, 140, 0.28), transparent 70%); }
+.fb-ficha-topo { align-items: center; }
+.fb-treinador-topo { display: flex; align-items: center; gap: 12px; }
+.fb-avatar-editor { display: grid; grid-template-columns: minmax(130px, 200px) 1fr; gap: 16px; align-items: start; margin-top: 6px; }
+.fb-avatar-previa { position: sticky; top: 70px; display: grid; gap: 10px; justify-items: center; padding: 12px 10px; border-radius: 18px; background: radial-gradient(circle at 50% 30%, rgba(255, 214, 140, 0.3), transparent 65%), var(--cartao-2); }
+.fb-avatar-opcoes .fb-rotulo { margin: 10px 0 6px; }
+.fb-avatar-opcoes .fb-rotulo:first-child { margin-top: 0; }
+.fb-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.fb-chip { padding: 7px 11px; border-radius: 999px; border: 1px solid var(--linha); background: var(--cartao-2); color: var(--texto); font: 700 0.8rem 'Inter', sans-serif; cursor: pointer; }
+.fb-chip[aria-pressed="true"] { background: var(--verde); border-color: var(--verde); color: #0b1a10; }
+.fb-cor { width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--cartao-2); background: var(--cor); box-shadow: 0 0 0 1px var(--linha); cursor: pointer; }
+.fb-cor[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--verde); }
+.fb-chip:focus-visible, .fb-cor:focus-visible { outline: 3px solid var(--amarelo); outline-offset: 2px; }
+@media (max-width: 560px) {
+  .fb-avatar-editor { grid-template-columns: 1fr; }
+  .fb-avatar-previa { position: static; grid-template-columns: 110px auto; justify-content: center; align-items: center; }
+}
+
+/* ---------- plantel do treinador ---------- */
+.fb-acoes-4 { display: grid; grid-template-columns: repeat(4, 1fr); }
+.fb-acoes-4 .fb-botao, .fb-acoes-ficha .fb-botao { justify-content: center; text-align: center; }
+.fb-acoes-ficha { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 12px; }
+@media (max-width: 560px) { .fb-acoes-4 { grid-template-columns: 1fr 1fr; } .fb-acoes-ficha { grid-template-columns: 1fr; } }
+.fb-filtros { margin: 4px 0 10px; }
+.fb-plantel { list-style: none; display: grid; gap: 8px; margin: 0; padding: 0; }
+.fb-atleta {
+  width: 100%; display: grid; grid-template-columns: 2rem 2.4rem minmax(0, 1fr) 7.5rem 2.8rem; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 14px; border: 1px solid var(--linha); background: var(--cartao); color: var(--texto); text-align: left; cursor: pointer; font: inherit;
+}
+.fb-atleta:hover { border-color: rgba(126, 217, 87, 0.5); }
+.fb-atleta:focus-visible { outline: 3px solid var(--amarelo); outline-offset: 2px; }
+.fb-machucado { opacity: 0.72; }
+.fb-num { font: 900 1.1rem 'Archivo', sans-serif; color: var(--apagado); text-align: center; }
+.fb-atleta-nome { display: grid; gap: 2px; min-width: 0; }
+.fb-atleta-nome b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fb-atleta-nome small { color: var(--apagado); font-size: 0.72rem; }
+.fb-atleta-nome em { color: var(--amarelo); font-style: normal; font-weight: 700; }
+.fb-atleta-barras { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 3px 6px; font-size: 0.62rem; color: var(--apagado); text-transform: uppercase; letter-spacing: 0.06em; }
+.fb-atleta .fb-ovr { display: grid; justify-items: center; line-height: 1; }
+.fb-atleta .fb-ovr small { font-size: 0.62rem; color: var(--apagado); margin-top: 3px; }
+.fb-tag { justify-self: start; padding: 1px 7px; border-radius: 6px; font-size: 0.64rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; background: rgba(255, 255, 255, 0.1); }
+.fb-tag-verde { background: rgba(126, 217, 87, 0.18); color: var(--verde); }
+.fb-tag-vermelho { background: rgba(255, 107, 91, 0.18); color: var(--vermelho); }
+.fb-barrinha { display: block; height: 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.12); overflow: hidden; min-width: 40px; }
+.fb-barrinha i { display: block; height: 100%; border-radius: inherit; }
+.fb-barrinha.fb-verde i { background: var(--verde); }
+.fb-barrinha.fb-amarelo i { background: var(--amarelo); }
+.fb-barrinha.fb-vermelho i { background: var(--vermelho); }
+.fb-elenco label .fb-barrinha { width: 44px; }
+@media (max-width: 560px) {
+  .fb-atleta { grid-template-columns: 2.2rem minmax(0, 1fr) 2.6rem; }
+  .fb-atleta .fb-num { display: none; }
+  .fb-atleta-barras { grid-column: 1 / -1; grid-template-columns: auto 1fr auto 1fr; order: 5; }
+  .fb-ficha-atleta .fb-numeros { grid-template-columns: 1fr 1fr !important; }
+}
+.fb-linha-mercado { display: grid; grid-template-columns: 2.6rem minmax(0, 1fr) 2.4rem auto; align-items: center; gap: 8px; padding: 8px 4px; }
+.fb-notas-jogo { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 14px; }
+.fb-notas-jogo li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--linha); font-size: 0.88rem; }
+.fb-notas-jogo small { color: var(--apagado); font-size: 0.7rem; }
+.fb-craque { font-weight: 800; }
+.fb-craque small { color: var(--amarelo) !important; text-transform: uppercase; letter-spacing: 0.06em; }
+.fb-escolha span { display: block; margin-top: 4px; font-size: 0.8rem; font-weight: 500; color: var(--apagado); }
